@@ -1,0 +1,845 @@
+"""Lay out Seattle around Westlake Park from the browser game's map. Needs Shapely, not Unreal.
+
+    .venv\\Scripts\\python pipeline/seattle_layout.py      writes Saved/seattle.json and checks it
+
+Map metres (x east, z south) become Unreal centimetres (X = x, Y = z), which keeps every angle.
+Every building gets real wall pieces from the City pack, floors, a front door that opens and a plain
+block with a window pattern. The game streams the real one in near the player and shows the block
+beyond that, so the avenues always end in a skyline.
+
+Wall pieces follow building_kit.py: a panel runs 4 m along the wall from its pivot. Here a wall can
+be any length and meet the next at any angle, so panels stretch a little to fit, square corners
+use the pack's corner pieces, and other corners get a post.
+"""
+import json
+import math
+import random
+import sys
+import zlib
+from collections import defaultdict
+from pathlib import Path
+
+import shapely
+import shapely.affinity
+import shapely.ops
+from shapely import LineString, Point, Polygon, STRtree
+from shapely.ops import unary_union
+
+from seattle_edge import SEA, continued, outskirts, rim
+from seattle_rooms import rooms
+
+repo = Path(__file__).resolve().parent.parent
+MAP = repo / "data/seattle/map.json"
+EXTENT, EDGE, TILE = 1000, 1200, 200          # mapped half-width, half-width of the ground, ground tile
+KERB, SLAB = 0.15, 0.16
+PARKING = 2.3               # kerb lane added to each side of a real street
+START = (0, 11)
+SQUARE = 4                  # degrees a corner may be off 90 and still take a corner piece
+TOWER, SHOP = "w363046817", "w363046825"    # Century Square and Urban Outfitters: the two that open
+
+
+def tile_of(x, y):
+    return f"{math.floor(x / TILE)}_{math.floor(y / TILE)}"
+
+
+USES = ["Office", "Hotel", "Restaurant", "Police", "Bank", "Department Store", "Shopping Center", "Street Retail", "Apartments",
+        "Condominiums", "Warehouse"]
+
+
+def title(s):
+    return s.get("name") or f"{USES[s['type']]} {s['id'][-4:]}"
+
+
+def seed(text):
+    return zlib.crc32(text.encode())
+
+
+# ---------------------------------------------------------------- wall families
+A, B, C, D, E = ("SM_MM00256_", "SM_MM00252-", "SM_MM00255_", "SM_MM00255-", "SM_MM00251-Building_04_")
+H2, S, F, W, V = ("SM_MM00249_Building_02_", "SM_MM00250_", "SM_MM00253_", "SM_MM00257_", "SM_MM00254_")
+
+
+class Family:
+    def __init__(self, ground, base, door, base_corner, upper, rows, corner, trim, trim_corner, post, blue=False, middle=None):
+        self.ground, self.base, self.door, self.base_corner = ground, base, door, base_corner
+        self.upper, self.rows, self.corner = upper, rows, corner
+        self.trim, self.trim_corner, self.post, self.blue, self.middle = trim, trim_corner, post, blue, middle
+
+
+FAMILIES = {
+    "blue": Family(6, A + "Ground_Window_01", A + "Ground_Door_04", A + "Ground_Corner_Right", 4,
+                   [[A + "First_Window_01"]] * 7 + [[A + "First_Window_02"]], A + "First_Corner_Right_01",
+                   A + "Rooftop_Trim", A + "Rooftop_Trim_Corner_Right", "metal", True),
+    "grid": Family(7, B + "GroundFloor_H_Windows_01", B + "GroundFloor_H_Door_02", B + "GroundFloor_H_Corner", 2,
+                   [[B + "GroundFloor_2M_Windows"]], B + "GroundFloor_2M_Corner",
+                   B + "Roof_Trim_01", B + "Roof_Trim_01_Corner", "metal", True),
+    "green": Family(6, C + "Ground_H_Window_01", C + "Ground_H_Door_01", D + "Ground_H_Corner_Right", 4,
+                    [[C + "First_Window_01", C + "First_Window_01", C + "First_Window_03"]], C + "First_Corner_Right_01",
+                    C + "Rooftop_Trim", C + "Rooftop_Trim_Corner_Right", "metal"),
+    "creative": Family(3, D + "Ground_Window_03", D + "Ground_Door_03", C + "Ground_Corner_Right", 4,
+                       [[f"{D}First_Window_0{n}" for n in row] for row in ([5, 4, 7], [6, 5, 8], [4, 6, 5], [7, 5, 6])],
+                       D + "First_Corner_Right_04", C + "Rooftop_Trim", C + "Rooftop_Trim_Corner_Right", "metal"),
+    "stone": Family(6, S + "Ground_Window_01", S + "Ground_Door_01", S + "Ground_Corner_Right", 4,
+                    [[E + "First_Window", E + "First_Window_2"]], E + "Corner_Right",
+                    E + "Roof_Trim", E + "Roof_Trim_Corner_Right", "concrete"),
+    "pale": Family(6, S + "Ground_Window_01", S + "Ground_Door_02", S + "Ground_Corner_Right", 4,
+                   [[S + "First_Window_02", S + "First_Window_01"]], S + "First_Corner_Right",
+                   E + "Roof_Trim", E + "Roof_Trim_Corner_Right", "concrete"),
+    "hotel": Family(4, H2 + "Ground_Wall_2", H2 + "Ground_Door", H2 + "Wall_Corner_Right", 4,
+                    [[H2 + "Window", H2 + "Window_2"]], H2 + "Wall_Corner_Right_Short",
+                    H2 + "Roof_Trim_Tall", H2 + "Roof_Trim_Tall_Right_Corner", "concrete"),
+    "homes": Family(6, F + "Ground_Window_01", F + "Ground_Door_01", F + "Ground_Corner_Right", 4,
+                    [[F + "First_Window_003_Vista", F + "First_Window_01"], [F + "First_Window_01", F + "First_Window_003_Vista"]],
+                    F + "First_Corner_Right", E + "Roof_Trim", E + "Roof_Trim_Corner_Right", "concrete"),
+    "brick": Family(6, W + "Ground_Window", W + "Ground_Door_01", W + "Ground_Corner_Right", 3,
+                    [[W + "First_Window_01", W + "First_Window_03"]], W + "First_Corner_Right",
+                    W + "Rooftop_Trim", W + "Rooftop_Trim_Corner_Right", "brick",
+                    middle=(W + "Middle_Trim", W + "Middle_Trim_Corner_Right")),
+    "civic": Family(6, S + "Ground_Window_02_Low", S + "Ground_Door_02", S + "Ground_Corner_Right", 4,
+                    [[V + "First_Window"]], V + "First_Corner_Right",
+                    V + "Rooftop_Trim", V + "Rooftop_Trim_Corner_Right", "concrete"),
+}
+FAMILIES["civic"].base = S + "Ground_Window_01"
+CHOSEN = {TOWER: "blue", SHOP: "pale", "w397021768": "blue", "w363046830": "grid", "w232078049": "homes",
+          "w363046826": "brick", "w450041361": "creative", "w363046821": "hotel", "w363046824": "stone"}
+
+
+def family(s):
+    if s["id"] in CHOSEN:
+        return CHOSEN[s["id"]]
+    n, h = seed(s["id"]), s["height"]
+    if "brick" in (s.get("material") or ""):
+        return "brick"
+    if h > 70:
+        return ("blue", "grid", "green", "blue")[n % 4]
+    if h > 25:
+        return ("green", "stone", "hotel", "homes", "pale", "civic", "grid", "brick")[n % 8]
+    if h > 9.5:
+        return ("brick", "stone", "hotel", "creative", "pale")[n % 5]
+    return ("creative", "hotel")[n % 2]
+
+
+# ---------------------------------------------------------------- geometry helpers
+def clean(ring, keep=None):
+    """A ring without doubled or nearly straight corners."""
+    pts = [tuple(p) for p in ring]
+    if pts[0] == pts[-1]:
+        pts.pop()
+    changed = True
+    while changed and len(pts) > 3:
+        changed = False
+        for i, b in enumerate(pts):
+            a, c = pts[i - 1], pts[(i + 1) % len(pts)]
+            if math.dist(a, b) < 0.4 or LineString([a, c]).distance(Point(b)) < 0.15:
+                pts.pop(i)
+                changed = True
+                break
+    return pts
+
+
+def outline(rings):
+    poly = Polygon(clean(rings[0]), [clean(r) for r in rings[1:] if len(r) > 2])
+    if not poly.is_valid:
+        poly = max(shapely.get_parts(poly.buffer(0)), key=lambda p: p.area)
+    # Outer rings run clockwise, so a wall's outside is always on the same hand.
+    return shapely.orient_polygons(poly, exterior_cw=True)
+
+
+def edges(ring):
+    pts = list(ring.coords)[:-1]
+    n = len(pts)
+    rows = []
+    for i in range(n):
+        p, q = pts[i], pts[(i + 1) % n]
+        length = math.dist(p, q)
+        rows.append({"p": p, "q": q, "len": length, "d": ((q[0] - p[0]) / length, (q[1] - p[1]) / length)})
+    for i, e in enumerate(rows):
+        f = rows[(i + 1) % n]
+        turn = math.degrees(math.atan2(e["d"][0] * f["d"][1] - e["d"][1] * f["d"][0], e["d"][0] * f["d"][0] + e["d"][1] * f["d"][1]))
+        e["turn"] = turn                    # negative: an outside corner
+        e["square"] = abs(turn + 90) <= SQUARE and e["len"] > 2.7 and f["len"] > 2.7
+        e["out"] = (-e["d"][1], e["d"][0])
+        e["yaw"] = math.degrees(math.atan2(e["out"][1], e["out"][0]))
+    return rows
+
+
+def triangles(poly):
+    """Constrained triangles of a polygon, holes included, as (points, indices) facing up in Unreal."""
+    points, index = [], []
+    for part in shapely.get_parts(shapely.constrained_delaunay_triangles(poly)):
+        a, b, c = list(part.exterior.coords)[:3]
+        if (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) < 0:
+            b, c = c, b
+        base = len(points)
+        points += [a, b, c]
+        index += [base, base + 1, base + 2]
+    return points, index
+
+
+class Mesh:
+    """Triangles in centimetres with UVs in metres. (b - a) x (c - a) points out of the face."""
+
+    def __init__(self, material, collide=True):
+        self.material, self.collide = material, collide
+        self.v, self.t, self.uv = [], [], []
+
+    def flat(self, poly, z, down=False):
+        for part in shapely.get_parts(poly):
+            if part.geom_type != "Polygon" or part.area < 0.02:
+                continue
+            pts, idx = triangles(part)
+            base = len(self.v)
+            self.v += [(x * 100, y * 100, z * 100) for x, y in pts]
+            self.uv += [(x, y) for x, y in pts]
+            for i in range(0, len(idx), 3):
+                a, b, c = idx[i:i + 3]
+                self.t += [base + a, base + b, base + c] if not down else [base + a, base + c, base + b]
+
+    def wall(self, p, q, z0, z1, u0=0, flip=False):
+        """A quad whose face points to the outside of a clockwise ring running p to q."""
+        length, base = math.dist(p, q), len(self.v)
+        self.v += [(p[0] * 100, p[1] * 100, z0 * 100), (q[0] * 100, q[1] * 100, z0 * 100),
+                   (q[0] * 100, q[1] * 100, z1 * 100), (p[0] * 100, p[1] * 100, z1 * 100)]
+        self.uv += [(u0, -z0), (u0 + length, -z0), (u0 + length, -z1), (u0, -z1)]
+        order = [0, 1, 2, 0, 2, 3] if flip else [0, 2, 1, 0, 3, 2]
+        self.t += [base + i for i in order]
+
+    def block(self, x, y, z, yaw, long, wide, high):
+        """A plain box standing on z, for things that stop people but are drawn by a model."""
+        a = math.radians(yaw)
+        c, s = math.cos(a), math.sin(a)
+        ring = [(x + c * u * long / 2 - s * v * wide / 2, y + s * u * long / 2 + c * v * wide / 2) for u, v in ((-1, -1), (-1, 1), (1, 1), (1, -1))]
+        for p, q in zip(ring, ring[1:] + ring[:1]):
+            self.wall(p, q, z, z + high)
+        self.flat(Polygon(ring), z + high)
+
+    def data(self):
+        return {"material": self.material, "collide": self.collide, "v": [[round(c, 1) for c in p] for p in self.v],
+                "t": self.t, "uv": [[round(c, 3) for c in p] for p in self.uv]}
+
+
+# ---------------------------------------------------------------- the city
+class City:
+    def __init__(self, data, sizes):
+        self.data, self.sizes = data, sizes
+        self.meshes, self.buildings, self.props = {}, [], defaultdict(list)
+        self.problems, self.lights, self.sites = [], [], []
+        for s in data["sites"]:
+            s["height"] = max(s["height"], 3.2)          # a few are mapped as low as one metre
+            poly = outline(s["rings"])
+            tower = s.get("tower")
+            height = s["height"]
+            split = tower["start"] * height / s["floors"] if tower else height
+            volumes = [(poly, 0, split)]
+            if tower:
+                volumes.append((outline(tower["rings"]), split, height))
+            near = poly.distance(Point(START))
+            self.sites.append({"s": s, "volumes": volumes, "poly": poly, "near": near})
+        self.shapes, self.tops = [], []
+        for site in self.sites:
+            for poly, _, top in site["volumes"]:
+                self.shapes.append(poly)
+                self.tops.append((top, site["s"]["id"]))
+        self.tree = STRtree(self.shapes)
+        self.solid = unary_union([p.buffer(0.02) for p in self.shapes])
+
+    def mesh(self, name, material, collide=True):
+        return self.meshes.setdefault(name, Mesh(material, collide))
+
+    def span(self, name):
+        return round(-self.sizes[name]["min"][1] / 50) / 2
+
+    def neighbour_top(self, x, y, own):
+        """How high another building reaches at a spot just outside a wall."""
+        hits = self.tree.query(Point(x, y), predicate="within")
+        return max((self.tops[i][0] for i in hits if self.tops[i][1] != own), default=0)
+
+    # ------------------------------------------------------------ one building
+    def floors(self, fam, height, count):
+        """Upper floors and how far they stretch, so the walls end exactly at the roof."""
+        rest = height - fam.ground
+        per = max(1, round(4 / fam.upper)) if fam.upper < 3 else 1
+        n = max(count - 1, 0) * per
+        if n and 0.8 <= rest / (n * fam.upper) <= 1.2:
+            return n, rest / (n * fam.upper), 1
+        n = round(rest / fam.upper)
+        if n < 1:
+            return 0, 1, height / fam.ground
+        return n, rest / (n * fam.upper), 1
+
+    def ring(self, out, e_list, own, z, rise, stretch, names, corner, door=None, offset=0, front=None):
+        """One storey of pieces round a ring of edges. Front collects those in front of an open room."""
+        count = 0
+        for i, e in enumerate(e_list):
+            before = e_list[i - 1]
+            a = 1 if before["square"] else 0
+            b = 1 if e["square"] else 0
+            inner = e["len"] - a - b
+            (px, py), (dx, dy), (ox, oy) = e["p"], e["d"], e["out"]
+            span = self.span(names[0])
+            if inner < 1.2:
+                x, y = px + dx * (a + inner / 2), py + dy * (a + inner / 2)
+                if inner > 0.05 and self.neighbour_top(x + ox * 0.7, y + oy * 0.7, own) < z + 0.6 * rise:
+                    out["fill"].append((x - ox * 0.1, y - oy * 0.1, z, inner + 0.04, 0.3, rise, e["yaw"]))
+            else:
+                n = max(1, round(inner / span))
+                wide = inner / n
+                for k in range(n):
+                    at = a + k * wide
+                    x, y = px + dx * (at + wide / 2), py + dy * (at + wide / 2)
+                    if self.neighbour_top(x + ox * 0.7, y + oy * 0.7, own) >= z + 0.6 * rise:
+                        continue
+                    name = names[(k + offset + i) % len(names)]
+                    if door and door[0] == i and at <= door[1] < at + wide:
+                        name = None
+                    seen = door and door[2] is None and door[0] == i and abs(at + wide / 2 - e["len"] / 2) < 3.5 * wide
+                    if seen and name and z < 1:
+                        name += "_NON"          # clear glass, so the room behind shows
+                    if name:
+                        (front if seen and front is not None else out["pieces"])[name].append((px + dx * at, py + dy * at, z, e["yaw"], wide / self.span(name), stretch))
+                    else:
+                        out["gap"] = {"p": (px + dx * at, py + dy * at), "wide": wide, "yaw": e["yaw"], "d": e["d"], "out": e["out"], "z": z}
+                    count += 1
+            if b and corner:
+                vx, vy = e["q"]
+                f = e_list[(i + 1) % len(e_list)]
+                spots = ((vx - dx * 0.5 + ox * 0.7, vy - dy * 0.5 + oy * 0.7),
+                         (vx + f["d"][0] * 0.5 + f["out"][0] * 0.7, vy + f["d"][1] * 0.5 + f["out"][1] * 0.7))
+                if all(self.neighbour_top(*s, own) >= z + 0.6 * rise for s in spots):
+                    continue
+                back = 0 if self.sizes[corner]["max"][1] > 50 else 1
+                out["pieces"][corner].append((vx - dx * back, vy - dy * back, z, e["yaw"], 1, stretch))
+        return count
+
+    def build(self, site):
+        s, name = site["s"], family(site["s"])
+        if site["volumes"][0][2] < 0.6 * FAMILIES[name].ground:
+            name = "creative"                   # the one with a low ground floor
+        fam = FAMILIES[name]
+        opened = s["id"] in (TOWER, SHOP)
+        out = {"id": s["id"], "name": title(s), "family": name, "blue": fam.blue, "post": fam.post, "type": s["type"],
+               "pieces": defaultdict(list), "fill": [], "posts": [], "levels": [], "near": round(site["near"]), "own": opened}
+        cx, cy = s["center"]
+        out["at"] = (cx, cy)
+        floors, tower_floor = [], 1000
+        for index, (poly, low, top) in enumerate(site["volumes"]):
+            rings = [edges(r) for r in (poly.exterior, *poly.interiors)]
+            z, storey = KERB + low, 0
+            if index == 0:
+                n, stretch, first = self.floors(fam, top, max(1, round(s["floors"] * top / s["height"])))
+                floors.append(KERB)
+            else:
+                n, stretch, first = round((top - low) / fam.upper), 0, 0
+                stretch = (top - low) / (max(1, n) * fam.upper)
+                tower_floor = len(floors)
+            per = max(1, round(4 / fam.upper)) if fam.upper < 3 else 1
+            above = KERB + low + (fam.ground * first if index == 0 else 0)
+            floors += [above + k * fam.upper * stretch for k in range(0, n, per) if (n - k) * fam.upper * stretch > 2.3]
+            for r, ring in enumerate(rings):
+                z = KERB + low
+                if index == 0:
+                    door = None
+                    if r == 0 and s.get("door"):
+                        door = out["door"] = self.door(s, ring, fam, opened)
+                    base = [fam.base]
+                    self.ring(out, ring, s["id"], z, fam.ground * first, first, base, fam.base_corner, door)
+                    if door and "gap" in out:
+                        self.entry(out, fam.ground * first)
+                    z += fam.ground * first
+                    if fam.middle and n:
+                        self.ring(out, ring, s["id"], z - fam.ground * first / 6, 1, first, [fam.middle[0]], fam.middle[1])
+                for k in range(n):
+                    row = fam.rows[k % len(fam.rows)]
+                    # The panels in front of the lift's office are kept apart, to hide them on the floor in use.
+                    front = defaultdict(list) if s["id"] == TOWER and r == 0 else None
+                    self.ring(out, ring, s["id"], z, fam.upper * stretch, stretch, row, fam.corner, offset=k,
+                              door=(door[0], -1, None) if front is not None else None, front=front)
+                    if front is not None:
+                        out["levels"].append({"z": z, "pieces": front})
+                    z += fam.upper * stretch
+                self.ring(out, ring, s["id"], z, 0.3, 1, [fam.trim], fam.trim_corner)
+                for i, e in enumerate(ring):
+                    if e["turn"] < -4 and not e["square"]:
+                        f = ring[(i + 1) % len(ring)]
+                        bx, by = e["out"][0] + f["out"][0], e["out"][1] + f["out"][1]
+                        size = math.hypot(bx, by) or 1
+                        out["posts"].append((e["q"][0] - bx / size * 0.12, e["q"][1] - by / size * 0.12, KERB + low,
+                                             0.5, top - low + self.sizes[fam.trim]["max"][2] / 100 - 0.02, math.degrees(math.atan2(by, bx))))
+            if abs(z - (KERB + top)) > 0.02:
+                self.problems.append(f"{s['id']} {name}: walls end at {z:.2f}, roof at {KERB + top:.2f}")
+            self.solid_walls(out, poly, low, top)
+            self.far(out, s, poly, low, top)
+            slab = self.mesh(f"Slab_{s['id']}_{index}", "slab")
+            inside = shapely.affinity.translate(poly.buffer(-0.1, join_style="mitre") if poly.buffer(-0.1, join_style="mitre").area > 1 else poly, -cx, -cy)
+            slab.flat(inside, 0)
+            slab.flat(inside, -SLAB, True)
+            out.setdefault("walls", []).append(self.wall_runs(rings, s["id"]))
+            self.on_roof(s, poly, KERB + top)
+        out["floors"], out["tower_floor"], out["roof"] = floors, tower_floor, KERB + s["height"]
+        self.buildings.append(out)
+        return out
+
+    def wall_runs(self, rings, own):
+        """Each wall as stretches, with how high a neighbour stands against them: no windows below that."""
+        runs = []
+        for ring in rings:
+            for e in ring:
+                n = max(1, round(e["len"] / 2))
+                step, open_run = e["len"] / n, None
+                for k in range(n):
+                    x, y = e["p"][0] + e["d"][0] * (k + 0.5) * step, e["p"][1] + e["d"][1] * (k + 0.5) * step
+                    top = self.neighbour_top(x + e["out"][0] * 0.7, y + e["out"][1] * 0.7, own)
+                    end = (e["p"][0] + e["d"][0] * (k + 1) * step, e["p"][1] + e["d"][1] * (k + 1) * step)
+                    if open_run and open_run[2] == top:
+                        open_run[1] = end
+                    else:
+                        open_run = [(e["p"][0] + e["d"][0] * k * step, e["p"][1] + e["d"][1] * k * step), end, top]
+                        runs.append(open_run)
+        return runs
+
+    def entry(self, out, rise):
+        """The surround of a front door: posts, dark side panes, a pane above and a canopy."""
+        g = out["gap"]
+        wide, (dx, dy), (ox, oy) = g["wide"], g["d"], g["out"]
+        mx, my = g["p"][0] + dx * wide / 2, g["p"][1] + dy * wide / 2
+        w, high = min(2.4, wide - 0.3), min(2.7, rise - 0.35)
+        out["way"] = {"x": mx, "y": my, "ox": ox, "oy": oy, "wide": w, "high": high}
+        if out["own"]:
+            return
+        parts = out["entry"] = {"metal": [], "pane": []}
+
+        def put(kind, along, z, deep, across, tall, forward=0.0):
+            if across > 0.02 and tall > 0.02:
+                parts[kind].append((mx + dx * along + ox * forward, my + dy * along + oy * forward, KERB + z, deep, across, tall, g["yaw"]))
+
+        spare = (wide - w) / 2 - 0.1
+        for side in (-1, 1):
+            put("metal", side * (w / 2 + 0.05), 0, 0.22, 0.1, rise)
+            put("pane", side * (w / 2 + 0.1 + spare / 2), 0, 0.06, spare, high)
+        put("metal", 0, high, 0.24, wide, 0.14)
+        put("pane", 0, high + 0.14, 0.06, wide, rise - high - 0.14)
+        put("metal", 0, high + 0.02, 1.0, w + 0.7, 0.1, 0.45)
+
+    def door(self, s, ring, fam, opened):
+        """The edge and distance along it for the map's own front door, or the nearest wall that can take one."""
+        i, t, nx, nz = s["door"]
+        r = s["rings"][0]
+        (x, y), (u, v) = r[i], r[(i + 1) % len(r)]
+        point = Point(x + (u - x) * t, y + (v - y) * t)
+        order = sorted(range(len(ring)), key=lambda k: LineString([ring[k]["p"], ring[k]["q"]]).distance(point)
+                       + 5 * (1 - ring[k]["out"][0] * nx - ring[k]["out"][1] * nz))
+        for best in order:
+            e = ring[best]
+            a = 1 if ring[best - 1]["square"] else 0
+            b = 1 if e["square"] else 0
+            inner = e["len"] - a - b
+            if inner < 1.7:
+                continue
+            if opened:
+                # Doors nearer the middle of the front leave room for the lobby behind them.
+                return best, e["len"] / 2, None
+            at = (point.x - e["p"][0]) * e["d"][0] + (point.y - e["p"][1]) * e["d"][1]
+            wide = inner / max(1, round(inner / self.span(fam.base)))
+            spots = sorted((a + (k + 0.5) * wide for k in range(round(inner / wide))), key=lambda c: abs(c - at))
+            for c in spots:
+                px, py = e["p"][0] + e["d"][0] * c, e["p"][1] + e["d"][1] * c
+                if all(self.neighbour_top(px + e["out"][0] * far, py + e["out"][1] * far, s["id"]) < 2.7 for far in (0.7, 1.5)):
+                    return best, c, "gap"
+        self.problems.append(f"{s['id']}: no wall can take a door")
+        return None
+
+    def solid_walls(self, out, poly, low, top):
+        """What the player, camera and bullets hit: plain walls, with a hole where the door is."""
+        walls, (cx, cy) = self.mesh(f"Walls_{out['id']}", "none"), out["at"]
+        way = out.get("way") if low == 0 else None
+        for n, ring in enumerate((poly.exterior, *poly.interiors)):
+            for i, e in enumerate(edges(ring)):
+                p, q = ((x - cx, y - cy) for x, y in (e["p"], e["q"]))
+                if way and n == 0 and i == out["door"][0]:
+                    at = (way["x"] - e["p"][0]) * e["d"][0] + (way["y"] - e["p"][1]) * e["d"][1]
+                    a, b = ((p[0] + e["d"][0] * s, p[1] + e["d"][1] * s) for s in (at - way["wide"] / 2, at + way["wide"] / 2))
+                    walls.wall(p, a, -0.5, KERB + top)
+                    walls.wall(b, q, -0.5, KERB + top)
+                    walls.wall(a, b, KERB + way["high"], KERB + top)
+                else:
+                    walls.wall(p, q, low - 0.5, KERB + top)
+
+    def on_roof(self, s, poly, z):
+        room = poly.buffer(-4)
+        if room.is_empty or room.area < 30:
+            return
+        rng = random.Random(seed(s["id"]))
+        x0, y0, x1, y1 = room.bounds
+        kinds = ["SM_MM00571_Rooftop_Air_Ventilation_System", "SM_MM00570_Rooftop_Air_Ventilation_System",
+                 "SM_MM00520_Rooftop_Air_Ventilation_System", "SM_MM00577_Rooftop_Door_Single"]
+        if 12 < s["height"] < 32:
+            kinds.append("SM_MM00576_Rooftop_Water_Tank")
+        placed = []
+        for _ in range(40):
+            if len(placed) >= min(5, 1 + room.area // 250):
+                break
+            p = Point(rng.uniform(x0, x1), rng.uniform(y0, y1))
+            if room.contains(p) and all(p.distance(q) > 7 for q in placed):
+                placed.append(p)
+                self.props[kinds[len(placed) % len(kinds)]].append((p.x, p.y, z, math.degrees(-s["angle"]) + 90 * rng.randrange(4), 1))
+
+    # ------------------------------------------------------------ the skyline
+    def far(self, out, s, poly, low, top):
+        """The same building from a distance: walls with a window pattern and a roof."""
+        cx, cy = out["at"]
+        tint = {"blue": "glass", "grid": "glass", "green": "green", "creative": "green", "brick": "brick", "stone": "stone", "civic": "stone"}.get(out["family"], "pale")
+        walls, roof = self.mesh(f"Far_{s['id']}", "far_" + tint, False), self.mesh(f"FarTop_{s['id']}", "roof", False)
+        for ring in (poly.exterior, *poly.interiors):
+            along = 0
+            for e in edges(ring):
+                p, q = ((x - cx, y - cy) for x, y in (e["p"], e["q"]))
+                walls.wall(p, q, KERB + low, KERB + top, along)
+                along += e["len"]
+        roof.flat(shapely.affinity.translate(poly, -cx, -cy), KERB + top)
+
+    # ------------------------------------------------------------ streets
+    def streets(self):
+        roads = [r for r in self.data["roads"]]
+        disc = shapely.box(-EDGE, -EDGE, EDGE, EDGE)
+        strips = []
+        for width, path, name, oneway, kind in roads:
+            half = width / 2 + (PARKING if kind != "service" else 0)
+            strips.append(LineString(path).buffer(half, cap_style="round", join_style="round", quad_segs=6))
+        strips += [line.buffer(width / 2 + 2) for width, line in continued(roads)] + [rim()]
+        lots = unary_union([p.buffer(1.6, join_style="mitre") for p in self.shapes])
+        road = unary_union(strips).difference(lots).intersection(disc).buffer(-0.4).buffer(0.4).simplify(0.05)
+        self.road = road
+        parks = unary_union([outline(rings) for _, rings in self.data["parks"]]).difference(road)
+        plaza = next(outline(rings) for name, rings in self.data["parks"] if name == "Westlake Park").difference(road)
+        water = unary_union([outline(r) for r in self.data["water"]] + [SEA.intersection(disc).difference(shapely.box(-EXTENT, -EXTENT, EXTENT, EXTENT))])
+        water = water.difference(self.solid.buffer(3))
+        land = disc.difference(road).difference(water)
+        paved = land.difference(parks)
+        green = parks.difference(plaza.buffer(0.1)).difference(water).difference(self.solid)
+        self.plaza = plaza
+        self.land = land
+        # Where the map has nothing to say, just inside the edge of the near ground.
+        self.blank = paved.difference(shapely.box(-EXTENT, -EXTENT, EXTENT, EXTENT)).difference(self.solid.buffer(6))
+        step = TILE
+        for i in range(-EDGE // step, EDGE // step):
+            for j in range(-EDGE // step, EDGE // step):
+                tile = shapely.box(i * step, j * step, (i + 1) * step, (j + 1) * step)
+                key = f"{i}_{j}"
+                for name, area, z, material in (("Road", road, 0, "asphalt"), ("Walk", paved, KERB, "pavement"),
+                                                ("Green", green, KERB, "grass"), ("Water", water, -0.6, "water")):
+                    piece = area.intersection(tile)
+                    if piece.area > 0.5:
+                        self.mesh(f"{name}_{key}", material).flat(piece, z)
+        self.mesh("Plaza", "plaza").flat(plaza, KERB)
+        for poly in shapely.get_parts(shapely.orient_polygons(road.buffer(0), exterior_cw=True)):
+            for ring in (poly.exterior, *poly.interiors):
+                pts = list(ring.coords)
+                for p, q in zip(pts, pts[1:]):
+                    if max(map(abs, p)) < EDGE - 1:
+                        self.mesh("Kerbs_" + tile_of(*p), "kerb").wall(p, q, -0.1, KERB, flip=True)
+        # A stone edge along the top of each kerb, so pavement and road read apart from a distance.
+        edge = road.buffer(0.16, join_style="mitre").difference(road.buffer(0.001)).intersection(land)
+        self.tiled("KerbTops", "kerb", edge, KERB + 0.006)
+        self.markings(roads)
+        self.dress(roads)
+
+    def tiled(self, name, material, area, z):
+        """Something flat, cut up so each ground tile holds its own share."""
+        for part in shapely.get_parts(area):
+            if part.geom_type != "Polygon" or part.is_empty:
+                continue
+            x0, y0, x1, y1 = part.bounds
+            for i in range(math.floor(x0 / TILE), math.floor(x1 / TILE) + 1):
+                for j in range(math.floor(y0 / TILE), math.floor(y1 / TILE) + 1):
+                    whole = i * TILE <= x0 and x1 <= (i + 1) * TILE and j * TILE <= y0 and y1 <= (j + 1) * TILE
+                    piece = part if whole else part.intersection(shapely.box(i * TILE, j * TILE, (i + 1) * TILE, (j + 1) * TILE))
+                    if piece.area > 0.02:
+                        self.mesh(f"{name}_{i}_{j}", material, False).flat(piece, z)
+
+    def junctions(self, roads):
+        ends = defaultdict(set)
+        for n, (width, path, name, oneway, kind) in enumerate(roads):
+            if kind != "service":
+                for p in path:
+                    ends[tuple(p)].add(name or n)
+        return [p for p, names in ends.items() if len(names) > 1]
+
+    def markings(self, roads):
+        shapely.prepare(self.road)
+
+        def paint(area, z=0.012, kind="Paint"):
+            self.tiled(kind, "white" if kind == "Paint" else "yellow", area, z)
+
+        def on_road(area):
+            # Cutting against the whole city's road is slow, and most paint lies well inside it.
+            return area if self.road.contains(area) else area.intersection(shapely.clip_by_rect(self.road, *area.bounds))
+
+        nodes = self.junctions(roads)
+        clear = unary_union([Point(p).buffer(12) for p in nodes])
+        shapely.prepare(clear)
+        for width, path, name, oneway, kind in roads:
+            if width < 6 or kind == "service":
+                continue
+            line = LineString(path).difference(clear)
+            for part in shapely.get_parts(line):
+                if part.geom_type != "LineString" or part.length < 6:
+                    continue
+                lanes = max(2, round(width / 3.1))
+                for k in range(1, lanes):
+                    side = part.offset_curve(k * width / lanes - width / 2) if abs(k * width / lanes - width / 2) > 0.05 else part
+                    if side.is_empty:
+                        continue
+                    if not oneway and k == lanes // 2:
+                        paint(side.buffer(0.1, cap_style="flat"), kind="PaintYellow")
+                        continue
+                    at = 0
+                    while at + 3 < side.length:
+                        paint(shapely.ops.substring(side, at, at + 3).buffer(0.08, cap_style="flat"))
+                        at += 9
+                for sign in (-1, 1):
+                    side = part.offset_curve(sign * (width / 2 + 0.05))
+                    if not side.is_empty:
+                        paint(on_road(side.buffer(0.05, cap_style="flat")))
+        # Crossings where the map has signals, one across each street that meets there.
+        self.corners = []
+        wide = [(LineString(path), width) for width, path, name, oneway, kind in roads if kind != "service" and width >= 6]
+        ways = STRtree([line for line, _ in wide])
+        for sx, sy in self.data["signals"]:
+            for hit in ways.query(Point(sx, sy).buffer(1), predicate="intersects"):
+                line, width = wide[hit]
+                at = line.project(Point(sx, sy))
+                for way in (-1, 1):
+                    spot = at + way * 10
+                    if not 0 < spot < line.length:
+                        continue
+                    a, b = line.interpolate(spot), line.interpolate(spot + 0.1 * way)
+                    d = ((b.x - a.x) * 10, (b.y - a.y) * 10)
+                    size = math.hypot(*d) or 1
+                    d = (d[0] / size, d[1] / size)
+                    half = width / 2 + PARKING
+                    k = -half + 0.5
+                    while k < half:
+                        cx, cy = a.x - d[1] * k, a.y + d[0] * k
+                        bar = LineString([(cx - d[0] * 1.5, cy - d[1] * 1.5), (cx + d[0] * 1.5, cy + d[1] * 1.5)])
+                        paint(on_road(bar.buffer(0.22, cap_style="flat")), 0.013)
+                        k += 0.95
+                    self.corners.append((a.x + d[0] * 2.2 - d[1] * (half + 0.7), a.y + d[1] * 2.2 + d[0] * (half + 0.7),
+                                         math.degrees(math.atan2(d[1], d[0])) - 90))
+
+    def dress(self, roads):
+        rng = random.Random(7)
+        kerbs = self.road.buffer(0.3)
+        for shape in (kerbs, self.land, self.solid):
+            shapely.prepare(shape)
+        nodes = [Point(p) for p in self.junctions(roads)]
+        near_nodes = STRtree(nodes)
+        doors = STRtree([Point(b["way"]["x"] + 2 * b["way"]["ox"], b["way"]["y"] + 2 * b["way"]["oy"]) for b in self.buildings if "way" in b])
+        taken = defaultdict(list)
+
+        def take(x, y):
+            taken[x // 10, y // 10].append((x, y))
+
+        def free(x, y, gap, wall):
+            p = Point(x, y)
+            around = (t for i in (-1, 0, 1) for j in (-1, 0, 1) for t in taken.get((x // 10 + i, y // 10 + j), ()))
+            return (self.land.contains(p) and p.distance(nodes[near_nodes.nearest(p)]) > 13 and all(math.dist((x, y), t) > gap for t in around)
+                    and not len(self.tree.query(p, predicate="dwithin", distance=wall)) and not len(doors.query(p, predicate="dwithin", distance=4))
+                    and p.distance(Point(START)) > 5)
+
+        for width, path, name, oneway, kind in roads:
+            line = LineString(path)
+            if kind == "service" or width < 6:
+                continue
+            half = width / 2 + PARKING
+            for side in (-1, 1):
+                at = rng.uniform(4, 9)
+                n = 0
+                while at < line.length:
+                    a, b = line.interpolate(at), line.interpolate(min(line.length, at + 0.5))
+                    c = line.interpolate(max(0, at - 0.5))
+                    d = (b.x - c.x, b.y - c.y)
+                    size = math.hypot(*d) or 1
+                    d = (d[0] / size, d[1] / size)
+                    yaw = math.degrees(math.atan2(d[1], d[0]))
+                    x, y = a.x - d[1] * side * (half + 0.95), a.y + d[0] * side * (half + 0.95)
+                    if free(x, y, 7, 2.6):
+                        take(x, y)
+                        n += 1
+                        if n % 3 == 0:
+                            self.props["lamp"].append((x, y, KERB, yaw - 90 * side, 1))
+                        else:
+                            self.props["tree"].append((x, y, KERB, rng.uniform(0, 360), rng.uniform(0.85, 1.1)))
+                    at += 9
+                at = rng.uniform(7, 12)
+                while at < line.length - 7:
+                    a, b = line.interpolate(at), line.interpolate(at + 0.5)
+                    d = ((b.x - a.x) * 2, (b.y - a.y) * 2)
+                    x, y = a.x - d[1] * side * (half - 1.15), a.y + d[0] * side * (half - 1.15)
+                    p = Point(x, y)
+                    if (rng.random() < 0.42 and p.distance(nodes[near_nodes.nearest(p)]) > 17
+                            and kerbs.contains(LineString([(x - d[0] * 2.4, y - d[1] * 2.4), (x + d[0] * 2.4, y + d[1] * 2.4)]))):
+                        away = 0 if oneway or side == 1 else 180
+                        self.props["car"].append((x, y, 0.01, math.degrees(math.atan2(d[1], d[0])) + away, 1))
+                    at += rng.uniform(5.8, 8)
+        for x, y, yaw in self.corners:
+            if self.land.contains(Point(x, y)) and not len(self.tree.query(Point(x, y), predicate="dwithin", distance=0.6)):
+                self.props["signal"].append((x, y, KERB, yaw, 1))
+        # The planters and benches of the browser game's Westlake Park.
+        for x, y in ((-19, -18), (-13, -9), (-9, -1), (9, -23), (10, -11), (11, 2), (9, 22), (12, 36)):
+            if self.plaza.buffer(-1).contains(Point(x, y)):
+                self.props["planter"].append((x, y, KERB, 59, 1))
+                self.props["tree"].append((x, y, KERB + 0.35, rng.uniform(0, 360), 0.8))
+                side = -1 if x > 0 else 1
+                self.props["bench"].append((x + side * 2.1, y, KERB, 0 if side > 0 else 180, 1))
+        for x, y in self.data["trees"]:
+            if free(x, y, 5, 2.6):
+                take(x, y)
+                self.props["tree"].append((x, y, KERB, rng.uniform(0, 360), 1))
+
+
+BLOCKS = {"car": (4.7, 1.95, 1.45), "tree": (0.45, 0.45, 5), "lamp": (0.3, 0.3, 6), "signal": (0.4, 0.4, 6), "planter": (1.35, 1.35, 0.7), "bench": (0.8, 2.1, 0.5)}
+
+
+def radar(city):
+    """Road lines and parks near the start, and a straight stretch of avenue to measure on."""
+    lines = []
+    for width, path, name, oneway, kind in city.data["roads"]:
+        for p, q in zip(path, path[1:]):
+            lines.append([*p, *q, width + (2 * PARKING if kind != "service" else 0)])
+    parks = []
+    for name, rings in city.data["parks"]:
+        points, index = triangles(outline(rings))
+        parks += [points[i] for i in index]
+    best = max((line for line in lines if line[4] > 12 and LineString([line[:2], line[2:4]]).distance(Point(START)) < 45),
+               key=lambda line: math.dist(line[:2], line[2:4]))
+    return {"lines": lines, "parks": parks, "avenue": best}
+
+
+def doorway_clear(city, room):
+    """Whether a person can pass the wall at a door that opens."""
+    (ax, ay), a = room["at"], math.radians(room["yaw"])
+    out = (math.cos(a), math.sin(a))
+    walls = city.meshes["Walls_" + room["id"]]
+    cx, cy = next(b["at"] for b in city.buildings if b["id"] == room["id"])
+    for z in (0.6, 1.2, 2.2):
+        for side in (-0.8, 0, 0.8):
+            p = [(ax - cx + out[0] - out[1] * side) * 100, (ay - cy + out[1] + out[0] * side) * 100, z * 100]
+            for i in range(0, len(walls.t), 3):
+                q, r, s = (walls.v[k] for k in walls.t[i:i + 3])
+                if min(abs(q[0] - p[0]), abs(r[0] - p[0]), abs(s[0] - p[0])) > 9000:
+                    continue
+                # Where a level line two metres long, straight through the door, meets the triangle.
+                e1, e2 = [r[k] - q[k] for k in range(3)], [s[k] - q[k] for k in range(3)]
+                d = (-out[0] * 200, -out[1] * 200, 0)
+                h = (d[1] * e2[2] - d[2] * e2[1], d[2] * e2[0] - d[0] * e2[2], d[0] * e2[1] - d[1] * e2[0])
+                det = sum(x * y for x, y in zip(e1, h))
+                if abs(det) < 1e-6:
+                    continue
+                t0 = [p[k] - q[k] for k in range(3)]
+                u = sum(x * y for x, y in zip(t0, h)) / det
+                c = (t0[1] * e1[2] - t0[2] * e1[1], t0[2] * e1[0] - t0[0] * e1[2], t0[0] * e1[1] - t0[1] * e1[0])
+                v, t = sum(x * y for x, y in zip(d, c)) / det, sum(x * y for x, y in zip(e2, c)) / det
+                if u >= 0 and v >= 0 and u + v <= 1 and 0 <= t <= 1:
+                    return False
+    return True
+
+
+def check(city):
+    """Every wall storey must be covered end to end, by a piece, a filler, a corner or a neighbour."""
+    problems = list(city.problems)
+    for b in city.buildings:
+        for source in (b, *b["levels"]):
+            for name, places in source["pieces"].items():
+                if name not in city.sizes:
+                    problems.append(f"{b['id']}: no piece called {name}")
+                for x, y, z, yaw, wide, tall in places:
+                    if not 0.29 <= wide <= 1.75 or not 0.55 <= tall <= 1.5:
+                        problems.append(f"{b['id']} {b['family']}: {name} stretched {wide:.2f} x {tall:.2f}")
+    for name, m in city.meshes.items():
+        if not m.t:
+            problems.append(f"empty mesh {name}")
+        if any(not math.isfinite(c) for p in m.v for c in p):
+            problems.append(f"bad numbers in {name}")
+    return problems
+
+
+def sites(city):
+    """What the game needs to know to furnish a building when someone comes near."""
+    by_id = {s["s"]["id"]: s["s"] for s in city.sites}
+    rows = []
+    for b in city.buildings:
+        s = by_id[b["id"]]
+        tower = s.get("tower") or {}
+        core = s.get("core")
+        c, n = math.cos(s["angle"]), math.sin(s["angle"])
+        if not core and len(b["floors"]) > 1:
+            core = shaft(s, b, c, n)
+        point = lambda p: {"x": p[0], "y": p[1]}
+        walls = [[{"p": point(p), "q": point(q), "top": top} for p, q, top in runs] for runs in b["walls"]]
+        rows.append({
+            "id": b["id"], "title": b["name"], "type": s["type"], "seed": seed(b["id"]) & 0x7fffffff, "at": point(s["center"]), "angle": math.degrees(s["angle"]),
+            "floors": [round(z, 3) for z in b["floors"]], "roof": b["roof"], "towerFloor": b["tower_floor"], "walls": walls[0], "towerWalls": walls[1] if len(walls) > 1 else [],
+            "bLift": bool(core) and len(b["floors"]) > 1, "lift": point(core or (0, 0)), "bOwn": b["own"],
+            "rooms": [{"x": x, "y": y, "z": side} for x, y, side in s.get("rooms") or []], "towerRooms": [{"x": x, "y": y, "z": side} for x, y, side in tower.get("rooms") or []],
+            "fixtures": [point(p) for p in s.get("fixtures") or []], "towerFixtures": [point(p) for p in tower.get("fixtures") or []],
+            "ways": [{"at": point((b["way"]["x"], b["way"]["y"])), "out": point((b["way"]["ox"], b["way"]["oy"])), "wide": b["way"]["wide"], "high": b["way"]["high"]}] if "way" in b else []})
+    return rows
+
+
+def shaft(s, b, c, n):
+    """Room for a lift in a small building the map gives none: clear of the walls and the door."""
+    poly = outline((s.get("tower") or s)["rings"]).buffer(-0.3)
+    cx, cy = s["center"]
+    way = b.get("way")
+    spots = sorted(((x / 2, y / 2) for x in range(-40, 41) for y in range(-40, 41)), key=lambda p: math.hypot(*p))
+    for x, y in spots:
+        corners = [(cx + (x + u) * c - (y + v) * n, cy + (x + u) * n + (y + v) * c) for u, v in ((-1.75, -3.2), (1.75, -3.2), (1.75, 1.75), (-1.75, 1.75))]
+        box = Polygon(corners)
+        if poly.contains(box) and (not way or box.distance(Point(way["x"], way["y"])) > 1.6):
+            return x, y
+    return None
+
+
+def main():
+    data = json.loads(MAP.read_text(encoding="utf8"))
+    # A complex mapped as one thing can stand as two buildings. Each needs an id of its own.
+    seen = {}
+    for s in data["sites"]:
+        seen[s["id"]] = seen.get(s["id"], 0) + 1
+        if seen[s["id"]] > 1:
+            s["id"] += "bcdefgh"[seen[s["id"]] - 2]
+    sizes = json.loads((repo / "Saved/kit_bounds.json").read_text())
+    city = City(data, sizes)
+    for site in city.sites:
+        city.build(site)
+    city.streets()
+    for b, site in zip(city.buildings, city.sites):
+        b["turn"] = math.degrees(site["s"]["angle"])
+    beyond = outskirts(city.mesh, [site["poly"] for site in city.sites], city.buildings, data["roads"], city.blank, KERB)
+    for kind, (long, wide, high) in BLOCKS.items():
+        for x, y, z, yaw, _ in city.props[kind]:
+            city.mesh("Block_" + tile_of(x, y), "none").block(x, y, z, yaw, long, wide, high)
+    extra = rooms(city, KERB + 0.02, TOWER, SHOP)
+    places = sites(city)
+    problems = check(city)
+    problems += [f"the door of the {name} is walled up" for name in ("shop", "tower") if not doorway_clear(city, extra[name])]
+    doors = sum(bool(s["ways"]) for s in places)
+    if doors != sum(bool(s.get("door")) for s in data["sites"]):
+        problems.append(f"only {doors} doors")
+    out = {"start": START, "buildings": city.buildings, "meshes": {k: m.data() for k, m in city.meshes.items()}, "props": city.props, "rooms": extra, "beyond": beyond, **radar(city)}
+    path = repo / "Saved/seattle.json"
+    path.write_text(json.dumps(out))
+    (repo / "Saved/seattle_sites.json").write_text(json.dumps(places))
+    pieces = sum(len(p) for b in city.buildings for src in (b, *b["levels"]) for p in src["pieces"].values())
+    print(f"{len(city.buildings)} buildings with {pieces:,} pieces, {doors} doors, {sum(len(s['floors']) for s in places):,} floors, "
+          f"{sum(s['bLift'] for s in places)} lifts, {sum(len(s['floors']) > 1 and not s['bLift'] for s in places)} taller buildings without one")
+    print(f"{len(city.meshes)} meshes with {sum(len(m.t) for m in city.meshes.values()) // 3:,} triangles")
+    print({k: len(v) for k, v in city.props.items()}, f"{path.stat().st_size / 2**20:.0f} MB")
+    for p in problems[:25]:
+        print("problem:", p)
+    print(f"{len(problems)} problems")
+    return bool(problems)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

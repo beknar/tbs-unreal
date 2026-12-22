@@ -1,0 +1,23 @@
+# Licensed packs and generated files stay out of the repository.
+/Content/*
+!/Content/TBS/
+# Copies of licensed materials, and maps whose actors are made by the pipeline and ignored too.
+/Content/TBS/Materials/MC_*
+/Content/TBS/Maps/L_Seattle.umap
+/Content/TBS/Maps/L_Seeds.umap
+/Binaries/
+/Build/
+/DerivedDataCache/
+/Intermediate/
+/Saved/
+/builds/
+/Plugins/DLSS/
+/Plugins/Streamline*/
+__pycache__/
+*.sln
+*.slnx
+.vs/
+.idea/
+# Large pictures from perf runs; the reports are kept.
+/docs/perf/**/*.png
+/.venv/

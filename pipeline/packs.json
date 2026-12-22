@@ -1,0 +1,61 @@
+{
+  "sources": [
+    {
+      "content": "E:/code/claude-ue5/claude_ue5/Content",
+      "roots": [
+        "Mega_City",
+        "City_Assets_Kit",
+        "Vehicles_Vol1",
+        "Office_Asset_Kit",
+        "Office_Environment",
+        "Military_Drone",
+        "Sci_Fi_Mercenary_Pack",
+        "Aliens_Warrior_Pack",
+        "NPC_Characters_Pack",
+        "FPS_Pistol_Single",
+        "Characters",
+        "JRPG/Character/SK_JRPG_Warrior3",
+        "JRPG/Character/SK_JRPG_Caster",
+        "JRPG/Character/SK_JRPG_MartialArtist",
+        "JRPG/Warrior3Anims",
+        "JRPG/Warrior3Locomotion",
+        "JRPG/CasterAnims",
+        "JRPG/CasterLocomotion",
+        "JRPG/MartialArtistAnims",
+        "JRPG/MartialArtistLocomotion",
+        "Creatures_Pack/Mesh/SK_Horned",
+        "Creatures_Pack/Animations/Creature_Horned",
+        "NPC_Old_gangster/Mesh",
+        "FPS_Automatic_Rifle_01/Mesh",
+        "FPS_Automatic_Rifle_02/Mesh",
+        "JRPG/Rigs/RTG_Quinn_To_JRPG_Warrior3",
+        "MuzzleFlash3D/FX",
+        "Bullet_ImpactFX/FX",
+        "SciFi_Impacts/FX",
+        "Foliage_Sets/VOL45_EuropeanBeech/Meshes",
+        "Foliage_Sets/VOL40_WhiteOak/Meshes"
+      ]
+    },
+    {
+      "content": "E:/code/tbs-threejs/.export/Retail/Content",
+      "roots": [
+        "ShopsAndRestaurants"
+      ]
+    },
+    {
+      "content": "I:/game assets/3d fab library data cache/VaultCache/ModernCic7d29e63edceV2/data/Content",
+      "roots": [
+        "City/Assets/Buildings",
+        "City/Assets/*Roof*/*",
+        "City/Assets/*MM00521*/*",
+        "City/Assets/Roads/**/*",
+        "City/Materials/Instances/Buildings/MI_Bitumen_WS",
+        "City/Materials/Instances/Buildings/MI_MT00188-Concrete_Rough_WS",
+        "City/Materials/Instances/Roads/MI_Pavement_01_WS",
+        "City/Materials/Instances/Roads/MI_MT00378-Pavement_WS",
+        "City/Materials/Instances/Roads/MI_Asphalt_Road_02",
+        "City/Materials/Instances/Roads/MI_Road_Concrete_01"
+      ]
+    }
+  ]
+}

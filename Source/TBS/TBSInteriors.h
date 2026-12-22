@@ -1,0 +1,93 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Subsystems/WorldSubsystem.h"
+#include "TBSSite.h"
+#include "TBSInteriors.generated.h"
+
+class ATBSBuilding;
+class ATBSDoor;
+class ATBSFar;
+class ATBSLift;
+class UInstancedStaticMeshComponent;
+class ULightComponent;
+
+/** A storey that is furnished right now, with its lift if the building has one. */
+USTRUCT()
+struct FTBSRoom
+{
+	GENERATED_BODY()
+
+	UPROPERTY() TObjectPtr<ATBSBuilding> Actor;
+	UPROPERTY() TObjectPtr<ATBSBuilding> Cabin;
+	UPROPERTY() TObjectPtr<ATBSLift> Lift;
+	UPROPERTY() TArray<TObjectPtr<ATBSDoor>> LiftDoors;
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Panels;
+	UPROPERTY() TArray<TObjectPtr<ULightComponent>> Lamps;
+	int32 Floor = INDEX_NONE;
+	TArray<FTBSStorey::FPanel> Doors;
+	TArray<float> Open;
+};
+
+/**
+ * Opens the city's buildings. Street doors stand near the player, and only two kinds of storey are furnished:
+ * the one the player is on, and the ground floors behind the nearest doors. Works the same for every city.
+ */
+UCLASS()
+class UTBSInteriors : public UTickableWorldSubsystem
+{
+	GENERATED_BODY()
+
+public:
+	static UTBSInteriors* Get(const UObject* Context);
+
+	virtual bool DoesSupportWorldType(const EWorldType::Type WorldType) const override;
+	virtual TStatId GetStatId() const override;
+	virtual void OnWorldBeginPlay(UWorld& World) override;
+	virtual void Tick(float DeltaTime) override;
+
+	/** A building's real walls and floors have streamed in, or are leaving. */
+	void Arrive(ATBSBuilding* Building);
+	void Leave(ATBSBuilding* Building);
+	/** A building's distant stand-in is here, or going. It shows only while the real one is not. */
+	void Stand(ATBSFar* Far, bool bHere);
+	ATBSBuilding* Building(int32 Site) const;
+	/** Every building whose real walls are here. */
+	int32 Count() const { return Buildings.Num(); }
+
+	/** The lift tells where it is heading, so that floor is ready when its doors open. */
+	void Ride(int32 Site, int32 Floor, bool bMoving);
+
+	/** Where the player is: a building and floor, or none outside. */
+	int32 Site() const { return Here; }
+	int32 Floor() const { return HereFloor; }
+	bool IsFurnished(int32 InSite, int32 InFloor) const;
+	ATBSLift* LiftOf(int32 InSite) const;
+	/** The sliding doors inside a furnished building. People walk through these. */
+	UInstancedStaticMeshComponent* PanelsOf(int32 InSite) const;
+	/** The street door in front of a building's nth way in, while it is near. */
+	ATBSDoor* StreetDoor(int32 InSite, int32 Way = 0) const { return Street.FindRef(InSite * 8 + Way); }
+	/** The longest a storey took to furnish, in milliseconds. */
+	double Slowest = 0;
+
+	/** Close every door and empty every room, for a new contract. */
+	void Reset();
+
+private:
+	void Survey(const FVector& Player);
+	void Doors(const FVector2D& Player);
+	/** Storeys are kept by site. The far end of a flight of stairs is kept as well, under the site plus Upstairs. */
+	static constexpr int32 Upstairs = 1 << 16;
+	void Furnish(int32 Key, int32 Floor);
+	void Clear(int32 Key, bool bLiftToo);
+	void Stairs(const FVector& Player);
+	void AddLift(int32 Site, FTBSRoom& Room);
+	void Slide(float DeltaTime, const FVector& Player);
+
+	UPROPERTY() TMap<int32, TObjectPtr<ATBSDoor>> Street;
+	UPROPERTY() TMap<int32, FTBSRoom> Rooms;
+	TMap<int32, TWeakObjectPtr<ATBSBuilding>> Buildings;
+	TMap<int32, TWeakObjectPtr<ATBSFar>> Fars;
+	int32 Here = INDEX_NONE, HereFloor = INDEX_NONE, Riding = INDEX_NONE, RidingTo = 0;
+	float Wait = 0;
+};

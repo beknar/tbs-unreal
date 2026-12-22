@@ -1,0 +1,41 @@
+{
+	"engine": "5.9.0-60738873+++UE5+Release-5.9",
+	"configuration": "Shipping",
+	"gpu": "NVIDIA GeForce RTX 3060",
+	"rhi": "D3D12",
+	"map": "L_Empty",
+	"width": 2560,
+	"height": 1440,
+	"settings":
+	{
+		"r.Nanite": "1",
+		"r.DynamicGlobalIlluminationMethod": "1",
+		"r.ReflectionMethod": "1",
+		"r.RayTracing": "1",
+		"r.Lumen.HardwareRayTracing": "1",
+		"r.Shadow.Virtual.Enable": "1",
+		"r.MegaLights.EnableForProject": "1",
+		"r.Substrate": "1",
+		"r.AntiAliasingMethod": "4",
+		"r.ScreenPercentage": "67",
+		"r.VSync": "0",
+		"t.MaxFPS": "0",
+		"sg.GlobalIlluminationQuality": 3,
+		"sg.ReflectionQuality": 3,
+		"sg.ShadowQuality": 3
+	},
+	"places": [
+		{
+			"place": "Start",
+			"frames": 1088,
+			"fps": 72.560855139070739,
+			"p95": 14.856197357177734,
+			"p99": 15.24329948425293,
+			"game": 0.75655560606323624,
+			"draw": 2.1902133284465353,
+			"rhi": 2.5617396108367863,
+			"gpu": 13.118787032716414,
+			"gpu_p95": 14.090200424194336
+		}
+	]
+}

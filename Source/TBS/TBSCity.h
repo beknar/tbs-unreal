@@ -1,0 +1,114 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "TBSSite.h"
+#include "TBSCity.generated.h"
+
+class UAnimSequence;
+class UMaterialInterface;
+class UNiagaraSystem;
+class UPhysicsAsset;
+class USkeletalMesh;
+class USoundWave;
+class UStaticMesh;
+
+/** A parked car: its parts, and where each sits. Cars point along Y. */
+USTRUCT(BlueprintType)
+struct FTBSCar
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TArray<TObjectPtr<UStaticMesh>> Parts;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TArray<FTransform> Places;
+};
+
+/** The wall pieces for one storey, repeated along each wall. */
+USTRUCT(BlueprintType)
+struct FTBSRow
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TArray<TObjectPtr<UStaticMesh>> Pieces;
+};
+
+/** One look for a building: its street storey, its upper rows and its edges. Heights are in metres. */
+USTRUCT(BlueprintType)
+struct FTBSFamily
+{
+	GENERATED_BODY()
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") FName Id;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") float Ground = 6;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") float Upper = 4;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TObjectPtr<UStaticMesh> Base;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TObjectPtr<UStaticMesh> BaseCorner;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TArray<FTBSRow> Rows;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TObjectPtr<UStaticMesh> Corner;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TObjectPtr<UStaticMesh> Trim;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TObjectPtr<UStaticMesh> TrimCorner;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TObjectPtr<UStaticMesh> Middle;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TObjectPtr<UStaticMesh> MiddleCorner;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") FName Post;
+	/** Our reflective glass in place of the pack's. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") bool bBlue = false;
+};
+
+/** Everything the game looks up by name, and the street plan for the radar. One per map, filled in by the pipeline. */
+UCLASS()
+class ATBSCity : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TMap<FName, TObjectPtr<UAnimSequence>> Clips;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TMap<FName, TObjectPtr<USkeletalMesh>> Bodies;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TMap<FName, TObjectPtr<UStaticMesh>> Meshes;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TMap<FName, TObjectPtr<USoundWave>> Sounds;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TMap<FName, TObjectPtr<UNiagaraSystem>> Effects;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TMap<FName, TObjectPtr<UMaterialInterface>> Materials;
+	/** Where things sit in the hand, relative to the hand_r bone. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TMap<FName, FTransform> Grips;
+	/** Physics bodies for characters whose own mesh has none. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TMap<FName, TObjectPtr<UPhysicsAsset>> Physics;
+
+	/** What rooms are furnished with, by the names in TBSSite.cpp. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TMap<FName, TObjectPtr<UStaticMesh>> Furniture;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TArray<FTBSCar> Cars;
+	/** Every building, for doors, rooms and lifts. */
+	UPROPERTY() TArray<FTBSSite> Sites;
+	/** Only for a city that grows from a seed when it opens: its walls, its street things and its skyline. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") bool bSeeded = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TArray<FTBSFamily> Families;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TMap<FName, TObjectPtr<UStaticMesh>> Kit;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TArray<TObjectPtr<UStaticMesh>> Skyline;
+	/** Low buildings for the blocks beyond the district, each small enough for a quarter of a block. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TArray<TObjectPtr<UStaticMesh>> Suburb;
+	/** Metres from the middle to the edge of the ground, or nothing for a map without a city. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") float Edge = 0;
+	/** What the radar calls this place, and whether the map came from OpenStreetMap. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") FString PlaceName = TEXT("SEATTLE");
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") bool bMapped = true;
+
+	/** Road centre lines as start X, start Y, end X, end Y in centimetres, and their widths. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TArray<FVector4> Roads;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TArray<float> RoadWidths;
+	/** Park outlines as triangles. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TArray<FVector2D> Parks;
+
+	virtual void BeginPlay() override;
+	/** The roads and park triangles near a place. Only looks through the whole city again after some way. */
+	void Around(const FVector2D& Where, const TArray<int32>*& NearRoads, const TArray<int32>*& NearParks) const;
+
+	static ATBSCity* Get(const UObject* Context);
+
+	UAnimSequence* Clip(FName Name) const;
+	/** Play a sound at the ear, or at a place. Missing sounds are skipped, so the game runs without the voice library. */
+	void Play(FName Name, float Volume = 1, float Pitch = 1) const;
+	void PlayAt(FName Name, const FVector& Place, float Volume = 1, float Pitch = 1) const;
+	void Effect(FName Name, const FVector& Place, const FRotator& Turn = FRotator::ZeroRotator, float Scale = 1) const;
+
+private:
+	mutable FVector2D Looked = FVector2D(1e12, 0);
+	mutable TArray<int32> FoundRoads, FoundParks;
+};

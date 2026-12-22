@@ -1,0 +1,65 @@
+{
+	"engine": "5.9.0-60738873+++UE5+Release-5.9",
+	"configuration": "Shipping",
+	"gpu": "NVIDIA GeForce RTX 3060",
+	"rhi": "D3D12",
+	"map": "L_Packs",
+	"width": 2560,
+	"height": 1440,
+	"settings":
+	{
+		"r.Nanite": "1",
+		"r.DynamicGlobalIlluminationMethod": "1",
+		"r.ReflectionMethod": "1",
+		"r.RayTracing": "1",
+		"r.Lumen.HardwareRayTracing": "1",
+		"r.Shadow.Virtual.Enable": "1",
+		"r.MegaLights.EnableForProject": "1",
+		"r.Substrate": "1",
+		"r.AntiAliasingMethod": "4",
+		"r.ScreenPercentage": "67",
+		"r.VSync": "0",
+		"t.MaxFPS": "0",
+		"sg.GlobalIlluminationQuality": 3,
+		"sg.ReflectionQuality": 3,
+		"sg.ShadowQuality": 3
+	},
+	"places": [
+		{
+			"place": "Characters",
+			"frames": 938,
+			"fps": 62.524053055235505,
+			"p95": 17.168600082397461,
+			"p99": 17.760702133178711,
+			"game": 1.0935543701211528,
+			"draw": 2.9457593818209062,
+			"rhi": 3.7827603445886804,
+			"gpu": 15.28322441288149,
+			"gpu_p95": 16.270999908447266
+		},
+		{
+			"place": "props",
+			"frames": 900,
+			"fps": 59.999982009893088,
+			"p95": 17.913200378417969,
+			"p99": 18.518400192260742,
+			"game": 1.1552677779727512,
+			"draw": 3.1427652234501311,
+			"rhi": 3.82744033575058,
+			"gpu": 15.994008000691732,
+			"gpu_p95": 16.860300064086914
+		},
+		{
+			"place": "street",
+			"frames": 924,
+			"fps": 61.639804086582402,
+			"p95": 17.339698791503906,
+			"p99": 18.055000305175781,
+			"game": 1.1116680750599155,
+			"draw": 3.0045001065576233,
+			"rhi": 3.7799359271020601,
+			"gpu": 15.524852068393262,
+			"gpu_p95": 16.438299179077148
+		}
+	]
+}
