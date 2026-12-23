@@ -536,7 +536,22 @@ void UTBSPlaytest::Write()
 			double Near = 1e12;
 			for (const FTBSPole& Pole : ATBSCity::Get(this)->Streets.Poles)
 				if (const double Far = FVector::Dist2D(Pole.At, Home); Far < Near) { Near = Far; Lights = Pole.At; }
-			if (Near > 11000) Hero->SetActorLocation(FVector(Lights.X, Lights.Y, Home.Z) + (Home - Lights).GetSafeNormal2D() * 150 + FVector(0, 0, 30), false, nullptr, ETeleportType::TeleportPhysics);
+			if (Near > 11000)
+			{
+				// On the pavement beside the pole: in the road she would hold up the cars herself.
+				FVector Spot = Lights + FVector(0, 0, 100);
+				for (int32 Turn = 0; Turn < 16; ++Turn)
+				{
+					const FVector Try = Lights + FRotator(0, Turn * 22.5, 0).Vector() * 200;
+					FHitResult Ground;
+					if (GetWorld()->LineTraceSingleByChannel(Ground, Try + FVector(0, 0, 150), Try - FVector(0, 0, 100), ECC_Visibility) && Ground.ImpactPoint.Z > 10 && Ground.ImpactPoint.Z < 25)
+					{
+						Spot = Ground.ImpactPoint + FVector(0, 0, 100);
+						break;
+					}
+				}
+				Hero->SetActorLocation(Spot, false, nullptr, ETeleportType::TeleportPhysics);
+			}
 			else Home = FVector::ZeroVector;
 		}
 		return Inside > 1;
@@ -670,7 +685,8 @@ void UTBSPlaytest::Write()
 			++Near;
 			Missing += !UTBSInteriors::Get(this)->Building(Site);
 		}
-		return Near > 20 && Missing == 0;
+		// Only the Louvre and a few others stand that near the start in Paris.
+		return Near > 5 && Missing == 0;
 	});
 
 	struct FStop { const TCHAR* Name; const TCHAR* Title; };
@@ -799,7 +815,13 @@ void UTBSPlaytest::Write()
 	const auto Before = [this, Way](float Metres) { return FVector((Way().At + Way().Out * Metres) * 100, Hero->GetActorLocation().Z); };
 	Add(TEXT("walking to an ordinary building"), 150, [this, Before](float DeltaTime)
 	{
-		if (Stage++ == 0) House = Ordinary();
+		if (Stage++ == 0 && (House = Ordinary()) != INDEX_NONE)
+		{
+			// The Louvre's wings stand round the start in Paris, and the way out is longer than the paths reach.
+			const UNavigationPath* Known = UNavigationSystemV1::FindPathToLocationSynchronously(this, Hero->GetActorLocation(), Before(1.9f), Hero);
+			if (!Known || !Known->IsValid() || Known->IsPartial())
+				Hero->SetActorLocation(Before(7) + FVector(0, 0, 30), false, nullptr, ETeleportType::TeleportPhysics);
+		}
 		return House != INDEX_NONE && WalkTo(Before(1.9f), DeltaTime);
 	});
 	Add(TEXT("its door opens"), 8, [this, Use](float)
