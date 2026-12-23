@@ -534,10 +534,12 @@ def lookups(rooms):
     physics, grips = {}, {}
     for who, folder, guns in (("soldier", "Warrior3/PA_Warrior3", ("rifle", "pistol")), ("mage", "Mage/PA_Mage", ("pistol",)), ("martial", "Martial/PA_Martial", ("pistol",)), ("medic", "Medic/PA_Medic", ("rifle", "pistol", "smg"))):
         body = DERIVED + folder
-        physics[who] = u.load_asset(body) if lib.does_asset_exist(body) else u.TBSTools.build_body(body, bodies[who])
+        known = lib.does_asset_exist(body)
+        physics[who] = u.load_asset(body) if known else u.TBSTools.build_body(body, bodies[who])
         if not physics[who]:
             raise RuntimeError(f"the {who} has no physics bodies")
-        lib.save_loaded_asset(physics[who])
+        if not known:
+            lib.save_loaded_asset(physics[who])
         for gun in guns:
             aim = clips[("" if who == "soldier" else who + "_") + ("pistol_aim" if gun == "pistol" else "rifle_aim")]
             hand, finger, left, left_finger = bones(load(aim), bodies[who], "hand_r", "middle_01_r", "hand_l", "middle_01_l")

@@ -224,7 +224,7 @@ person("a_long_sprint", (ax + (bx - ax) * 12 / far) * 100, (ay + (by - ay) * 12 
 corner = HERE["half"] * 90 if CITY == "seattle" else HERE["half"] * 45
 ed.place(u.TargetPoint, -corner, -corner, 7000 if CITY == "seattle" else 9000, -12, 45).set_editor_property("tags", ["TBSPerf", "b_flight", "flight"])
 
-if not u.TBSTools.build_paths(u.Vector(sx, sy - 1100, 200), u.Vector(13000, 13000, 700)):
+if not u.TBSTools.build_paths(u.Vector(sx, sy - 1100, 200), u.Vector(HERE.get("walk", 130) * 100, HERE.get("walk", 130) * 100, 700)):
     raise RuntimeError("the navigation mesh is empty")
 for actor in ed.actors.get_all_level_actors():
     if not isinstance(actor, (u.TBSBuilding, u.TBSDoor, u.TBSLift, u.TBSFar)):

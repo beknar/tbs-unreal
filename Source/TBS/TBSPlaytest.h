@@ -88,6 +88,8 @@ private:
 	/** Where she stood before a step moved her, and the car it chose. */
 	FVector Stood = FVector::ZeroVector;
 	int32 Chosen = -1;
+	/** Where she was before the traffic was watched from the nearest lights. */
+	FVector Home = FVector::ZeroVector;
 	/** Shots in the air and stamina when the class page opened. */
 	int32 Flying = 0;
 	float Breath = 0;

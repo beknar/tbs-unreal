@@ -19,13 +19,15 @@ MOSCOW = (["creative", "pale", "stone"], ["pale"] * 4 + ["stone"] * 3 + ["civic"
 MIDTOWN = (["brick", "stone", "hotel", "creative"], ["brick"] * 4 + ["stone"] * 2 + ["hotel", "pale", "civic"], ["stone", "brick", "civic", "brick", "hotel", "grid", "pale", "green"], ["blue", "grid", "stone", "blue", "green", "grid", "stone"])
 
 PLACES = {
+    # tanks: wooden water tanks on the roofs, as in America.
+    # walk: metres around the start where enemies know their way, 130 unless a large square needs more.
     # half: how far the map reaches; hills: how high the land beyond rises; woods: square metres of park for each tree of ours.
-    "seattle": dict(level="L_Seattle", name="Seattle", half=1000, tile=200, start=(0, 11), plaza="Westlake Park", looks=SEATTLE, hills=1.0),
-    "warsaw": dict(level="L_Warsaw", name="Warsaw", half=2000, tile=400, start=(0, 11), looks=WARSAW, hills=0.16),
+    "seattle": dict(level="L_Seattle", tanks=True, name="Seattle", half=1000, tile=200, start=(0, 11), plaza="Westlake Park", looks=SEATTLE, hills=1.0),
+    "warsaw": dict(level="L_Warsaw", walk=200, name="Warsaw", half=2000, tile=400, start=(0, 11), looks=WARSAW, hills=0.16),
     "moscow": dict(level="L_Moscow", name="Moscow", half=2000, tile=400, start=(0, 11), looks=MOSCOW, hills=0.2, woods=260),
     "berlin": dict(level="L_Berlin", name="Berlin", half=2000, tile=400, start=(-10, 39), looks=BERLIN, hills=0.14, woods=260),
-    "paris": dict(level="L_Paris", name="Paris", half=2000, tile=400, start=(14, 17), looks=PARIS, hills=0.28, mansards=True),
-    "midtown": dict(level="L_Midtown", name="New York", half=2000, tile=400, start=(0, 11), looks=MIDTOWN, hills=0.2, woods=260),
+    "paris": dict(level="L_Paris", walk=200, name="Paris", half=2000, tile=400, start=(14, 17), looks=PARIS, hills=0.28, mansards=True),
+    "midtown": dict(level="L_Midtown", tanks=True, name="New York", half=2000, tile=400, start=(0, 11), looks=MIDTOWN, hills=0.2, woods=260),
 }
 
 

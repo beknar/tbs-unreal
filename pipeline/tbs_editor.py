@@ -1,4 +1,6 @@
 """Helpers shared by the editor scripts that build maps. Only imports inside Unreal."""
+import hashlib
+
 import unreal as u
 
 MAPS = "/Game/TBS/Maps/"
@@ -41,6 +43,10 @@ def instance(name, parent, scalars=(), vectors=()):
     made = u.load_asset(path) if u.EditorAssetLibrary.does_asset_exist(path) else \
         u.AssetToolsHelpers.get_asset_tools().create_asset(
             name, "/Game/TBS/Materials", u.MaterialInstanceConstant, u.MaterialInstanceConstantFactoryNew())
+    # Saved only when it changes, so several maps can be made at the same time.
+    wanted = hashlib.md5(repr((parent.get_path_name(), sorted(dict(scalars).items()), sorted(dict(vectors).items()))).encode()).hexdigest()
+    if u.EditorAssetLibrary.get_metadata_tag(made, "TBSData") == wanted:
+        return made
     edit.set_material_instance_parent(made, parent)
     edit.clear_all_material_instance_parameters(made)          # values from an earlier run must not linger
     for key, value in dict(scalars).items():
@@ -48,6 +54,7 @@ def instance(name, parent, scalars=(), vectors=()):
     for key, value in dict(vectors).items():
         edit.set_material_instance_vector_parameter_value(made, key, u.LinearColor(*value))
     edit.update_material_instance(made)
+    u.EditorAssetLibrary.set_metadata_tag(made, "TBSData", wanted)
     u.EditorAssetLibrary.save_loaded_asset(made)
     return made
 

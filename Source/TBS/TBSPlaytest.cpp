@@ -526,6 +526,21 @@ void UTBSPlaytest::Write()
 		if (Inside > 5 && Stage++ == 0) Shot(TEXT("5_people"));
 		return Inside > 6 && Strolling(ATBSCitizen::EMood::Walk, ATBSCitizen::EMood::Wait) >= 6;
 	});
+	Add(TEXT("standing where traffic can be seen"), 4, [this](float)
+	{
+		// Some cities start in a square with no street near it.
+		if (Stage++ == 0)
+		{
+			Home = Hero->GetActorLocation();
+			FVector Lights = Home;
+			double Near = 1e12;
+			for (const FTBSPole& Pole : ATBSCity::Get(this)->Streets.Poles)
+				if (const double Far = FVector::Dist2D(Pole.At, Home); Far < Near) { Near = Far; Lights = Pole.At; }
+			if (Near > 11000) Hero->SetActorLocation(FVector(Lights.X, Lights.Y, Home.Z) + (Home - Lights).GetSafeNormal2D() * 150 + FVector(0, 0, 30), false, nullptr, ETeleportType::TeleportPhysics);
+			else Home = FVector::ZeroVector;
+		}
+		return Inside > 1;
+	});
 	Add(TEXT("cars drive and stop at red lights"), 60, [this](float)
 	{
 		const UTBSTraffic* Cars = UTBSTraffic::Get(this);
@@ -537,13 +552,19 @@ void UTBSPlaytest::Write()
 		}
 		return Stage == 3 && Inside > 8 && Cars->Offences() == 0;
 	});
-	Add(TEXT("a car stops for her"), 40, [this](float)
+	Add(TEXT("a car stops for her"), 60, [this](float)
 	{
-		// The only step that puts her somewhere: 16 m in front of a car on the move.
+		// A car that turned off or waits at a light proves nothing: go back and try another.
+		if (Stage && Inside > 10)
+		{
+			Hero->SetActorLocation(Stood, false, nullptr, ETeleportType::TeleportPhysics);
+			Stage = 0;
+		}
+		// She is put 16 m in front of a car on the move.
 		for (const UTBSTraffic::FCar& Car : UTBSTraffic::Get(this)->Everyone())
 		{
 			if (!Car.Body.IsValid()) continue;
-			if (Stage == 0 && Car.Speed > 600 && FVector2D::Distance(Car.At, FVector2D(Hero->GetActorLocation())) < 9000)
+			if (Stage == 0 && Car.Id != Chosen && Car.Speed > 600 && FVector2D::Distance(Car.At, FVector2D(Hero->GetActorLocation())) < 9000)
 			{
 				Stood = Hero->GetActorLocation();
 				Chosen = Car.Id;
@@ -562,7 +583,7 @@ void UTBSPlaytest::Write()
 	});
 	Add(TEXT("stepping out of its way"), 1, [this](float)
 	{
-		Hero->SetActorLocation(Stood, false, nullptr, ETeleportType::TeleportPhysics);
+		Hero->SetActorLocation(Home.IsZero() ? Stood : Home, false, nullptr, ETeleportType::TeleportPhysics);
 		return true;
 	});
 	Add(TEXT("the camera circles her"), 6, [this](float)
@@ -776,7 +797,7 @@ void UTBSPlaytest::Write()
 	}
 	const auto Way = [this]() -> const FTBSWay& { return ATBSCity::Get(this)->Sites[House].Ways[0]; };
 	const auto Before = [this, Way](float Metres) { return FVector((Way().At + Way().Out * Metres) * 100, Hero->GetActorLocation().Z); };
-	Add(TEXT("walking to an ordinary building"), 120, [this, Before](float DeltaTime)
+	Add(TEXT("walking to an ordinary building"), 150, [this, Before](float DeltaTime)
 	{
 		if (Stage++ == 0) House = Ordinary();
 		return House != INDEX_NONE && WalkTo(Before(1.9f), DeltaTime);

@@ -736,7 +736,7 @@ class City:
         x0, y0, x1, y1 = room.bounds
         kinds = ["SM_MM00571_Rooftop_Air_Ventilation_System", "SM_MM00570_Rooftop_Air_Ventilation_System",
                  "SM_MM00520_Rooftop_Air_Ventilation_System", "SM_MM00577_Rooftop_Door_Single"]
-        if 12 < s["height"] < 32:
+        if 12 < s["height"] < 32 and HERE.get("tanks"):
             kinds.append("SM_MM00576_Rooftop_Water_Tank")
         placed = []
         for _ in range(40):
