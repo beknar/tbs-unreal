@@ -52,6 +52,8 @@ namespace
 		TMap<UStaticMesh*, TArray<FTransform>> Facade, Things;
 		TMap<TPair<FName, bool>, TArray<FTransform>> Boxes;
 		TArray<FTransform> Walls;
+		/** Water that only someone who can walk on it may cross. */
+		TArray<FTransform> Shores;
 
 		void Box(FName Look, float X, float Y, float Z, float W, float D, float H, bool bSolid = false, float Yaw = 0)
 		{
@@ -94,6 +96,7 @@ namespace
 				if (ensureMsgf(Look, TEXT("no material called %s"), *Group.Key.Key.ToString())) Actor.AddPieces(Cube, Group.Value, Look, Group.Key.Value);
 			}
 			if (Walls.Num()) Actor.AddBlocks(Cube, Walls);
+			if (Shores.Num()) Actor.AddBlocks(Cube, Shores, true);
 		}
 	};
 
@@ -372,6 +375,7 @@ namespace
 		{
 			Things.Thing(Name, X, Y, Kerb, Yaw);
 			Things.Wall(X, Y, 0, 0.32f, 0.32f, 7.5f);
+			if (Name == TEXT("signal")) City.Streets.Poles.Add({ FVector(X, Y, Kerb) * 100, Yaw });
 		};
 		const auto Bench = [&](float X, float Y, float Yaw)
 		{
@@ -413,7 +417,7 @@ namespace
 				for (const float Side : { -1.f, 1.f })
 				{
 					Ground.Box(TEXT("water"), X + Side * 16, Y, Kerb - 0.05f, 28, 60, 0.07f);
-					Things.Wall(X + Side * 16, Y, 0, 28, 60, 4);
+					Things.Shores.Add(FTransform(FRotator::ZeroRotator, FVector(X + Side * 16, Y, 2) * 100, FVector(28, 60, 4)));
 					for (const float S : { -1.f, 1.f })
 					{
 						Ground.Box(TEXT("kerb"), X + Side * 16, Y + S * 30, Kerb, 28, 0.36f, 0.45f);
@@ -511,6 +515,25 @@ void TBSSeedCity::Build(ATBSCity& City, const FString& Seed)
 	City.RoadWidths.Reset();
 	City.Parks.Reset();
 	City.Sites.Reset();
+	City.Streets = FTBSStreets();
+	City.Streets.Stop = 1600;
+	for (const TBSSeed::FBlock& Block : Plan.Blocks)
+	{
+		// Between the walls and the trees.
+		const FVector2D Half(Block.W / 2. - 4.7, Block.D / 2. - 4.7), At(Block.X, Block.Y);
+		FTBSTrail& Walk = City.Streets.Walks.AddDefaulted_GetRef();
+		Walk.bLoop = true;
+		for (const FVector2D& Corner : { FVector2D(-1, -1), FVector2D(1, -1), FVector2D(1, 1), FVector2D(-1, 1) }) Walk.Points.Add((At + Half * Corner) * 100);
+	}
+	for (const bool bAlongX : { true, false })
+		for (const int32 Road : bAlongX ? Plan.RoadsY : Plan.RoadsX)
+		{
+			if (FMath::Abs(Road) >= 500) continue;
+			FTBSTrail& Route = City.Streets.Routes.AddDefaulted_GetRef();
+			Route.Width = 1030;
+			Route.Points = bAlongX ? TArray<FVector2D>{ FVector2D(-50000, Road * 100), FVector2D(50000, Road * 100) } : TArray<FVector2D>{ FVector2D(Road * 100, -50000), FVector2D(Road * 100, 50000) };
+			if (!bAlongX) for (const int32 Y : Plan.RoadsY) if (FMath::Abs(Y) < 500) City.Streets.Junctions.Add(FVector2D(Road, Y) * 100);
+		}
 	for (const int32 X : Plan.RoadsX) City.Roads.Add(FVector4(X, -510, X, 510) * 100);
 	for (const int32 Y : Plan.RoadsY) City.Roads.Add(FVector4(-510, Y, 510, Y) * 100);
 	City.RoadWidths.Init(2000, City.Roads.Num());

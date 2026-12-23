@@ -19,12 +19,16 @@
 #include "Serialization/JsonWriter.h"
 #include "TBSBuilding.h"
 #include "TBSCity.h"
+#include "TBSCrowd.h"
 #include "TBSDoors.h"
 #include "TBSEnemy.h"
 #include "TBSGame.h"
 #include "TBSInteriors.h"
 #include "TBSPlayer.h"
+#include "TBSPowers.h"
 #include "TBSSeedPlan.h"
+#include "TBSSettings.h"
+#include "TBSTraffic.h"
 #include "Framework/Application/SlateApplication.h"
 #include "UnrealClient.h"
 
@@ -68,7 +72,11 @@ void UTBSPlaytest::OnWorldBeginPlay(UWorld& World)
 		WriteTravel(Travelled);
 		return;
 	}
-	Write();
+	FString Script;
+	FParse::Value(FCommandLine::Get(), TEXT("TBSScript="), Script);
+	if (Script == TEXT("powers")) WritePowers();
+	else if (Script == TEXT("effects")) WriteEffects();
+	else Write();
 	// -TBSFrom=roam starts at the first step with that in its name, to try one thing again quickly.
 	FString From;
 	if (FParse::Value(FCommandLine::Get(), TEXT("TBSFrom="), From))
@@ -292,11 +300,28 @@ void UTBSPlaytest::Write()
 		Fire = Pick(EKeys::LeftMouseButton, EKeys::Gamepad_RightTrigger), Aim = Pick(EKeys::RightMouseButton, EKeys::Gamepad_LeftTrigger),
 		Halt = Pick(EKeys::Escape, EKeys::Gamepad_Special_Right), Roam = Pick(EKeys::F, EKeys::Gamepad_Special_Left);
 
+	Add(TEXT("the class page shows first"), 30, [this](float)
+	{
+		if (Inside < 8) return false;
+		if (Stage++ == 0) { Shot(TEXT("0_classes")); return false; }
+		return Game->State() == ETBSState::Choosing && !Game->CanLeaveClasses() && Inside > 9;
+	});
+	Add(TEXT("looking through all four classes"), 12, [this](float)
+	{
+		if (Stage % 40 == 0 && Stage < 160) Press(bPad ? EKeys::Gamepad_DPad_Right : EKeys::Right);
+		if (Stage % 40 == 30) Shot(*FString::Printf(TEXT("0_class%d"), int32(Hero->Class())));
+		return ++Stage > 170 && Hero->Class() == ETBSClass::Soldier;
+	});
+	Add(TEXT("taking the Soldier"), 5, [this, Accept](float)
+	{
+		if (Stage++ == 0) Press(Accept);
+		return Game->State() == ETBSState::Ready && Hero->Class() == ETBSClass::Soldier && Hero->Weapon() == ETBSWeapon::Rifle;
+	});
 	Add(TEXT("the briefing shows"), 30, [this](float)
 	{
-		if (Inside < 8) return false;          // let textures and lighting settle for the picture
+		if (Inside < 3) return false;          // let textures and lighting settle for the picture
 		if (Stage++ == 0) { Shot(TEXT("1_briefing")); Mark = Hero->GetActorLocation(); return false; }
-		return Game->State() == ETBSState::Ready && Game->Enemies().Num() == 3 && Inside > 9;
+		return Game->State() == ETBSState::Ready && Game->Enemies().Num() == 3 && Inside > 4;
 	});
 	Add(TEXT("accepting starts the contract"), 5, [this, Accept](float)
 	{
@@ -361,6 +386,34 @@ void UTBSPlaytest::Write()
 		if (Stage++ == 0) Press(Accept);
 		return Game->IsPlaying() && !UGameplayStatics::IsGamePaused(this);
 	});
+	const auto InTheAir = [this]
+	{
+		int32 Count = 0;
+		for (TActorIterator<ATBSShot> It(GetWorld()); It; ++It) Count += IsValid(*It);
+		return Count;
+	};
+	const FKey Page = bPad ? EKeys::Gamepad_RightThumbstick : EKeys::K, Leave = bPad ? EKeys::Gamepad_FaceButton_Right : EKeys::Escape;
+	Add(TEXT("the class page holds the fight still"), 40, [this, InTheAir, Page](float)
+	{
+		if (Stage == 0)
+		{
+			if (!InTheAir()) return false;
+			Flying = InTheAir();
+			Hero->Stamina.Value = 40;
+			Breath = Hero->Health;
+			Press(Page);
+			Inside = 0;
+			Stage = 1;
+			return false;
+		}
+		if (Inside > 1 && Stage++ == 1) Shot(TEXT("3_held"));
+		return Inside > 1.5f && Game->State() == ETBSState::Choosing && InTheAir() == Flying && FMath::Abs(Hero->Stamina.Value - 40) < 1.5f && Hero->Health == Breath;
+	});
+	Add(TEXT("and leaving it goes on where it was"), 5, [this, InTheAir, Leave](float)
+	{
+		if (Stage++ == 0) Press(Leave);
+		return Game->IsPlaying() && Hero->Class() == ETBSClass::Soldier && InTheAir() == Flying && !UGameplayStatics::IsGamePaused(this);
+	});
 	Add(TEXT("standing still loses the contract"), 150, [this](float) { return Game->State() == ETBSState::Lost && Hero->Health <= 0; });
 	Add(TEXT("the enemies found a path"), 1, [this](float)
 	{
@@ -379,21 +432,28 @@ void UTBSPlaytest::Write()
 		return Game->IsPlaying() && Hero->Health == ATBSPlayer::MaxHealth && Game->Enemies().Num() == 3 && Hero->Weapon() == ETBSWeapon::Rifle;
 	});
 	Add(TEXT("she stands up again"), 2, [this](float) { return HeadHeight(Hero) > 125 && HeadHeight(Hero) < 200; });
-	Add(TEXT("shooting wins the contract"), 120, [this, Fire, Aim](float DeltaTime)
+	Add(TEXT("standing still loses it again"), 150, [this](float) { return Game->State() == ETBSState::Lost && Inside > 2; });
+	Add(TEXT("the class page stands her up"), 8, [this](float)
 	{
-		if (Game->State() == ETBSState::Won) return true;
-		ATBSEnemy* Enemy = Game->IsPlaying() ? Nearest() : nullptr;
-		Hold(Aim, Enemy != nullptr);
-		if (!Enemy) { Hold(Fire, false); return false; }
-		const float Off = LookAt(Enemy->GetActorLocation() + FVector(0, 0, 25), DeltaTime);
-		Hold(Fire, Off < 2.2f && Hero->Focus > 0.9f);
-		if (Hero->Hit > 0 && Stage++ == 0) Shot(TEXT("4_fight"));
-		return false;
+		if (Stage++ == 0) Press(bPad ? EKeys::Gamepad_FaceButton_Top : EKeys::K);
+		if (Stage == 40) Shot(TEXT("3_page"));
+		return Stage > 60 && Game->State() == ETBSState::Choosing && HeadHeight(Hero) > 125 && HeadHeight(Hero) < 200;
 	});
-	Add(TEXT("the victory screen shows"), 5, [this](float)
+	Add(TEXT("closing it offers the contract afresh"), 5, [this, Leave](float)
 	{
-		if (Stage++ == 0) Shot(TEXT("5_won"));
-		return Inside > 1;
+		if (Stage++ == 0) Press(Leave);
+		return Game->State() == ETBSState::Ready && Hero->Health == ATBSPlayer::MaxHealth && Game->Enemies().Num() == 3;
+	});
+	Add(TEXT("and it can be accepted"), 5, [this, Accept](float)
+	{
+		if (Stage++ == 0) Press(Accept);
+		return Game->IsPlaying();
+	});
+	Add(TEXT("shooting wins the contract"), 150, [this](float DeltaTime) { return Fight(DeltaTime, TEXT("4_fight")) && Game->State() == ETBSState::Next; });
+	Add(TEXT("the second contract is offered"), 5, [this](float)
+	{
+		if (Stage++ == 0) Shot(TEXT("5_next"));
+		return Inside > 1 && Game->Contract() == 1 && Game->Enemies().Num() == 4;
 	});
 	Add(TEXT("all three hostiles lie on the ground"), 0.5f, [this](float)
 	{
@@ -407,10 +467,187 @@ void UTBSPlaytest::Write()
 		}
 		return Down == 3;
 	});
+	Add(TEXT("the machines wait"), 5, [this, Accept](float)
+	{
+		if (Stage++ == 0) Press(Accept);
+		return Game->IsPlaying() && Hero->Health == ATBSPlayer::MaxHealth && Game->Enemies().ContainsByPredicate([](const ATBSEnemy* One) { return One->Kind == ETBSEnemy::Drone; });
+	});
+	Add(TEXT("shooting wins the second contract"), 400, [this](float DeltaTime) { return Fight(DeltaTime, TEXT("5_machines")) && Game->State() == ETBSState::Won; });
+	Add(TEXT("the victory screen shows"), 5, [this](float)
+	{
+		if (Stage++ == 0) Shot(TEXT("5_won"));
+		return Inside > 1;
+	});
+	Add(TEXT("becoming the Medic"), 15, [this](float) { return ToClass(ETBSClass::Medic) && Hero->Weapon() == ETBSWeapon::Smg && Game->Contract() == 0; });
+	Add(TEXT("the Medic takes a contract"), 5, [this, Accept](float)
+	{
+		if (Stage++ == 0) Press(Accept);
+		return Game->IsPlaying() && Game->Enemies().Num() == 3;
+	});
+	Add(TEXT("the SMG fires fast"), 6, [this, Fire](float)
+	{
+		Hold(Fire, true);
+		if (Stage++ == 12) Shot(TEXT("5_smg"));
+		return Hero->Gun(ETBSWeapon::Smg).Loaded <= 20;
+	});
+	Add(TEXT("she gets hurt"), 60, [this](float) { return Hero->Health < 85; });
+	Add(TEXT("First Aid heals"), 6, [this](float)
+	{
+		if (Stage++ == 0) { Mark.X = Hero->Powers->Mana(); Best = Hero->Health; Press(bPad ? EKeys::Gamepad_DPad_Down : EKeys::G); return false; }
+		if (Stage == 8) Shot(TEXT("5_heal"));
+		return Stage > 10 && Hero->Health > Best + 15 && Hero->Powers->Mana() < Mark.X - 15;
+	});
+	Add(TEXT("it must cool down"), 2, [this](float)
+	{
+		if (Stage == 25) Press(bPad ? EKeys::Gamepad_DPad_Down : EKeys::G);
+		return ++Stage > 27 && !Hero->Powers->Notice().IsEmpty();
+	});
+	Add(TEXT("without a round left the Medic can start over"), 5, [this](float)
+	{
+		if (Stage++ == 0) Hero->Empty();
+		return Game->State() == ETBSState::Empty;
+	});
+	Add(TEXT("becoming the Soldier again"), 15, [this](float) { return ToClass(ETBSClass::Soldier) && Hero->Weapon() == ETBSWeapon::Rifle; });
 	Add(TEXT("free roam starts without hostiles"), 6, [this, Roam](float)
 	{
 		if (Stage++ == 0) Press(Roam);
-		return Game->IsPlaying() && Game->IsRoaming() && Game->Enemies().IsEmpty();
+		return Game->IsPlaying() && Game->IsRoaming() && Game->Enemies().IsEmpty() && Hero->Weapon() == ETBSWeapon::None;
+	});
+	const auto Strolling = [this](ATBSCitizen::EMood A, ATBSCitizen::EMood B)
+	{
+		int32 Count = 0;
+		for (const ATBSCitizen* Who : UTBSCrowd::Get(this)->Everyone()) Count += Who && (Who->Mood == A || Who->Mood == B);
+		return Count;
+	};
+	Add(TEXT("people walk about"), 15, [this, Strolling](float)
+	{
+		if (Inside > 5 && Stage++ == 0) Shot(TEXT("5_people"));
+		return Inside > 6 && Strolling(ATBSCitizen::EMood::Walk, ATBSCitizen::EMood::Wait) >= 6;
+	});
+	Add(TEXT("cars drive and stop at red lights"), 60, [this](float)
+	{
+		const UTBSTraffic* Cars = UTBSTraffic::Get(this);
+		for (const UTBSTraffic::FCar& Car : Cars->Everyone())
+		{
+			if (!Car.Body.IsValid()) continue;
+			if (Car.Speed > 400) Stage |= 1;
+			if (Car.bAtLight && Car.Speed < 5) Stage |= 2;
+		}
+		return Stage == 3 && Inside > 8 && Cars->Offences() == 0;
+	});
+	Add(TEXT("a car stops for her"), 40, [this](float)
+	{
+		// The only step that puts her somewhere: 16 m in front of a car on the move.
+		for (const UTBSTraffic::FCar& Car : UTBSTraffic::Get(this)->Everyone())
+		{
+			if (!Car.Body.IsValid()) continue;
+			if (Stage == 0 && Car.Speed > 600 && FVector2D::Distance(Car.At, FVector2D(Hero->GetActorLocation())) < 9000)
+			{
+				Stood = Hero->GetActorLocation();
+				Chosen = Car.Id;
+				Hero->SetActorLocation(FVector(Car.At + Car.Heading * 1600, Stood.Z + 30), false, nullptr, ETeleportType::TeleportPhysics);
+				Stage = 1;
+				Inside = 0;
+				return false;
+			}
+			if (Stage == 0 || Car.Id != Chosen) continue;
+			const float Ahead = (FVector2D(Hero->GetActorLocation()) - Car.At) | Car.Heading;
+			if (Stage++ == 60) Shot(TEXT("5_stopped"));
+			// Stopped short of her for a second or more, and not for a light.
+			return Inside > 3.5f && Car.Speed < 5 && !Car.bAtLight && Ahead > 270 && Ahead < 700;
+		}
+		return false;
+	});
+	Add(TEXT("stepping out of its way"), 1, [this](float)
+	{
+		Hero->SetActorLocation(Stood, false, nullptr, ETeleportType::TeleportPhysics);
+		return true;
+	});
+	Add(TEXT("the camera circles her"), 6, [this](float)
+	{
+		const FKey Circle = bPad ? EKeys::Gamepad_LeftShoulder : EKeys::C;
+		if (Stage++ == 0) { Hold(Circle, true); Stood.X = Hero->GetActorRotation().Yaw; }
+		Stick(bPad ? EKeys::Gamepad_RightX : EKeys::MouseX, bPad ? 1 : 25);
+		FVector Eye;
+		FRotator Turn;
+		Mind->GetPlayerViewPoint(Eye, Turn);
+		const bool bRound = FMath::Abs(FRotator::NormalizeAxis(Turn.Yaw - Hero->GetActorRotation().Yaw)) > 120;
+		if (bRound) { Shot(TEXT("5_circle")); Hold(Circle, false); Stick(bPad ? EKeys::Gamepad_RightX : EKeys::MouseX, 0); }
+		// She keeps facing the way she did.
+		return bRound && FMath::Abs(FRotator::NormalizeAxis(Hero->GetActorRotation().Yaw - Stood.X)) < 1;
+	});
+	Add(TEXT("walking up to someone"), 60, [this](float DeltaTime)
+	{
+		const ATBSCitizen* Closest = nullptr;
+		for (const ATBSCitizen* Who : UTBSCrowd::Get(this)->Everyone())
+			if (Who->Mood != ATBSCitizen::EMood::Away && (!Closest || Who->GetDistanceTo(Hero) < Closest->GetDistanceTo(Hero))) Closest = Who;
+		if (!Closest || !WalkTo(Closest->GetActorLocation(), DeltaTime, 420)) return false;
+		return Stage > 0 || LookAt(Closest->GetActorLocation(), DeltaTime) < 6;
+	});
+	Add(TEXT("someone is there"), 3, [this](float)
+	{
+		if (Stage++ == 0) Shot(TEXT("5_someone"));
+		return Inside > 0.4f;
+	});
+	Add(TEXT("a shot scatters the crowd"), 10, [this, Strolling, Fire](float)
+	{
+		if (Stage++ == 0) Press(bPad ? EKeys::Gamepad_FaceButton_Right : EKeys::H);
+		Hold(Fire, Stage > 20 && Stage < 40);
+		if (Stage == 60) Shot(TEXT("5_panic"));
+		return Stage > 62 && Strolling(ATBSCitizen::EMood::Flee, ATBSCitizen::EMood::Hide) >= 1;
+	});
+	const FKey Plan = Pick(EKeys::Tab, EKeys::Gamepad_Special_Left), Setup = Pick(EKeys::O, EKeys::Gamepad_FaceButton_Left);
+	Add(TEXT("no car has jumped"), 1, [this](float) { return UTBSTraffic::Get(this)->Leaps() == 0; });
+	Add(TEXT("the district map opens and moves"), 8, [this, Plan](float)
+	{
+		if (Stage++ == 0) { Press(Plan); return false; }
+		if (Mind->Page() != ETBSPage::Map) return false;
+		if (Stage < 5) Middle = Mind->MapMiddle();
+		if (Stage == 10) Shot(TEXT("5_map"));
+		Hold(bPad ? EKeys::Gamepad_DPad_Right : EKeys::D, Stage > 15);
+		return FVector2D::Distance(Middle, Mind->MapMiddle()) > 3000 && UGameplayStatics::IsGamePaused(this);
+	});
+	Add(TEXT("the map closes"), 4, [this, Plan](float)
+	{
+		if (Stage++ == 0) Press(Plan);
+		return Mind->Page() == ETBSPage::None && !UGameplayStatics::IsGamePaused(this);
+	});
+	Add(TEXT("the options change the mouse speed"), 8, [this, Halt, Setup](float)
+	{
+		if (Stage == 0 && bPad) Press(Halt);
+		if (Stage == 10) Press(Setup);
+		if (Stage == 20) { Best = FTBSSettings::Get().Mouse; Press(bPad ? EKeys::Gamepad_DPad_Right : EKeys::Right); }
+		if (Stage == 30) Shot(TEXT("5_options"));
+		if (Stage == 30 && FTBSSettings::Get().Mouse != int32(Best) + 5) Best = -1;
+		if (Stage == 40) Press(bPad ? EKeys::Gamepad_DPad_Left : EKeys::Left);
+		return ++Stage > 50 && Mind->Page() == ETBSPage::Options && FTBSSettings::Get().Mouse == int32(Best);
+	});
+	Add(TEXT("the options close"), 5, [this, Setup, Halt](float)
+	{
+		if (Stage == 0) Press(Setup);
+		if (Stage == 10 && bPad) Press(Halt);
+		return ++Stage > 20 && Mind->Page() == ETBSPage::None && Game->IsPlaying();
+	});
+	if (!bPad) Add(TEXT("M mutes and unmutes"), 4, [this](float)
+	{
+		if (Stage == 0) { Best = FTBSSettings::Get().bSound; Press(EKeys::M); }
+		if (Stage == 10 && FTBSSettings::Get().bSound == (Best > 0)) Best = -1;
+		if (Stage == 10) Press(EKeys::M);
+		return ++Stage > 20 && FTBSSettings::Get().bSound == (Best > 0) && Best >= 0;
+	});
+	Add(TEXT("the real buildings around her are here"), 10, [this](float)
+	{
+		// Everything within 245 m must have streamed in, as in the browser game.
+		const ATBSCity* Town = ATBSCity::Get(this);
+		const FVector2D Here = FVector2D(Hero->GetActorLocation()) / 100;
+		int32 Near = 0, Missing = 0;
+		for (int32 Site = 0; Site < Town->Sites.Num(); ++Site)
+		{
+			if (Town->Sites[Site].Distance(Here) > 245) continue;
+			++Near;
+			Missing += !UTBSInteriors::Get(this)->Building(Site);
+		}
+		return Near > 20 && Missing == 0;
 	});
 
 	struct FStop { const TCHAR* Name; const TCHAR* Title; };
@@ -590,6 +827,182 @@ void UTBSPlaytest::Write()
 	WriteTravel(0);
 }
 
+bool UTBSPlaytest::ToClass(ETBSClass Class)
+{
+	if (Game->State() == ETBSState::Ready && Hero->Class() == Class && Stage > 0) return true;
+	if (Stage++ % 15) return false;
+	if (Game->State() != ETBSState::Choosing) Press(bPad ? (Game->IsPlaying() ? EKeys::Gamepad_RightThumbstick : EKeys::Gamepad_FaceButton_Top) : EKeys::K);
+	else if (!bPad)
+	{
+		static const FKey Digits[] = { EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four };
+		Press(Digits[int32(Class)]);
+	}
+	else Press(Hero->Class() == Class ? EKeys::Gamepad_FaceButton_Bottom : EKeys::Gamepad_DPad_Right);
+	return false;
+}
+
+bool UTBSPlaytest::Fight(float DeltaTime, const TCHAR* Picture)
+{
+	const FKey Fire = bPad ? EKeys::Gamepad_RightTrigger : EKeys::LeftMouseButton, Aim = bPad ? EKeys::Gamepad_LeftTrigger : EKeys::RightMouseButton;
+	if (Game->State() == ETBSState::Next || Game->State() == ETBSState::Won) return true;
+	if (!Game->IsPlaying())
+	{
+		// Beaten. Take it again, a few times at most.
+		LetGo();
+		if (Retries >= 3) return false;
+		Pulse += DeltaTime;
+		if (Pulse < 1.5f) return false;
+		Pulse = 0;
+		++Retries;
+		UE_LOG(LogTemp, Display, TEXT("playtest: beaten, retry %d"), Retries);
+		Press(bPad ? EKeys::Gamepad_FaceButton_Bottom : EKeys::Enter);
+		return false;
+	}
+	ATBSEnemy* Enemy = Nearest();
+	Hold(Aim, Enemy != nullptr);
+	if (!Enemy) { Hold(Fire, false); return false; }
+	const float Off = LookAt(Enemy->GetActorLocation() + FVector(0, 0, Enemy->Kind == ETBSEnemy::Drone ? 0 : 25), DeltaTime);
+	Hold(Fire, Off < 2.2f && Hero->Focus > 0.9f);
+	// Side to side, as anyone would who is being shot at.
+	const bool bLeft = FMath::Fmod(Inside, 2.4f) < 1.2f, bDodge = Enemy->IsMachine();
+	if (bPad) Stick(EKeys::Gamepad_LeftX, bDodge ? (bLeft ? -1 : 1) : 0);
+	else { Hold(EKeys::A, bDodge && bLeft); Hold(EKeys::D, bDodge && !bLeft); }
+	if (Hero->Hit > 0 && Stage++ == 0) Shot(Picture);
+	return false;
+}
+
+void UTBSPlaytest::WriteEffects()
+{
+	bLoose = true;
+	Steps.Add({ TEXT("becoming the Soldier"), 20, [this](float) { return Inside > 5 && ToClass(ETBSClass::Soldier); } });
+	Steps.Add({ TEXT("free roam"), 20, [this](float)
+	{
+		if (Stage++ == 0) Press(EKeys::F);
+		return Game->IsPlaying() && Inside > 1;
+	} });
+	TArray<FName> Names;
+	ATBSCity::Get(this)->Effects.GetKeys(Names);
+	Names.Sort(FNameLexicalLess());
+	for (const FName Name : Names)
+		Steps.Add({ Name.ToString(), 5, [this, Name](float)
+		{
+			if (Stage++ == 0)
+			{
+				const FVector Way = FRotator(0, Hero->ViewTurn().Yaw + 12, 0).Vector();
+				const bool bFlat = Name.ToString().StartsWith(TEXT("bolt_")) || Name.ToString().StartsWith(TEXT("shield_"));
+				ATBSCity::Get(this)->Effect(Name, Hero->GetFeet() + Way * 600 + FVector(0, 0, bFlat ? 100 : 20), bFlat ? FRotator(0, Hero->ViewTurn().Yaw + 90, 0) : FRotator::ZeroRotator);
+				Pulse = 0;
+			}
+			if (Inside >= 0.12f && Pulse < 1) { Pulse = 1; Shot(*(TEXT("e_") + Name.ToString() + TEXT("_a"))); }
+			if (Inside >= 0.6f && Pulse < 2) { Pulse = 2; Shot(*(TEXT("e_") + Name.ToString() + TEXT("_b"))); }
+			return Inside > 1.3f;
+		} });
+}
+
+void UTBSPlaytest::WritePowers()
+{
+	const auto Add = [this](const FString& Name, float Limit, TFunction<bool(float)> Run) { Steps.Add({ Name, Limit, MoveTemp(Run) }); };
+	bLoose = true;
+	Add(TEXT("the city settles"), 20, [this](float) { return Inside > 7; });
+	for (const ETBSClass Class : { ETBSClass::Mage, ETBSClass::Martial, ETBSClass::Medic })
+	{
+		const FTBSClass& Who = UTBSPowers::Describe(Class);
+		Add(FString::Printf(TEXT("becoming the %s"), Who.Title), 15, [this, Class](float) { return ToClass(Class); });
+		for (int32 One = 0; One < Who.Powers.Num(); ++One)
+			Add(FString::Printf(TEXT("%s: %s"), Who.Title, Who.Powers[One].Name), 30, [this, Class, One](float DeltaTime)
+		{
+			using enum ETBSPower;
+			UTBSPowers& Mine = *Hero->Powers;
+			const FTBSPower& Is = Mine.List()[One];
+			Hero->bCannotDie = true;
+			if (Stage == 0) bCast = false;
+			++Stage;
+			if (!Game->IsPlaying())
+			{
+				LetGo();
+				if (int32(Inside / 0.4f) != int32((Inside - DeltaTime) / 0.4f)) Press(bPad ? EKeys::Gamepad_FaceButton_Bottom : EKeys::Enter);
+				return bCast;          // it won the contract
+			}
+			const auto Health = [this]
+			{
+				float All = 0;
+				for (const ATBSEnemy* Enemy : Game->Enemies()) if (Enemy) All += Enemy->Health;
+				return All;
+			};
+			if (!bCast)
+			{
+				if (Mine.Chosen() != One)
+				{
+					if (Stage % 4 == 1) Press(bPad ? EKeys::Gamepad_DPad_Right : EKeys::X);
+					return false;
+				}
+				if (Game->IsClear()) return false;
+				ATBSEnemy* Enemy = Nearest();
+				if (!Enemy) return false;
+				const bool bBodies = Is.Kind == Raise || Is.Kind == Corpse;
+				if (bBodies && Game->Fallen().IsEmpty()) { Enemy->TakeHit(1000, Enemy->GetActorLocation(), FVector::ForwardVector); return false; }
+				if (Is.Kind == Sedate && Enemy->IsMachine()) return false;
+				const float Off = LookAt(Enemy->GetActorLocation(), DeltaTime), Far = Enemy->GetDistanceTo(Hero) / 100;
+				const float Reach = Is.Kind == Chi ? (Is.Cost > 0 ? 3.4f : 1.5f) : Is.Kind == Nova ? 4 : Is.Kind == Dash ? 6 : 16;
+				const bool bAims = Is.Power > 0 || Is.Kind == Curse || Is.Kind == Sedate;
+				Forward(bAims && Far > Reach && Off < 20);
+				if (bAims && (Far > Reach || Off > 4)) return false;
+				Forward(false);
+				if (Is.Kind == Heal || Is.Kind == Regen) Hero->Heal(-60);
+				// Nothing an earlier power left behind may take the credit.
+				Mine.Reset(Class);
+				Mark = Hero->GetActorLocation();
+				Sum = Is.Kind == Corpse ? Game->Fallen().Num() : Health();
+				Best = Hero->Health;
+				Pulse = 0;
+				bCast = true;
+				Stage = 1;
+				Press(bPad ? EKeys::Gamepad_DPad_Down : EKeys::G);
+				return false;
+			}
+			Pulse += DeltaTime;
+			if (Stage == 4 && !Mine.IsCasting()) { UE_LOG(LogTemp, Display, TEXT("playtest: %s was not cast: %s"), Is.Name, *Mine.Notice()); Inside = 1000; return false; }
+			const float Moment = Is.Kind == Meteors ? 1.2f : 0.32f;
+			if (Pulse >= Moment && Pulse - DeltaTime < Moment) Shot(*FString::Printf(TEXT("p_%s_%02d"), UTBSPowers::Describe(Class).Id, One));
+			if (Pulse < 0.7f) return false;
+			// Traffic and moving targets get in the way of a real shot too, so try again now and then.
+			if (Pulse > (Is.Kind == Meteors ? 6 : 4)) { bCast = false; Stage = 1; return false; }
+			switch (Is.Kind)
+			{
+			case Heal: return Hero->Health > Best + 30;
+			case Regen: return Hero->Health > Best + 4;
+			case Sedate: return Game->Enemies().ContainsByPredicate([](const ATBSEnemy* Enemy) { return Enemy && Enemy->IsSedated(); });
+			case Curse: return Game->Enemies().ContainsByPredicate([](const ATBSEnemy* Enemy) { return Enemy && Enemy->IsFrail(); });
+			case Skin: return FMath::IsNearlyEqual(Mine.Incoming(10, nullptr, 100), Class == ETBSClass::Mage ? 6.f : 9.f, 0.01f);
+			case Rune: return FMath::IsNearlyEqual(Mine.Incoming(10, nullptr, 100), 5.f, 0.01f);
+			case Ward: case Dispel: case Mirror: case Reflect: case Recharge: case Sanctum: return Mine.Incoming(10, nullptr, 100) == 0;
+			case Pact:
+			{
+				// A last blow, for once with nothing to protect her but the power.
+				Hero->Heal(5 - Hero->Health);
+				Hero->bCannotDie = false;
+				Hero->Damage(10, nullptr);
+				const bool bSaved = FMath::IsNearlyEqual(Hero->Health, 48.f, 0.01f);
+				Hero->Damage(10, nullptr);
+				const bool bOnce = FMath::IsNearlyEqual(Hero->Health, 38.f, 0.01f);
+				Hero->bCannotDie = true;
+				return bSaved && bOnce;
+			}
+			case Veil: case Parry: return Mine.IsActive(Is.Kind);
+			case Corpse: return Game->Fallen().Num() < Sum;
+			case Water: return Hero->GetCapsuleComponent()->GetCollisionResponseToChannel(TBSWater) == ECR_Ignore;
+			case Leap: case Flash: case Roll: case Teleport: return FVector::Dist2D(Mark, Hero->GetActorLocation()) > 180;
+			case Knight: case Raise:
+			{
+				for (TActorIterator<ATBSEnemy> It(GetWorld()); It; ++It) if (It->bFriend) return true;
+				return false;
+			}
+			default: return Health() < Sum - 0.01f;
+			}
+		});
+	}
+}
+
 void UTBSPlaytest::WriteTravel(int32 Leg)
 {
 	const auto Add = [this](const FString& Name, float Limit, TFunction<bool(float)> Run) { Steps.Add({ Name, Limit, MoveTemp(Run) }); };
@@ -618,7 +1031,7 @@ void UTBSPlaytest::WriteTravel(int32 Leg)
 			else if (Letter >= 0 && Letter < Length) Slate.ProcessKeyCharEvent(FCharacterEvent(Typed[Letter], FModifierKeysState(), 0, false));
 			else if (Letter == Length + 2) Slate.ProcessKeyDownEvent(FKeyEvent(EKeys::Enter, FModifierKeysState(), 0, false, 0, 0));
 		}
-		else if (Want == 2 && Stage == 8) Press(EKeys::Gamepad_FaceButton_Left);
+		else if (Want == 2 && Stage == 8) Press(EKeys::Gamepad_RightShoulder);
 		if (Stage == 50) Shot(*FString::Printf(TEXT("e_choice%d"), Want));
 		return ++Stage > 60 && !Mind->IsTyping() && Mind->City() == Want && Mind->IsLeaving();
 	});
@@ -671,7 +1084,7 @@ void UTBSPlaytest::Tick(float DeltaTime)
 	Stage = 0;
 	PathAge = 99;
 	// A later step cannot mean much after a failure, and must not hang the run.
-	if (!bPassed) Finish();
+	if (!bPassed && !bLoose) Finish();
 }
 
 void UTBSPlaytest::Finish()

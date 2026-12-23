@@ -63,14 +63,6 @@ things = {name: d.load(d.props["props"][path]["path"]) for name, path in {**d.ST
 things |= {"tree1": d.tree(d.TREES[0]), "tree2": d.tree(d.TREES[1]), "asphalt": field, "horizon": horizon, "roof_unit": piece("SM_MM00571_Rooftop_Air_Ventilation_System"),
            "roof_unit2": piece("SM_MM00570_Rooftop_Air_Ventilation_System"), "roof_tank": piece("SM_MM00576_Rooftop_Water_Tank")}
 
-cars = []
-for index in range(len(d.CARS)):
-    parts = list(d.car(index * 3))          # every third, so the police car gets its turn
-    one = u.TBSCar()
-    one.set_editor_property("parts", [d.load(path.split(".")[0]) for path, _ in parts])
-    one.set_editor_property("places", [local for _, local in parts])
-    cars.append(one)
-
 tall = sorted((b for b in city["buildings"] if b["roof"] > 45 and not b["own"]), key=lambda b: b["id"])
 skyline = [d.load(f"{d.DERIVED}Seattle/SM_Far_{b['id']}") for b in tall[::max(1, len(tall) // 24)]]
 # Low buildings that stand square to the compass and fit a quarter of a block.
@@ -85,7 +77,7 @@ suburb = [d.load(f"{d.DERIVED}Seattle/SM_Far_{i}") for i in low[::max(1, len(low
 looks_by_name = dict(data.get_editor_property("materials"))
 looks_by_name |= {k: d.SURFACES[k] for k in ("pavement", "kerb", "grass", "water", "yellow", "roof", "carpet", "marble", "ceiling")}
 looks_by_name |= {"paint": d.SURFACES["white"], "tactile": d.paint("Tactile", (0.5, 0.33, 0.1), 0.8), **d.BLUE}
-for key, value in {"seeded": True, "mapped": False, "edge": 512, "place_name": "CENTRAL DISTRICT", "families": looks, "kit": things, "cars": cars, "skyline": skyline, "suburb": suburb,
+for key, value in {"seeded": True, "mapped": False, "edge": 512, "place_name": "CENTRAL DISTRICT", "families": looks, "kit": things, "skyline": skyline, "suburb": suburb,
                    "materials": looks_by_name}.items():
     data.set_editor_property(key, value)
 
@@ -108,4 +100,4 @@ ed.view("5_above", -26000, 30000, 16000, -24, -50)
 if not u.TBSTools.build_paths(u.Vector(0, 0, 200), u.Vector(13000, 13000, 700), True):
     raise RuntimeError("no navigation mesh")
 ed.save("L_Seeds")
-u.log(f"city: seeds done: {len(looks)} wall families, {len(things)} things, {len(cars)} cars, {len(skyline)} towers and {len(suburb)} low buildings for the horizon")
+u.log(f"city: seeds done: {len(looks)} wall families, {len(things)} things, {len(skyline)} towers and {len(suburb)} low buildings for the horizon")

@@ -31,6 +31,17 @@ private:
 	void Bars(FPen& Pen, const ATBSGameMode& Game) const;
 	void Briefing(FPen& Pen, const ATBSGameMode& Game) const;
 	void Floors(FPen& Pen) const;
+	void Power(FPen& Pen, const ATBSPlayer& Hero) const;
+	void Classes(FPen& Pen, const ATBSPlayer& Hero, const ATBSGameMode& Game) const;
+	void Options(FPen& Pen) const;
+	void Map(FPen& Pen, const ATBSPlayer& Hero, const ATBSGameMode& Game) const;
+	/** A box in the pen's units as pixels, which is how the mouse is reported. */
+	FBox2D Pixels(const FPen& Pen, float X, float Y, float W, float H) const;
+
+	/** Each building's footprint as triangles, worked out when the map is first opened. */
+	struct FPlot { TArray<FVector2D> Corners; FBox2D Box; };
+	mutable TArray<FPlot> Plots;
+	mutable TWeakObjectPtr<const class ATBSCity> Drawn;
 
 	TWeakObjectPtr<ATBSController> Owner;
 	FSlateRoundedBoxBrush Panel{ FLinearColor::White, 6 };

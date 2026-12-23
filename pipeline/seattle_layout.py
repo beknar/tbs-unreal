@@ -531,6 +531,16 @@ class City:
                     if piece.area > 0.5:
                         self.mesh(f"{name}_{key}", material).flat(piece, z)
         self.mesh("Plaza", "plaza").flat(plaza, KERB)
+        # Unseen walls round the water, from both sides. Only someone who walks on water gets past.
+        for poly in shapely.get_parts(water.simplify(0.4)):
+            if poly.geom_type != "Polygon":
+                continue
+            for ring in (poly.exterior, *poly.interiors):
+                pts = list(ring.coords)
+                for p, q in zip(pts, pts[1:]):
+                    if max(map(abs, p)) < EDGE - 1 and math.dist(p, q) > 0.05:
+                        for a, b in ((p, q), (q, p)):
+                            self.mesh("Shore", "none").wall(a, b, -1, 4)
         for poly in shapely.get_parts(shapely.orient_polygons(road.buffer(0), exterior_cw=True)):
             for ring in (poly.exterior, *poly.interiors):
                 pts = list(ring.coords)
@@ -786,6 +796,34 @@ def sites(city):
     return rows
 
 
+def moving(city):
+    """What walks and drives: pavements a little in from the kerb, the map's routes and the traffic lights. Centimetres."""
+    point = lambda p: {"x": round(p[0] * 100, 1), "y": round(p[1] * 100, 1)}
+    inside = shapely.box(-EXTENT + 4, -EXTENT + 4, EXTENT - 4, EXTENT - 4)
+    clear = city.solid.buffer(0.7)
+    walks = []
+    # Along every kerb, and twice round the inside of the plaza, where the game begins.
+    for area in (city.land.buffer(-2.4), city.plaza.buffer(-5), city.plaza.buffer(-11)):
+        for ring in (r for poly in shapely.get_parts(area) if not poly.is_empty for r in (poly.exterior, *poly.interiors)):
+            line = LineString(ring.simplify(0.3).coords).intersection(inside).difference(clear)
+            parts = [p for p in shapely.get_parts(line) if p.geom_type == "LineString"]
+            merged = shapely.line_merge(shapely.MultiLineString(parts)) if len(parts) > 1 else parts[0] if parts else None
+            for part in shapely.get_parts(merged) if merged is not None else ():
+                if part.length < 40:
+                    continue
+                loop = math.dist(part.coords[0], part.coords[-1]) < 0.1
+                walks.append({"points": [point(p) for p in (part.coords[:-1] if loop else part.coords)], "bLoop": loop})
+    real = [(LineString(path), width) for width, path, name, oneway, kind in city.data["roads"] if kind != "service"]
+    routes = []
+    for path, oneway in city.data["routes"]:
+        line = LineString(path)
+        middles = [line.interpolate(k, normalized=True) for k in (0.2, 0.35, 0.5, 0.65, 0.8)]
+        widths = sorted(min(real, key=lambda road: road[0].distance(m))[1] for m in middles)
+        routes.append({"points": [point(p) for p in path], "bOneWay": bool(oneway), "width": round(widths[1] * 100)})
+    return {"walks": walks, "routes": routes, "junctions": [point(p) for p in city.data["signals"]], "stop": 1400,
+            "poles": [{"at": {**point((x, y)), "z": z * 100}, "yaw": round(yaw, 2)} for x, y, z, yaw, _ in city.props["signal"]]}
+
+
 def shaft(s, b, c, n):
     """Room for a lift in a small building the map gives none: clear of the walls and the door."""
     poly = outline((s.get("tower") or s)["rings"]).buffer(-0.3)
@@ -821,6 +859,7 @@ def main():
             city.mesh("Block_" + tile_of(x, y), "none").block(x, y, z, yaw, long, wide, high)
     extra = rooms(city, KERB + 0.02, TOWER, SHOP)
     places = sites(city)
+    streets = moving(city)
     problems = check(city)
     problems += [f"the door of the {name} is walled up" for name in ("shop", "tower") if not doorway_clear(city, extra[name])]
     doors = sum(bool(s["ways"]) for s in places)
@@ -830,6 +869,8 @@ def main():
     path = repo / "Saved/seattle.json"
     path.write_text(json.dumps(out))
     (repo / "Saved/seattle_sites.json").write_text(json.dumps(places))
+    (repo / "Saved/seattle_streets.json").write_text(json.dumps(streets))
+    print(f"{len(streets['walks'])} walks, {len(streets['routes'])} routes, {len(streets['junctions'])} junctions, {len(streets['poles'])} traffic lights")
     pieces = sum(len(p) for b in city.buildings for src in (b, *b["levels"]) for p in src["pieces"].values())
     print(f"{len(city.buildings)} buildings with {pieces:,} pieces, {doors} doors, {sum(len(s['floors']) for s in places):,} floors, "
           f"{sum(s['bLift'] for s in places)} lifts, {sum(len(s['floors']) > 1 and not s['bLift'] for s in places)} taller buildings without one")

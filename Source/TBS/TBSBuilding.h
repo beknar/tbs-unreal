@@ -55,8 +55,12 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "TBS")
 	void AddCollision(UStaticMesh* Mesh, const FVector& Place = FVector::ZeroVector);
 
+	/** The same for the edge of deep water, which only stops people. */
+	UFUNCTION(BlueprintCallable, Category = "TBS")
+	void AddShore(UStaticMesh* Mesh);
+
 	/** The same for many places at once, for example plain boxes. */
-	void AddBlocks(UStaticMesh* Mesh, const TArray<FTransform>& Places);
+	void AddBlocks(UStaticMesh* Mesh, const TArray<FTransform>& Places, bool bWater = false);
 
 	/** Show the building and let it block, or neither. */
 	void SetPresent(bool bPresent);

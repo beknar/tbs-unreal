@@ -9,11 +9,13 @@ class ATBSController;
 class ATBSEnemy;
 class ATBSGameMode;
 class ATBSPlayer;
+enum class ETBSClass : uint8;
 
 /**
- * Plays the first contract by pressing keys, moving the mouse or working a gamepad, then writes what happened and quits.
+ * Plays the game by pressing keys, moving the mouse or working a gamepad, then writes what happened and quits.
  * It never touches the game's own state: every step goes through the same key events as a person's hands.
  *   -TBSPlaytest=<report.json> -TBSInput=keys|pad [-TBSMap=<map>]
+ * With -TBSScript=powers it tries all 62 powers instead. Only there it refills mana and cannot die, or the waits would take an hour.
  */
 UCLASS()
 class UTBSPlaytest : public UTickableWorldSubsystem
@@ -38,6 +40,13 @@ private:
 	};
 
 	void Write();
+	void WritePowers();
+	/** A picture of every effect by itself, early and late. */
+	void WriteEffects();
+	/** From wherever the game is to a fresh briefing as this class. Call every frame until it returns true. */
+	bool ToClass(ETBSClass Class);
+	/** Shoot whoever is left, and take the contract again after a defeat, up to a few times. True once this contract is over. */
+	bool Fight(float DeltaTime, const TCHAR* Picture);
 	/** From the briefing: choose another city and go there. The checks go on in the new map. */
 	void WriteTravel(int32 Leg);
 	void Check(const FString& What, bool bPassed, const FString& Detail = FString());
@@ -67,8 +76,21 @@ private:
 	TArray<FKey> Releases;
 	TArray<FVector> Path;
 	FVector Goal = FVector::ZeroVector, Mark = FVector::ZeroVector;
+	/** How often a contract had to be taken again. */
+	int32 Retries = 0;
+	float Sum = 0;
+	bool bCast = false;
+	/** The steps do not depend on each other, so go on after a failure. */
+	bool bLoose = false;
+	FVector2D Middle = FVector2D::ZeroVector;
 	FString Report, Travel, Failure;
 	int32 House = INDEX_NONE;
+	/** Where she stood before a step moved her, and the car it chose. */
+	FVector Stood = FVector::ZeroVector;
+	int32 Chosen = -1;
+	/** Shots in the air and stamina when the class page opened. */
+	int32 Flying = 0;
+	float Breath = 0;
 	int32 Index = 0, PathStep = 0, Stage = 0, Failed = 0;
 	float Inside = 0, PathAge = 99, Pulse = 0, Best = 0;
 	bool bPad = false, bDone = false;

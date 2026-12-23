@@ -11,7 +11,8 @@ decisions are in that repository's `unreal-plan.md`.
 - **`E:\code\claude-ue5` is read-only from here.** Copy from it; never move or save into it.
 - **The goal is 30 fps with everything on:** Nanite, Lumen with hardware ray tracing, virtual
   shadow maps, MegaLights and Substrate, with Lumen and shadows at Epic, at 1440p upscaled
-  on an RTX 3060. Turning a feature off needs the user's approval.
+  on an RTX 3060. Turning a feature off needs the user's approval. When a frame runs long, only
+  the internal resolution drops, from 67 % to no less than 50 % (`Config/DefaultEngine.ini`).
 - **Licensed packs stay out of git,** so a fresh clone does not run until the packs are copied in and the maps built.
   Only `Content/TBS` is ours. `builds/` holds cooked
   pack content, so it stays out too.
@@ -28,10 +29,10 @@ open, though they lower measured frame rates.
 | `pipeline\editor_script.ps1 <script.py>` | Runs an editor Python script without a window |
 | `python pipeline/building_kit.py` | Checks every building layout for gaps, without Unreal |
 | `pipeline\preview.ps1 -Map L_Buildings` | Pictures of a map without packaging. Ignore its frame rates. `-Rooms` visits one building of each kind |
-| `pipeline\test_seeds.ps1` | Compares 204 seeded cities with the browser game's own generator, line by line |
+| `pipeline\test.ps1` | Every check that needs no playing: 204 seeded cities, all 62 powers and stamina against the browser game's own code, plus signals, pavements, routes, rooms, map data and the rendering features (`-Only Seeds` for one) |
 | `pipeline\package.ps1` | Builds, cooks and packages to `builds\Shipping` |
 | `pipeline\perf.ps1 -Map L_Packs` | Measures a packaged map into `docs\perf` |
-| `pipeline\playtest.ps1 -Hands keys` | Plays the first contract by itself, then visits buildings, rides lifts and travels to each city (`-Hands pad` for a controller, `-Packaged` for the packaged game, `-Map L_Seeds -Seed delta-23` for a seeded city, `-From "free roam"` to start part-way) |
+| `pipeline\playtest.ps1 -Hands keys` | Plays by itself: the classes, both contracts, free roam with its people and traffic, the map, the options, buildings, lifts and a trip to each city (`-Hands pad` for a controller, `-Packaged` for the packaged game, `-Map L_Seeds -Seed delta-23` for a seeded city, `-From "free roam"` to start part-way, `-Script powers` to cast all 62 powers instead) |
 | `pipeline\editor_script.ps1 pipeline\check_references.py` | Lists assets that something needs but that are not on disk (`Saved\missing.json`) |
 
 ## Measuring
@@ -66,10 +67,14 @@ It also counts buildings that are missing, or drawn twice while the map streams.
   Without that, lamps show up flat patches on the hair and arms.
 - **Seeded cities are built in the game.** `TBSSeedPlan` works out the plan exactly as the browser game
   does, and `TBSSeedCity` raises it from the same wall pieces. A change to the browser's generator
-  must be repeated there; `test_seeds.ps1` shows whether it was.
+  must be repeated there; `test.ps1` shows whether it was.
 - **Rooms are furnished as you come near,** in both: the storey you are on, the ground floors behind the
   nearest doors, and the next storey while you are on the stairs. `TBSSite` holds the rules.
   Century Square and Urban Outfitters are furnished by hand in the pipeline instead.
+
+- **People and traffic** follow lines worked out with the streets: pavements for people, lanes for cars, and the
+  junctions whose lights they obey (`TBSCrowd`, `TBSTraffic`). Only those near the player exist.
+- **Powers** are one table in `TBSPowers.cpp`, checked against the browser game's by `test.ps1`.
 
 ### Rebuilding Seattle
 
@@ -81,6 +86,9 @@ It also counts buildings that are missing, or drawn twice while the map streams.
     .venv\Scripts\python pipeline/draw_layout.py 110            a picture of the layout from above
     python pipeline/make_audio.py                               sounds, needs FFmpeg and the browser game
     pipeline\editor_script.ps1 pipeline\make_characters.py      animations fitted to the hero
+    .venv\Scripts\python pipeline/stand_medic.py               the Medic, 1.70 m tall: Saved/medic.glb
+    pipeline\editor_script.ps1 pipeline\make_classes.py        the same for the other three classes
+    pipeline\editor_script.ps1 pipeline\bright_effects.py      makes the packs' effects visible in sunlight; repeat after copy_packs.py
     pipeline\editor_script.ps1 pipeline\probe_props.py          sizes of props and parts of cars
     pipeline\editor_script.ps1 pipeline\make_seattle.py         the map itself, about 3 minutes
     .venv\Scripts\python pipeline/export_families.py           wall families for the seeded cities

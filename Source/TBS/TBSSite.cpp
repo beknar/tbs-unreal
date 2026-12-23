@@ -455,7 +455,23 @@ FTBSStorey FTBSStorey::Make(const FTBSSite& Site, int32 Floor)
 	M.Shell();
 	M.Shaft();
 	if (Site.bClassic) FClassic{ M, float(Site.Half.X), float(Site.Half.Y) }.Make();
-	else Mapped(M);
+	else
+	{
+		Mapped(M);
+		// Odd-shaped rooms: leave out what would stand in a wall or in the way in.
+		Out.Things.RemoveAll([&](const FThing& Thing)
+		{
+			const FVector2D At = Site.ToWorld(FVector2D(Thing.At));
+			if (!Site.Contains(At, Floor)) return true;
+			if (Floor || !Thing.bSolid || Thing.At.Z > 2) return false;
+			for (const FTBSWay& Way : Site.Ways)
+			{
+				const FVector2D In = Way.At - At;
+				if ((In | Way.Out) > 0 && (In | Way.Out) < 1 && FMath::Abs(In | Way.Out.GetRotated(90)) < 0.7) return true;
+			}
+			return false;
+		});
+	}
 	return Out;
 }
 

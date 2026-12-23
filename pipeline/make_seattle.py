@@ -44,7 +44,7 @@ for name, data in meshes.items():
         made[name] = d.build(name, both, collide=False, top="roof")
     elif kind == "Slab":
         made[name] = d.build(name, {**data, "material": "ceiling"}, top=FLOORS.get(types[rest.rsplit("_", 1)[0]], "carpet"))
-    elif kind in ("Walls", "Block"):
+    elif kind in ("Walls", "Block", "Shore"):
         made[name] = d.build(name, data, nanite=False)
     elif kind != "FarTop":
         # The paint lies 1 cm above the road, finer than Nanite keeps a mesh that size.
@@ -81,6 +81,8 @@ for name, mesh in made.items():
     kind = name.split("_")[0]
     if kind == "Block":
         street.add_collision(mesh)
+    elif kind == "Shore":
+        street.add_shore(mesh)
     elif kind == "Out":
         part = street.add_pieces(mesh, [u.Transform()], None, False)
         if name in ("Out_Hills", "Out_Land"):
@@ -242,6 +244,8 @@ for key, value in {"roads": [u.Vector4(*(v * 100 for v in line[:4])) for line in
 count = u.TBSTools.load_sites(data, str(d.saved / "seattle_sites.json"))
 if count != len(sites):
     raise RuntimeError(f"{count} of {len(sites)} sites")
+if not u.TBSTools.load_streets(data, str(d.saved / "seattle_streets.json")):
+    raise RuntimeError("no routes for the traffic")
 d.stamp("audio and characters")
 
 # ---------------------------------------------------------------- start, measuring places and paths
