@@ -29,10 +29,10 @@ open, though they lower measured frame rates.
 | `pipeline\editor_script.ps1 <script.py>` | Runs an editor Python script without a window |
 | `python pipeline/building_kit.py` | Checks every building layout for gaps, without Unreal |
 | `pipeline\preview.ps1 -Map L_Buildings` | Pictures of a map without packaging. Ignore its frame rates. `-Rooms` visits one building of each kind |
-| `pipeline\test.ps1` | Every check that needs no playing: 204 seeded cities, all 62 powers and stamina against the browser game's own code, plus signals, pavements, routes, rooms, map data and the rendering features (`-Only Seeds` for one) |
+| `pipeline\test.ps1` | Every check that needs no playing: 204 seeded cities, all 62 powers and stamina against the browser game's own code, plus signals and the rendering features, and each city's pavements, routes, rooms and map data (`-Only Seeds` for one) |
 | `pipeline\package.ps1` | Builds, cooks and packages to `builds\Shipping` |
 | `pipeline\perf.ps1 -Map L_Packs` | Measures a packaged map into `docs\perf` |
-| `pipeline\playtest.ps1 -Hands keys` | Plays by itself: the classes, both contracts, free roam with its people and traffic, the map, the options, buildings, lifts and a trip to each city (`-Hands pad` for a controller, `-Packaged` for the packaged game, `-Map L_Seeds -Seed delta-23` for a seeded city, `-From "free roam"` to start part-way, `-Script powers` to cast all 62 powers instead) |
+| `pipeline\playtest.ps1 -Hands keys` | Plays by itself: the classes, both contracts, free roam with its people and traffic, the map, the options, buildings, lifts and a trip to each city (`-Hands pad` for a controller, `-Packaged` for the packaged game, `-Map L_Warsaw` for another city, `-Map L_Seeds -Seed delta-23` for a seeded one, `-From "free roam"` to start part-way, `-Script powers` to cast all 62 powers instead) |
 | `pipeline\editor_script.ps1 pipeline\check_references.py` | Lists assets that something needs but that are not on disk (`Saved\missing.json`) |
 
 ## Measuring
@@ -52,17 +52,22 @@ It also counts buildings that are missing, or drawn twice while the map streams.
 
 - `L_Buildings`: a 176 m street of ten common buildings.
 - `L_Seattle`: all of Seattle's 1,203 buildings, with the first contract in Westlake Park. The default map.
+- `L_Warsaw`, `L_Moscow`, `L_Berlin`, `L_Paris`, `L_Midtown`: 4 km by 4 km of each city.
 - `L_Seeds`: the classic district and every typed seed. The city grows when the map opens.
 
 `pipeline/make_setup_maps.py` rebuilds the first two and `pipeline/make_buildings.py` the third.
 
 ### How the cities work
 
-- **Seattle streams.** Each building is one actor, loaded within 320 m in squares of 128 m, and has a
-  plain stand-in that is always there. A building hides its stand-in when it arrives (`UTBSInteriors`).
-  The ground and the trees never unload.
-- **Beyond Seattle's edge** the streets carry on for 1.7 km past about 7,500 plain buildings, repeated from the
-  stand-ins, with the bay to the south-west and hills behind (`pipeline/seattle_edge.py`). Nobody can walk there.
+- **Real cities stream.** The buildings of each 128 m square are one actor, loaded within 320 m, and have one
+  plain twin that is always there. A block hides its twin when it arrives (`UTBSInteriors`).
+  The ground, the roofs and the trees never unload.
+- **Floors are laid when they are wanted.** A block brings only the collision of its storeys. The visible floor and
+  ceiling of a storey are made in the game when its rooms are furnished (`UTBSInteriors::Plate`).
+- **Beyond a city's edge** the streets carry on for 1.7 km past plain buildings, repeated from the city's own, with
+  its water and hills (`pipeline/city_edge.py`). Nobody can walk there.
+- **`pipeline/cities.py`** says what differs between the cities: where the player starts, which wall families suit
+  the place, its hills and its woods. `ATBSCity::Places` is the game's list of them.
 - **The hero is our copy of the pack's model** with one build setting changed, so it keeps the normals in its file.
   Without that, lamps show up flat patches on the hair and arms.
 - **Seeded cities are built in the game.** `TBSSeedPlan` works out the plan exactly as the browser game
@@ -76,26 +81,32 @@ It also counts buildings that are missing, or drawn twice while the map streams.
   junctions whose lights they obey (`TBSCrowd`, `TBSTraffic`). Only those near the player exist.
 - **Powers** are one table in `TBSPowers.cpp`, checked against the browser game's by `test.ps1`.
 
-### Rebuilding Seattle
+### Rebuilding the cities
 
-`data/seattle/map.json` comes from OpenStreetMap (ODbL, see its README). The game shows the credit.
+`data/<city>/map.json` comes from OpenStreetMap (ODbL, see each README there). The game shows the credit and carries the data.
 
     python -m venv .venv
-    .venv\Scripts\pip install shapely pillow
-    .venv\Scripts\python pipeline/seattle_layout.py             streets, buildings, props: Saved/seattle.json
-    .venv\Scripts\python pipeline/draw_layout.py 110            a picture of the layout from above
+    .venv\Scripts\pip install shapely pillow numpy
     python pipeline/make_audio.py                               sounds, needs FFmpeg and the browser game
     pipeline\editor_script.ps1 pipeline\make_characters.py      animations fitted to the hero
     .venv\Scripts\python pipeline/stand_medic.py               the Medic, 1.70 m tall: Saved/medic.glb
     pipeline\editor_script.ps1 pipeline\make_classes.py        the same for the other three classes
     pipeline\editor_script.ps1 pipeline\bright_effects.py      makes the packs' effects visible in sunlight; repeat after copy_packs.py
     pipeline\editor_script.ps1 pipeline\probe_props.py          sizes of props and parts of cars
-    pipeline\editor_script.ps1 pipeline\make_seattle.py         the map itself, about 3 minutes
-    .venv\Scripts\python pipeline/export_families.py           wall families for the seeded cities
-    pipeline\editor_script.ps1 pipeline\make_seeds.py           the map for seeded cities, after Seattle
 
-If most meshes change, delete `Content/Derived/Seattle` first: making them afresh is much faster than
-replacing them. The map's actors are in `Content/__ExternalActors__`, which git ignores as well.
+Then for each of `seattle`, `warsaw`, `moscow`, `berlin`, `paris` and `midtown`, Seattle first:
+
+    .venv\Scripts\python pipeline/city_layout.py warsaw         streets, buildings, props: Saved/cities/warsaw
+    .venv\Scripts\python pipeline/draw_layout.py warsaw 110     a picture of the layout from above
+    pipeline\editor_script.ps1 pipeline\make_city.py -City warsaw    the map itself
+
+And once more after Seattle:
+
+    .venv\Scripts\python pipeline/export_families.py           wall families for the seeded cities
+    pipeline\editor_script.ps1 pipeline\make_seeds.py           the map for seeded cities
+
+`pipeline/find_rivers.py` made each `extra.json` from the browser game's cached extracts. It needs osmium and pyproj.
+The maps' actors are in `Content/__ExternalActors__`, which git ignores as well.
 
 What these make from licensed packs goes to `Content/Derived`, which git ignores.
 

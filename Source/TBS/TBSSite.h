@@ -49,6 +49,9 @@ struct FTBSSite
 	UPROPERTY() int32 TowerFloor = 1000;
 	UPROPERTY() TArray<FTBSWall> Walls;
 	UPROPERTY() TArray<FTBSWall> TowerWalls;
+	/** The floor of every storey, with a hole for the lift, as triangles: x and y of one corner after another. The tower's may differ. */
+	UPROPERTY() TArray<float> Slab;
+	UPROPERTY() TArray<float> TowerSlab;
 	UPROPERTY() bool bLift = false;
 	UPROPERTY() FVector2D Lift = FVector2D::ZeroVector;
 	/** X, Y and the side of the room its door is not on, 1 or -1. */
@@ -72,6 +75,8 @@ struct FTBSSite
 	/** The floor someone stands on, or none outside. Place is in metres and Feet is the height of their soles. */
 	int32 FloorAt(const FVector2D& Place, float Feet) const;
 	bool Contains(const FVector2D& Place, int32 Floor) const;
+	/** The material of its floors. */
+	FName Finish() const;
 	/** Metres to the footprint's bounding box. */
 	float Distance(const FVector2D& Place) const;
 	/** Work out the bounding box. Call once after filling in the walls. */

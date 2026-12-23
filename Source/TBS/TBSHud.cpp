@@ -436,12 +436,12 @@ void STBSHud::Briefing(FPen& Pen, const ATBSGameMode& Game) const
 	if (bCities)
 	{
 		const int32 City = Owner->City();
-		const FString Name = City == 0 ? FString(TEXT("Seattle")) : City == 1 ? FString(TEXT("Classic district")) : Owner->Seed();
+		const FString Name = City < ATBSController::Classic() ? FString(ATBSCity::Places()[City].Name) : City == ATBSController::Classic() ? FString(TEXT("Classic district")) : Owner->Seed();
 		Pen.Box(X + 36, Y + 268, W - 72, 46, FLinearColor(1, 1, 1, 0.06f), true);
 		Pen.Text(TEXT("CITY"), X + 52, Y + 282, 10, Cyan, true);
 		Pen.Text(bPad ? TEXT("D-pad  <") : TEXT("<"), X + 104, Y + 280, 12, Grey);
 		Pen.Text(Name, X + 178, Y + 278, 14, White, true);
-		if (City == 2) Pen.Text(bPad ? TEXT("RB  another seed") : TEXT("T  type a seed   \u00B7   R  another"), X + W - 76, Y + 282, 10, Grey, false, 1);
+		if (City == ATBSController::Seeded()) Pen.Text(bPad ? TEXT("RB  another seed") : TEXT("T  type a seed   \u00B7   R  another"), X + W - 76, Y + 282, 10, Grey, false, 1);
 		Pen.Text(TEXT(">"), X + W - 60, Y + 280, 12, Grey);
 	}
 	Owner->ButtonBox = Pixels(Pen, X + 36, Y + 200, 220, 50);
@@ -613,7 +613,8 @@ void STBSHud::Map(FPen& Pen, const ATBSPlayer& Hero, const ATBSGameMode& Game) c
 	for (int32 Index = 0; Index < Plots.Num(); ++Index)
 	{
 		const FPlot& Plot = Plots[Index];
-		if (Plot.Corners.IsEmpty() || !View.Intersect(Plot.Box)) continue;
+		// Specks would only slow down the view of a whole city.
+		if (Plot.Corners.IsEmpty() || !View.Intersect(Plot.Box) || Plot.Box.GetSize().GetMax() * PerCm < 2.5f) continue;
 		const FColor Tint = (Hex(Uses[FMath::Clamp(City->Sites[Index].Type, 0, 10)].Colour) * 0.8f).CopyWithNewOpacity(1).ToFColor(true);
 		for (const FVector2D& Corner : Plot.Corners) Points.Add(To(Corner));
 		for (int32 Corner = 0; Corner < Plot.Corners.Num(); Corner += 3) Tints.Add(Tint);
@@ -644,7 +645,7 @@ void STBSHud::Map(FPen& Pen, const ATBSPlayer& Hero, const ATBSGameMode& Game) c
 		if (!Name.IsEmpty()) Pen.Text(Name, At.X, At.Y - 13, 9, Night, true, 0.5f);
 		Pen.Text(FString::Printf(TEXT("%d FL"), Site.Floors.Num()), At.X, At.Y + 1, 8, Night, false, 0.5f);
 	}
-	for (const FTBSSite& Site : City->Sites)
+	if (Owner->MapSpan() < 1700) for (const FTBSSite& Site : City->Sites)
 		for (const FTBSWay& Way : Site.Ways)
 		{
 			if (!View.IsInside(Way.At * 100)) continue;
@@ -704,7 +705,7 @@ void STBSHud::Map(FPen& Pen, const ATBSPlayer& Hero, const ATBSGameMode& Game) c
 	if (City->bMapped)
 	{
 		Pen.Text(TEXT("\u00A9 OpenStreetMap contributors"), X, High - 100, 10, White);
-		Pen.Paragraph(TEXT("Open Database License 1.0. The map data comes with the game, in data/seattle/map.json."), X, High - 80, Side - 68, 10, Grey);
+		Pen.Paragraph(FString::Printf(TEXT("Open Database License 1.0. The map data comes with the game, in data/%s/map.json."), *City->Id), X, High - 80, Side - 68, 10, Grey);
 	}
 	else Pen.Text(TEXT("A made-up district"), X, High - 60, 10, Grey);
 }

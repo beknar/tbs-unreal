@@ -107,7 +107,7 @@ namespace
 		How.bDeferConstruction = true;
 		const FTransform Where(FVector(X, Y, 0) * 100);
 		ATBSBuilding* Actor = World.SpawnActor<ATBSBuilding>(ATBSBuilding::StaticClass(), Where, How);
-		Actor->Site = Site;
+		if (Site != INDEX_NONE) Actor->Sites = { Site };
 		return Actor;
 	}
 
@@ -116,7 +116,7 @@ namespace
 		return FMath::RoundToFloat(-Mesh->GetBoundingBox().Min.Y / 50) / 2;
 	}
 
-	/** One storey of wall pieces round an outline, as seattle_layout.py lays them. Leaves out the pieces where doors go. */
+	/** One storey of wall pieces round an outline, as city_layout.py lays them. Leaves out the pieces where doors go. */
 	void Storey(FHeap& Heap, const TArray<FEdge>& Ring, float Z, float Rise, float Stretch, const TArray<TObjectPtr<UStaticMesh>>& Row, UStaticMesh* Corner, FName Post,
 		int32 Offset = 0, const TArray<FOpening>* Doors = nullptr, TArray<FTBSWay>* Ways = nullptr)
 	{

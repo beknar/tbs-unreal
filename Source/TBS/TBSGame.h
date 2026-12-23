@@ -112,8 +112,10 @@ public:
 	int32 Choice() const { return Chosen; }
 	/** What E or RB would do here. */
 	FString Prompt() const;
-	/** Which city the briefing offers: 0 Seattle, 1 the classic district, 2 a seed. */
+	/** Which city the briefing offers: one of ATBSCity::Places, or after those the classic district, or a seed. */
 	int32 City() const { return Wanted; }
+	static int32 Classic();
+	static int32 Seeded() { return Classic() + 1; }
 	const FString& Seed() const { return SeedText; }
 	/** True when accepting means leaving for another city first. */
 	bool IsLeaving() const;

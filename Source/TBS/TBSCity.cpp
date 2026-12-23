@@ -30,6 +30,35 @@ void ATBSCity::BeginPlay()
 	for (FTBSSite& Site : Sites) Site.Settle();
 }
 
+TConstArrayView<FTBSPlace> ATBSCity::Places()
+{
+	static const FTBSPlace All[] = {
+		{ TEXT("seattle"), TEXT("Seattle"), TEXT("L_Seattle"), TEXT("Westlake Park"), TEXT("park") },
+		{ TEXT("warsaw"), TEXT("Warsaw"), TEXT("L_Warsaw"), TEXT("Pi\u0142sudski Square"), TEXT("square") },
+		{ TEXT("moscow"), TEXT("Moscow"), TEXT("L_Moscow"), TEXT("Revolution Square"), TEXT("square") },
+		{ TEXT("berlin"), TEXT("Berlin"), TEXT("L_Berlin"), TEXT("Pariser Platz"), TEXT("square") },
+		{ TEXT("paris"), TEXT("Paris"), TEXT("L_Paris"), TEXT("the court of the Louvre"), TEXT("palace") },
+		{ TEXT("midtown"), TEXT("New York  \u00B7  Midtown"), TEXT("L_Midtown"), TEXT("Bryant Park"), TEXT("park") } };
+	return All;
+}
+
+const FTBSPlace* ATBSCity::Place() const
+{
+	return bSeeded ? nullptr : Places().FindByPredicate([this](const FTBSPlace& One) { return Id == One.Id; });
+}
+
+const TArray<int32>& ATBSCity::Close(const FVector2D& Where) const
+{
+	if (OutOf != Sites.Num() || FVector2D::DistSquared(Where, Asked) > 100)
+	{
+		OutOf = Sites.Num();
+		Asked = Where;
+		FoundSites.Reset();
+		for (int32 Index = 0; Index < Sites.Num(); ++Index) if (Sites[Index].Distance(Where) < 110) FoundSites.Add(Index);
+	}
+	return FoundSites;
+}
+
 void ATBSCity::Around(const FVector2D& Where, const TArray<int32>*& NearRoads, const TArray<int32>*& NearParks) const
 {
 	if (FVector2D::DistSquared(Where, Looked) > FMath::Square(2500.0))

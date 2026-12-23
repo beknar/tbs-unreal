@@ -1,7 +1,7 @@
-"""What lies beyond the mapped square of Seattle: streets that carry on, plain distant blocks, the bay and hills.
+"""What lies beyond the mapped square of a city: streets that carry on, plain distant blocks, water and hills.
 
-Nobody can walk here. The buildings are the stand-ins of real ones, so they cost no new meshes.
-seattle_layout.py calls this. Units are metres, and Y points south.
+Nobody can walk here. The buildings are plain twins of real ones, repeated.
+city_layout.py calls this. Units are metres, and Y points south.
 """
 import math
 import random
@@ -14,12 +14,48 @@ try:
 except ImportError:          # the editor's own Python, which only wants the hills
     shapely = None
 
-HALF, GROUND, TOWN, FAR = 1000, 1200, 2700, 9000     # mapped half-width, near ground, last buildings, last hills
+import cities
+
+HERE = cities.PLACES[cities.chosen()]
+HALF = HERE["half"]                                  # mapped half-width
+GROUND, TOWN, FAR = HALF + 200, HALF + (1700 if HALF == 1000 else 1400), 9000     # near ground, last buildings, last hills
 STEP = 118                                           # between the streets that cross
 # Elliott Bay leaves the map through its south-west corner.
 SHORE = [(-1000, -23), (-1240, -230), (-1700, -560), (-2500, -980), (-3800, -1500), (-FAR, -2300)]
 SOUTH = [(-FAR, FAR), (-700, FAR), (-560, 4200), (-420, 2300), (-300, 1500), (-214, 1000)]
-SEA = Polygon(SHORE + SOUTH + [(-600, 600)]) if shapely else None
+
+
+def along(points, wide):
+    """Water with one bank on this line and the other so far to its left."""
+    line = LineString(points)
+    return line.buffer(wide, cap_style="flat", join_style="mitre", single_sided=True)
+
+
+def sea(name, water):
+    """The water beyond the mapped square."""
+    if name == "seattle":
+        return Polygon(SHORE + SOUTH + [(-600, 600)])
+    box = shapely.box(-HALF, -HALF, HALF, HALF)
+    if name == "midtown":
+        # The Hudson and the East River, each with its far shore: New Jersey and Queens.
+        hudson = along([(-911 + 0.509 * 9000, -2007 - 0.861 * 9000), (-911, -2007), (-1980, -199), (-1980 - 0.45 * 9000, -199 + 0.893 * 9000)], -1250)
+        east = along([(1993 + 0.6 * 9000, -309 - 0.8 * 9000), (1993, -309), (732, 1965), (732 - 0.25 * 9000, 1965 + 0.968 * 9000)], 800)
+        return unary_union([hudson, east]).difference(box)
+    strips = []
+    for axis in (0, 1):
+        for side in (-1, 1):
+            def cut(at):
+                ends = ((side * at, -HALF), (side * at, HALF)) if axis == 0 else ((-HALF, side * at), (HALF, side * at))
+                return [sorted((g.coords[0][1 - axis], g.coords[-1][1 - axis])) for g in shapely.get_parts(LineString(ends).intersection(water)) if g.geom_type == "LineString" and g.length > 12]
+            inner = cut(HALF - 150)
+            for lo, hi in cut(HALF - 2):
+                # The way the river was going, though never too far along the edge.
+                was = min(inner, key=lambda k: abs(k[0] + k[1] - lo - hi), default=(lo, hi))
+                lean = max(-0.8, min(0.8, (lo + hi - was[0] - was[1]) / 2 / 148))
+                run = FAR - HALF
+                corners = [(HALF - 2, lo), (HALF - 2, hi), (FAR, hi + lean * run), (FAR, lo + lean * run)]
+                strips.append(Polygon([(side * a, b) if axis == 0 else (b, side * a) for a, b in corners]))
+    return unary_union(strips).difference(box) if strips else Polygon()
 
 
 def continued(roads):
@@ -49,7 +85,7 @@ def continued(roads):
     return lines
 
 
-def rim():
+def rim(SEA):
     """One street all the way round, just past the edge of the map."""
     r = HALF + 105
     return LineString([(-r, -r), (r, -r), (r, r), (-r, r), (-r, -r)]).buffer(6.5, join_style="mitre").difference(SEA.buffer(12))
@@ -61,8 +97,8 @@ def noise(x, y):
 
 def hills(mesh, sea=None):
     """A ring of land that rises behind the last buildings, and across the water."""
-    rings, spokes = [2500, 2900, 3300, 3800, 4400, 5100, 5900, 6800, 7800, FAR], 160
-    if sea:
+    rings, spokes = [max(r, TOWN - 200 + 30 * i) for i, r in enumerate((2500, 2900, 3300, 3800, 4400, 5100, 5900, 6800, 7800, FAR))], 160
+    if sea and not sea.is_empty:
         sea = sea.buffer(150)
         shapely.prepare(sea)
     rows = []
@@ -71,10 +107,10 @@ def hills(mesh, sea=None):
         for k in range(spokes):
             a = math.tau * k / spokes
             x, y = r * math.cos(a), r * math.sin(a)
-            near = 5600 if sea and sea.contains(Point(x, y)) else 2700
+            near = 5600 if sea and sea.contains(Point(x, y)) else TOWN
             rise = min(1, max(0, (r - near) / 2300))
             rise = rise * rise * (3 - 2 * rise)
-            row.append((x, y, -3 + rise * (150 + 110 * noise(x, y)) + 330 * max(0, (r - 5200) / (FAR - 5200)) ** 1.4))
+            row.append((x, y, -3 + HERE["hills"] * (rise * (150 + 110 * noise(x, y)) + 330 * max(0, (r - 5200) / (FAR - 5200)) ** 1.4)))
         rows.append(row)
     for i in range(len(rings) - 1):
         for k in range(spokes):
@@ -86,7 +122,7 @@ def hills(mesh, sea=None):
             mesh.t += [base, base + 1, base + 2, base, base + 2, base + 3]
 
 
-def outskirts(mesh, shapes, buildings, roads, blank, kerb):
+def outskirts(mesh, shapes, buildings, roads, blank, kerb, SEA):
     """Adds the ground through mesh(name, material, collide) and returns stand-ins as (id, x, y, yaw)."""
     town, ground = shapely.box(-TOWN, -TOWN, TOWN, TOWN), shapely.box(-GROUND, -GROUND, GROUND, GROUND)
     ring = town.difference(ground).difference(SEA)
@@ -102,7 +138,8 @@ def outskirts(mesh, shapes, buildings, roads, blank, kerb):
     mesh("Out_Walk", "pavement", False).flat(blocks, kerb)
     land = shapely.box(-FAR, -FAR, FAR, FAR).difference(town).difference(SEA)
     mesh("Out_Land", "hill", False).flat(land, -0.3)
-    mesh("Out_Sea", "water", False).flat(SEA.difference(ground), -0.6)
+    if not SEA.is_empty:
+        mesh("Out_Sea", "water", False).flat(SEA.intersection(shapely.box(-FAR, -FAR, FAR, FAR)).difference(ground), -0.6)
     # A sea wall where the land ends, so there is no gap to look under.
     for part in shapely.get_parts(shapely.orient_polygons(ring, exterior_cw=True)):
         pts = list(part.exterior.coords)

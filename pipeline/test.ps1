@@ -1,4 +1,4 @@
-# Every check that needs no playing: pipeline\test.ps1 [-Only Seeds]
+# Every check that needs no playing: pipeline\test.ps1 [-Only Seeds]. Maps, streets and rooms are checked for each city.
 # The seeded cities, powers and stamina are compared with the browser game's own code, so tbs-threejs must stand beside this folder.
 param([string]$Only = "")
 . "$PSScriptRoot\common.ps1"
@@ -9,6 +9,7 @@ $what = if ($Only) { "TBS.$Only" } else { "TBS." }
 $lines = Select-String -Path $log -Pattern 'LogAutomationController: Error|seeds: \d+ of|tests: |Test Completed' | ForEach-Object { $_.Line -replace '^\[[^\]]*\]\[[^\]]*\]', '' }
 $lines | Select-Object -First 60
 $passed = @($lines -match 'Result=\{Success\}').Count
-$want = if ($Only) { 1 } else { 9 }
+$each = 'Map', 'Streets', 'Rooms'          # one test for each of the six cities
+$want = if ($Only) { $Only -in $each ? 6 : 1 } else { 24 }
 if ($passed -lt $want -or ($lines -match 'Result=\{Fail')) { "$passed of $want tests passed, log: $log"; exit 1 }
 "$passed tests passed"

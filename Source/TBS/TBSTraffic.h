@@ -58,6 +58,9 @@ public:
 		float Side = 0, Speed = 0, Stuck = 0, Pushy = 0;
 		FVector2D At = FVector2D::ZeroVector, Heading = FVector2D(1, 0);
 		TWeakObjectPtr<ATBSVehicle> Body;
+		/** How far it is from the player, and the time it still has to make up. Those out of sight move only now and then. */
+		double Away = 0;
+		float Owed = 0;
 		/** It waits for a red light rather than for someone in the way. */
 		bool bAtLight = false;
 	};
@@ -74,6 +77,7 @@ private:
 		FTBSTrack2D Track;
 		float Width = 700;
 		bool bOneWay = false;
+		FBox2D Box = FBox2D(ForceInit);
 		/** Where to wait, going forwards and going back. */
 		TArray<FStop> Stops[2];
 	};
@@ -92,6 +96,6 @@ private:
 	UPROPERTY() TArray<TObjectPtr<ATBSVehicle>> Spare;
 	UPROPERTY() TArray<TObjectPtr<UInstancedStaticMeshComponent>> Lamps;
 	float StopAt = 1400;
-	int32 Shown[2] = { -1, -1 }, Ran = 0, Leapt = 0;
+	int32 Shown[2] = { -1, -1 }, Ran = 0, Leapt = 0, Turns = 0;
 	bool bReady = false;
 };

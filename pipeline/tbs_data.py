@@ -216,6 +216,8 @@ SURFACES = {
     "marble": asset(SHOPS, "MI_Granite_Floor_Tiles_Large_White_WS1"), "plaster": paint("Plaster", (0.62, 0.61, 0.58), 0.85),
     "ceiling": paint("Ceiling", (0.72, 0.72, 0.7), 0.9), "carpet": paint("Carpet", (0.055, 0.065, 0.08), 0.98),
     "floorwood": asset(OFFICE, "MI_MT00603_Wood_Planks"), "wood": asset(OFFICE, "MI_MT00026-Clean_Brown_Wood"),
+    "zinc": paint("Zinc", (0.2, 0.23, 0.27), 0.45, 0.6), "tiles_red": paint("RoofRed", (0.27, 0.085, 0.045), 0.85), "tiles_green": paint("RoofGreen", (0.07, 0.15, 0.11), 0.6, 0.3),
+    "tiles_grey": paint("RoofGrey", (0.12, 0.125, 0.135), 0.7),
     "metal": paint("DarkMetal", (0.045, 0.048, 0.052), 0.35, 0.9), "steel": paint("Steel", (0.5, 0.51, 0.52), 0.28, 1.0),
     "lamp": paint("Lamp", (1, 0.93, 0.82), 0.5, 0, 900), "panel": paint("Panel", (0.1, 0.55, 0.9), 0.3, 0, 180), "glass": CLEAR, "film": FILM,
 }
@@ -256,11 +258,11 @@ POST = {"metal": SURFACES["metal"], "concrete": SURFACES["concrete"], "brick": S
 
 # ---------------------------------------------------------------- meshes
 SCALE = {"asphalt": 0.25, "floorwood": 0.35, "wood": 0.5}          # materials whose texture covers several metres
-made_meshes = []
+made_meshes, new_meshes = [], [0]
 
 
-def build(name, data, nanite=True, collide=True, top=None, folder="Seattle"):
-    """A static mesh from the layout's triangles, kept from last time if nothing changed. Top is for faces that look up."""
+def build(name, data, nanite=True, collide=True, top=None, folder="Rooms"):
+    """A static mesh from triangles, kept from last time if nothing changed. Top is for faces that look up."""
     path = f"{DERIVED}{folder}/SM_{name}"
     surface, over = SURFACES[data["material"]], SURFACES[top] if top else None
     digest = hashlib.md5(json.dumps([data["v"], data["t"], surface.get_name(), nanite, collide, 4] + ([over.get_name()] if top else [])).encode()).hexdigest()
@@ -278,11 +280,35 @@ def build(name, data, nanite=True, collide=True, top=None, folder="Seattle"):
     return mesh
 
 
+def build_file(name, file, data, folder, nanite=True, collide=True):
+    """The same from a file that city_layout.py wrote. Data holds its surfaces and a digest of its numbers."""
+    path = f"{DERIVED}{folder}/SM_{name}"
+    looks = [SURFACES[s] for s in data["surfaces"]]
+    digest = hashlib.md5(json.dumps([data["hash"], [s.get_name() for s in looks], nanite, collide, 1]).encode()).hexdigest()
+    if lib.does_asset_exist(path):
+        mesh = u.load_asset(path)
+        if lib.get_metadata_tag(mesh, "TBSData") == digest:
+            return mesh
+    mesh = u.TBSTools.build_mesh_file(path, str(file), looks, [SCALE.get(s, 1) for s in data["surfaces"]], nanite, collide)
+    if not mesh:
+        raise RuntimeError("could not build " + path)
+    lib.set_metadata_tag(mesh, "TBSData", digest)
+    made_meshes.append(mesh)
+    return mesh
+
+
 def save_meshes():
+    """Write the meshes made since the last time. Returns how many."""
     if made_meshes:
         lib.save_loaded_assets(made_meshes)
     count = len(made_meshes)
+    new_meshes[0] += count
     made_meshes.clear()
+    return count
+
+
+def count_new():
+    count, new_meshes[0] = new_meshes[0], 0
     return count
 
 
@@ -304,15 +330,14 @@ for a in registry.get_assets_by_path("/Game/City/Assets", recursive=True):
 CUBE = u.load_asset("/Engine/BasicShapes/Cube")
 
 
-def pieces(actor, places_by_name, blue, centre=(0, 0)):
-    """Wall pieces of a building: x, y, z in metres, yaw, and how far each is stretched across and up."""
-    for name, places in sorted(places_by_name.items()):
-        mesh = kit[name].get_asset()
-        numbers = [n for x, y, z, yaw, wide, tall in places for n in (x - centre[0], y - centre[1], z, yaw, 1, wide, tall)]
-        part = actor.add_packed(mesh, numbers, "Facade")
-        for slot, entry in enumerate(mesh.static_materials if blue else ()):
-            if entry.material_interface and entry.material_interface.get_name() in BLUE:
-                part.set_material(slot, BLUE[entry.material_interface.get_name()])
+def facade(actor, name, numbers, blue):
+    """Copies of a wall piece, packed as add_packed wants them. Blue swaps the pack's glass for our reflective one."""
+    mesh = kit[name].get_asset()
+    part = actor.add_packed(mesh, numbers, "Facade")
+    for slot, entry in enumerate(mesh.static_materials if blue else ()):
+        if entry.material_interface and entry.material_interface.get_name() in BLUE:
+            part.set_material(slot, BLUE[entry.material_interface.get_name()])
+    return part
 
 
 TREES = ["/Game/Foliage_Sets/VOL45_EuropeanBeech/Meshes/SM_European_Beech_NN_01n", "/Game/Foliage_Sets/VOL45_EuropeanBeech/Meshes/SM_European_Beech_NN_01m"]
@@ -414,7 +439,7 @@ def load(path):
 POSE, WORLD = u.AnimPoseExtensions, u.AnimPoseSpaces.WORLD
 
 
-INSIDE = ("metal", "timber", "card", "white", "cloth_blue", "steel", "plaster", "lamp", "panel", "glass", "film", "brick", "concrete")
+INSIDE = ("metal", "timber", "card", "white", "cloth_blue", "steel", "plaster", "lamp", "panel", "glass", "film", "brick", "concrete", "carpet", "marble", "floorwood", "ceiling")
 
 
 def in_hand(hand, bone_at, grip, turn=None, finger=None):

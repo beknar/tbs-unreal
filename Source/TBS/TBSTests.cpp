@@ -27,13 +27,30 @@ namespace
 		return bRead;
 	}
 
-	bool Sites(TArray<FTBSSite>& Out)
+	/** What city_layout.py worked out for a city. */
+	FString Layout(const FString& City, const TCHAR* File)
 	{
 		FString Text;
-		if (!FFileHelper::LoadFileToString(Text, *(FPaths::ProjectSavedDir() / TEXT("seattle_sites.json")))) return false;
-		if (!FJsonObjectConverter::JsonArrayStringToUStruct(Text, &Out, 0, 0)) return false;
+		FFileHelper::LoadFileToString(Text, *(FPaths::ProjectSavedDir() / TEXT("cities") / City / File));
+		return Text;
+	}
+
+	bool Sites(const FString& City, TArray<FTBSSite>& Out)
+	{
+		const FString Text = Layout(City, TEXT("sites.json"));
+		if (Text.IsEmpty() || !FJsonObjectConverter::JsonArrayStringToUStruct(Text, &Out, 0, 0)) return false;
 		for (FTBSSite& Site : Out) Site.Settle();
 		return true;
+	}
+
+	/** One test for each city. */
+	void Cities(TArray<FString>& Names, TArray<FString>& Commands)
+	{
+		for (const FTBSPlace& City : ATBSCity::Places())
+		{
+			Names.Add(City.Id);
+			Commands.Add(City.Id);
+		}
 	}
 
 	FVector2D Spot(const TSharedPtr<FJsonValue>& Value)
@@ -151,41 +168,49 @@ bool FTBSTrackTest::RunTest(const FString&)
 }
 
 /** The map's own data, by the checks of seattle.test.js. */
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTBSMapTest, "TBS.Map", Flags)
-bool FTBSMapTest::RunTest(const FString&)
+IMPLEMENT_COMPLEX_AUTOMATION_TEST(FTBSMapTest, "TBS.Map", Flags)
+void FTBSMapTest::GetTests(TArray<FString>& Names, TArray<FString>& Commands) const { Cities(Names, Commands); }
+bool FTBSMapTest::RunTest(const FString& City)
 {
 	FString Text;
 	TSharedPtr<FJsonObject> Map;
-	if (!TestTrue(TEXT("the map is here"), FFileHelper::LoadFileToString(Text, *(FPaths::ProjectDir() / TEXT("data/seattle/map.json")))
+	if (!TestTrue(TEXT("the map is here"), FFileHelper::LoadFileToString(Text, *(FPaths::ProjectDir() / TEXT("data") / City / TEXT("map.json")))
 		&& FJsonSerializer::Deserialize(TJsonReaderFactory<>::Create(Text), Map))) return false;
+	TestTrue(TEXT("its licence is here too"), FPaths::FileExists(FPaths::ProjectDir() / TEXT("data") / City / TEXT("README.md")));
+	const double Half = City == TEXT("seattle") ? 1000 : 2000;
 	for (const TCHAR* Key : { TEXT("roads"), TEXT("paths"), TEXT("parks"), TEXT("trees"), TEXT("signals"), TEXT("routes"), TEXT("water"), TEXT("sites") })
 		TestTrue(FString(Key) + TEXT(" are there"), Map->GetArrayField(Key).Num() > 0);
-	bool bPark = false;
-	for (const TSharedPtr<FJsonValue>& Park : Map->GetArrayField(TEXT("parks")))
-		if (Park->AsArray()[0]->AsString() == TEXT("Westlake Park")) bPark |= Within(Park->AsArray()[1]->AsArray()[0]->AsArray(), FVector2D::ZeroVector);
-	TestTrue(TEXT("Westlake Park is in the middle"), bPark);
+	if (City == TEXT("seattle"))
+	{
+		bool bPark = false;
+		for (const TSharedPtr<FJsonValue>& Park : Map->GetArrayField(TEXT("parks")))
+			if (Park->AsArray()[0]->AsString() == TEXT("Westlake Park")) bPark |= Within(Park->AsArray()[1]->AsArray()[0]->AsArray(), FVector2D::ZeroVector);
+		TestTrue(TEXT("Westlake Park is in the middle"), bPark);
+	}
 	TSet<FIntPoint> Corners;
-	const auto Corner = [&Corners](const FVector2D& P) { if (FMath::Min(FMath::Abs(P.X), FMath::Abs(P.Y)) > 550) Corners.Add(FIntPoint(FMath::Sign(P.X), FMath::Sign(P.Y))); };
+	const auto Corner = [&Corners, Half](const FVector2D& P) { if (FMath::Min(FMath::Abs(P.X), FMath::Abs(P.Y)) > 0.55 * Half) Corners.Add(FIntPoint(FMath::Sign(P.X), FMath::Sign(P.Y))); };
 	for (const TSharedPtr<FJsonValue>& Road : Map->GetArrayField(TEXT("roads")))
 		for (const TSharedPtr<FJsonValue>& Point : Road->AsArray()[1]->AsArray())
 		{
 			const FVector2D P = Spot(Point);
-			if (P.GetAbsMax() > 1000) AddError(FString::Printf(TEXT("a road leaves the map at %s"), *P.ToString()));
+			if (P.GetAbsMax() > Half + 0.01) AddError(FString::Printf(TEXT("a road leaves the map at %s"), *P.ToString()));
 			Corner(P);
 		}
-	// The southwestern corner is in Elliott Bay.
+	// Seattle's southwestern corner is in Elliott Bay.
 	for (const TSharedPtr<FJsonValue>& Shore : Map->GetArrayField(TEXT("water")))
 		for (const TSharedPtr<FJsonValue>& Point : Shore->AsArray()[0]->AsArray()) Corner(Spot(Point));
 	TestEqual(TEXT("something in all four corners"), Corners.Num(), 4);
 	return true;
 }
 
-/** Every storey of every building in Seattle: doors face the street, and everything in the rooms stands inside the walls and leaves the way in free. */
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTBSRoomsTest, "TBS.Rooms", Flags)
-bool FTBSRoomsTest::RunTest(const FString&)
+/** Every storey of every building: doors face the street, and everything in the rooms stands inside the walls and leaves the way in free. Floors reach the walls and are open for the lift. */
+IMPLEMENT_COMPLEX_AUTOMATION_TEST(FTBSRoomsTest, "TBS.Rooms", Flags)
+void FTBSRoomsTest::GetTests(TArray<FString>& Names, TArray<FString>& Commands) const { Cities(Names, Commands); }
+bool FTBSRoomsTest::RunTest(const FString& City)
 {
 	TArray<FTBSSite> All;
-	if (!TestTrue(TEXT("run pipeline/seattle_layout.py first"), Sites(All))) return false;
+	if (!TestTrue(TEXT("run pipeline/city_layout.py first"), Sites(City, All))) return false;
+	int32 Bare = 0, Shut = 0;
 	int32 Storeys = 0, Things = 0, Outside = 0, Blocked = 0, Dark = 0, Doors = 0;
 	for (const FTBSSite& Site : All)
 	{
@@ -195,6 +220,29 @@ bool FTBSRoomsTest::RunTest(const FString&)
 			if (Site.Contains(Way.At + Way.Out, 0) || !Site.Contains(Way.At - Way.Out, 0)) AddError(Site.Id + TEXT(" has a door that does not face the street"));
 		}
 		if (Site.bOwn) continue;
+		for (const bool bTower : { false, true })
+		{
+			const TArray<FTBSWall>& Walls = bTower ? Site.TowerWalls : Site.Walls;
+			const TArray<float>& Slab = bTower ? Site.TowerSlab : Site.Slab;
+			if (Walls.IsEmpty()) continue;
+			double Whole = 0, Laid = 0, Round = 0;
+			for (const FTBSWall& Wall : Walls)
+			{
+				Whole += FVector2D::CrossProduct(Wall.P - Site.At, Wall.Q - Site.At) / 2;
+				Round += FVector2D::Distance(Wall.P, Wall.Q);
+			}
+			bool bShut = false;
+			for (int32 At = 0; At + 5 < Slab.Num(); At += 6)
+			{
+				const FVector2D A(Slab[At], Slab[At + 1]), B(Slab[At + 2], Slab[At + 3]), C(Slab[At + 4], Slab[At + 5]);
+				Laid += FVector2D::CrossProduct(B - A, C - A) / 2;
+				const double U = FVector2D::CrossProduct(B - A, Site.Lift - A), V = FVector2D::CrossProduct(C - B, Site.Lift - B), W = FVector2D::CrossProduct(A - C, Site.Lift - C);
+				bShut |= Site.bLift && FMath::Min3(U, V, W) > 0;
+			}
+			// All but a strip along the walls and the lift's hole.
+			if (FMath::Abs(Whole) - Laid > 0.13 * Round + (Site.bLift ? 8.8 : 0) + 1 && ++Bare <= 5) AddError(FString::Printf(TEXT("%s: %.0f of %.0f square metres have a floor"), *Site.Id, Laid, FMath::Abs(Whole)));
+			if (bShut && ++Shut <= 5) AddError(Site.Id + TEXT(": a floor closes the lift's shaft"));
+		}
 		// Storeys above the second repeat, so the street's, the next, a middle one and the last stand for all.
 		TSet<int32> Floors = { 0, FMath::Min(1, Site.Floors.Num() - 1), Site.Floors.Num() / 2, Site.Floors.Num() - 1 };
 		if (Site.TowerFloor < Site.Floors.Num()) Floors.Add(Site.TowerFloor);
@@ -219,19 +267,23 @@ bool FTBSRoomsTest::RunTest(const FString&)
 		}
 	}
 	TestEqual(TEXT("storeys without a lamp"), Dark, 0);
-	UE_LOG(LogTemp, Display, TEXT("tests: %d buildings, %d doors, %d storeys, %d things, %d outside, %d in the way"), All.Num(), Doors, Storeys, Things, Outside, Blocked);
+	UE_LOG(LogTemp, Display, TEXT("tests: %s, %d buildings, %d doors, %d storeys, %d things, %d outside, %d in the way"), *City, All.Num(), Doors, Storeys, Things, Outside, Blocked);
 	return TestTrue(TEXT("a whole city"), All.Num() > 1000 && Storeys > 3000);
 }
 
 /** Pavements stay clear of buildings, and cars have somewhere to go. */
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FTBSStreetsTest, "TBS.Streets", Flags)
-bool FTBSStreetsTest::RunTest(const FString&)
+IMPLEMENT_COMPLEX_AUTOMATION_TEST(FTBSStreetsTest, "TBS.Streets", Flags)
+void FTBSStreetsTest::GetTests(TArray<FString>& Names, TArray<FString>& Commands) const { Cities(Names, Commands); }
+bool FTBSStreetsTest::RunTest(const FString& City)
 {
 	TArray<FTBSSite> All;
-	FString Text;
 	FTBSStreets Streets;
-	if (!TestTrue(TEXT("run pipeline/seattle_layout.py first"), Sites(All) && FFileHelper::LoadFileToString(Text, *(FPaths::ProjectSavedDir() / TEXT("seattle_streets.json")))
-		&& FJsonObjectConverter::JsonObjectStringToUStruct(Text, &Streets))) return false;
+	if (!TestTrue(TEXT("run pipeline/city_layout.py first"), Sites(City, All) && FJsonObjectConverter::JsonObjectStringToUStruct(Layout(City, TEXT("streets.json")), &Streets))) return false;
+	const auto Square = [](const FVector2D& At) { return FIntPoint(FMath::FloorToInt32(At.X / 50), FMath::FloorToInt32(At.Y / 50)); };
+	TMap<FIntPoint, TArray<int32>> Near;
+	for (int32 Index = 0; Index < All.Num(); ++Index)
+		for (int32 X = Square(All[Index].Box.Min).X; X <= Square(All[Index].Box.Max).X; ++X)
+			for (int32 Y = Square(All[Index].Box.Min).Y; Y <= Square(All[Index].Box.Max).Y; ++Y) Near.FindOrAdd({ X, Y }).Add(Index);
 	double Long = 0;
 	int32 Inside = 0;
 	for (const FTBSTrail& Walk : Streets.Walks)
@@ -241,8 +293,9 @@ bool FTBSStreetsTest::RunTest(const FString&)
 		for (double Along = 0; Along < Track.Long; Along += 300)
 		{
 			const FVector2D At = Track.At(Along) / 100;
-			for (const FTBSSite& Site : All)
-				if (Site.Box.IsInside(At) && Site.Contains(At, 0) && ++Inside <= 5) AddError(FString::Printf(TEXT("a pavement goes through %s at %s"), *Site.Id, *At.ToString()));
+			if (const TArray<int32>* Here = Near.Find(Square(At)))
+				for (const int32 Index : *Here)
+					if (All[Index].Box.IsInside(At) && All[Index].Contains(At, 0) && ++Inside <= 5) AddError(FString::Printf(TEXT("a pavement goes through %s at %s"), *All[Index].Id, *At.ToString()));
 		}
 	}
 	TestTrue(TEXT("kilometres of pavement"), Long > 20000);
@@ -257,7 +310,7 @@ bool FTBSStreetsTest::RunTest(const FString&)
 	for (const FTBSPole& Pole : Streets.Poles)
 		Alone += !Streets.Junctions.ContainsByPredicate([&Pole](const FVector2D& Node) { return FVector2D::Distance(Node, FVector2D(Pole.At)) < 4500; });
 	TestEqual(TEXT("traffic lights without a junction"), Alone, 0);
-	UE_LOG(LogTemp, Display, TEXT("tests: %.1f km of pavement, %d routes, %d junctions, %d poles"), Long / 1000, Streets.Routes.Num(), Streets.Junctions.Num(), Streets.Poles.Num());
+	UE_LOG(LogTemp, Display, TEXT("tests: %s, %.1f km of pavement, %d routes, %d junctions, %d poles"), *City, Long / 1000, Streets.Routes.Num(), Streets.Junctions.Num(), Streets.Poles.Num());
 	return true;
 }
 

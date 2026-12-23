@@ -52,7 +52,7 @@ namespace
 		const int32 Out = Variable->GetInt();
 		for (TObjectIterator<UInstancedStaticMeshComponent> It; It; ++It)
 		{
-			if (!It->IsRegistered() || !It->GetStaticMesh() || !It->GetStaticMesh()->GetName().StartsWith(TEXT("SM_Far_")) || It->Bounds.SphereRadius < 90000) continue;
+			if (!It->IsRegistered() || !It->GetStaticMesh() || !It->GetStaticMesh()->GetName().StartsWith(TEXT("SM_Stand_")) || It->Bounds.SphereRadius < 90000) continue;
 			It->SetVisibleInRayTracing(!(Out & 1));
 			It->SetCastShadow(!(Out & 2));
 			It->SetVisibility(!(Out & 4));
@@ -213,16 +213,21 @@ void UTBSPerf::Audit(FPlace& Place)
 	int32 Missing = 0, Doubled = 0;
 	for (TActorIterator<ATBSFar> It(GetWorld()); It; ++It)
 	{
-		const bool bReal = Rooms->Building(It->Site) != nullptr, bFar = It->IsShown();
+		const bool bReal = Rooms->IsHere(It->Block), bFar = It->IsShown();
 		Missing += !bReal && !bFar;
 		Doubled += bReal && bFar;
-		if (!bFar || !City->Sites.IsValidIndex(It->Site)) continue;
-		const FTBSSite& Site = City->Sites[It->Site];
-		const float Away = Site.Distance(FVector2D(Eye) / 100);
-		if ((bReal || Away < 150) && !Late.Contains(It->Site))
+		if (!bFar) continue;
+		int32 Which = INDEX_NONE;
+		float Away = 1e9;
+		for (const int32 Each : It->Sites)
+			if (const float Far = City->Sites.IsValidIndex(Each) ? City->Sites[Each].Distance(FVector2D(Eye) / 100) : 1e9f; Far < Away) { Away = Far; Which = Each; }
+		if (Which == INDEX_NONE) continue;
+		if ((bReal || Away < 150) && !Late.Contains(Which))
 		{
-			Late.Add(It->Site);
-			UE_LOG(LogTemp, Display, TEXT("audit: %s, stand-in of %s (%s) at %.0f %.0f shows %.0f m away%s"), *Place.Name, *Site.Title, *Site.Id, Site.At.X, Site.At.Y, Away, bReal ? TEXT(", over the real one") : TEXT(""));
+			Late.Add(Which);
+			const FTBSSite& Site = City->Sites[Which];
+			UE_LOG(LogTemp, Display, TEXT("audit: %s, the twin of block %s shows %.0f m away%s, nearest %s (%s) at %.0f %.0f"), *Place.Name, *It->Block.ToString(), Away, bReal ? TEXT(", over the real one") : TEXT(""),
+				*Site.Title, *Site.Id, Site.At.X, Site.At.Y);
 		}
 		Place.Late = FMath::Min(Place.Late, Away);
 	}

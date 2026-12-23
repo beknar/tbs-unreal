@@ -95,6 +95,18 @@ struct FTBSFamily
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") bool bBlue = false;
 };
 
+/** A real city that the briefing offers. */
+struct FTBSPlace
+{
+	/** Its folder under data/, its name and its map. */
+	const TCHAR* Id;
+	const TCHAR* Name;
+	const TCHAR* Map;
+	/** Where the first contract is fought, in the middle of a sentence and at the end of one. */
+	const TCHAR* Ground;
+	const TCHAR* Quiet;
+};
+
 /** Everything the game looks up by name, and the street plan for the radar. One per map, filled in by the pipeline. */
 UCLASS()
 class ATBSCity : public AActor
@@ -132,6 +144,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TArray<TObjectPtr<UStaticMesh>> Suburb;
 	/** Metres from the middle to the edge of the ground, or nothing for a map without a city. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") float Edge = 0;
+	/** How far the start lies from where the first map had it, in centimetres. Whoever waits there moves along. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") FVector2D Shift = FVector2D::ZeroVector;
+	/** Which of Places this is. Seeded cities have none. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") FString Id = TEXT("seattle");
 	/** What the radar calls this place, and whether the map came from OpenStreetMap. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") FString PlaceName = TEXT("SEATTLE");
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") bool bMapped = true;
@@ -142,7 +158,14 @@ public:
 	/** Park outlines as triangles. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TArray<FVector2D> Parks;
 
+	/** Every real city, in the briefing's order. */
+	static TConstArrayView<FTBSPlace> Places();
+	/** This one's entry, or none for a seeded city. */
+	const FTBSPlace* Place() const;
+
 	virtual void BeginPlay() override;
+	/** The sites within a hundred metres of a place in metres. Only looks through the whole city again after some way. */
+	const TArray<int32>& Close(const FVector2D& Where) const;
 	/** The roads and park triangles near a place. Only looks through the whole city again after some way. */
 	void Around(const FVector2D& Where, const TArray<int32>*& NearRoads, const TArray<int32>*& NearParks) const;
 
@@ -162,4 +185,7 @@ public:
 private:
 	mutable FVector2D Looked = FVector2D(1e12, 0);
 	mutable TArray<int32> FoundRoads, FoundParks;
+	mutable FVector2D Asked = FVector2D(1e12, 0);
+	mutable TArray<int32> FoundSites;
+	mutable int32 OutOf = 0;
 };

@@ -1,6 +1,7 @@
 # Package the game: pipeline\package.ps1 [-Config Shipping|Development] [-Out <folder>] [-Maps /Game/...,...]
 # The package holds cooked content from licensed packs, so builds\ stays out of the repository.
-param([string]$Config = "Shipping", [string]$Out = "", [string[]]$Maps = @("/Game/TBS/Maps/L_Empty", "/Game/TBS/Maps/L_Packs", "/Game/TBS/Maps/L_Buildings", "/Game/TBS/Maps/L_Seattle", "/Game/TBS/Maps/L_Seeds"))
+param([string]$Config = "Shipping", [string]$Out = "", [string[]]$Maps = @("/Game/TBS/Maps/L_Empty", "/Game/TBS/Maps/L_Packs", "/Game/TBS/Maps/L_Buildings", "/Game/TBS/Maps/L_Seattle", "/Game/TBS/Maps/L_Warsaw",
+    "/Game/TBS/Maps/L_Moscow", "/Game/TBS/Maps/L_Berlin", "/Game/TBS/Maps/L_Paris", "/Game/TBS/Maps/L_Midtown", "/Game/TBS/Maps/L_Seeds"))
 . "$PSScriptRoot\common.ps1"
 if (Get-OpenEditor) { "close this project's editor first"; exit 1 }
 if (-not $Out) { $Out = "$repo\builds\$Config" } elseif (-not [IO.Path]::IsPathRooted($Out)) { $Out = Join-Path (Get-Location).Path $Out }

@@ -1,7 +1,7 @@
 """Editor commandlet: make L_Seeds, the map in which the classic district and every typed seed grow when it opens.
 
 It holds the sky, the start and the lookups. The game lays the streets and buildings itself, from the pieces listed here.
-Run after make_seattle.py, whose distant buildings stand on this city's horizon.
+Run after make_city.py has made Seattle, whose distant buildings stand on this city's horizon.
 """
 import importlib
 import json
@@ -11,13 +11,14 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import unreal as u
 
-import seattle_edge
+import cities
+import city_edge
 import tbs_data as d
 import tbs_editor as ed
 
 importlib.reload(ed)
 importlib.reload(d)
-city = json.loads((d.saved / "seattle.json").read_text())
+city = json.loads((cities.folder("seattle") / "layout.json").read_text())
 families = json.loads((d.saved / "families.json").read_text())
 FIELD = 160000          # half the width of the ground, in centimetres
 
@@ -26,18 +27,17 @@ field = d.build("Asphalt", {"material": "asphalt", "v": corners, "t": [0, 1, 2, 
 
 
 class Shape:
-    """What seattle_edge fills in."""
+    """What city_edge fills in."""
     v, t, uv = [], [], []
 
 
 # Land under everything, a little lower than the street, that rises into hills all round.
 Shape.v, Shape.t, Shape.uv = [(x * 1.8, y * 1.8, -30) for x, y, _ in corners], [0, 1, 2, 0, 2, 3], [(x / 100, y / 100) for x, y, _ in corners]
-seattle_edge.hills(Shape)
+city_edge.hills(Shape)
 horizon = d.build("Horizon", {"material": "hill", "v": Shape.v, "t": Shape.t, "uv": Shape.uv}, collide=False, folder="Seeds")
 d.save_meshes()
 d.sky(False)
-shop, tower = city["rooms"]["shop"], city["rooms"]["tower"]
-data = d.lookups({**tower, "leaf": shop["leaf"]})
+data = d.lookups(json.loads((d.saved / "leaves.json").read_text()))
 
 
 def piece(name):
@@ -63,21 +63,11 @@ things = {name: d.load(d.props["props"][path]["path"]) for name, path in {**d.ST
 things |= {"tree1": d.tree(d.TREES[0]), "tree2": d.tree(d.TREES[1]), "asphalt": field, "horizon": horizon, "roof_unit": piece("SM_MM00571_Rooftop_Air_Ventilation_System"),
            "roof_unit2": piece("SM_MM00570_Rooftop_Air_Ventilation_System"), "roof_tank": piece("SM_MM00576_Rooftop_Water_Tank")}
 
-tall = sorted((b for b in city["buildings"] if b["roof"] > 45 and not b["own"]), key=lambda b: b["id"])
-skyline = [d.load(f"{d.DERIVED}Seattle/SM_Far_{b['id']}") for b in tall[::max(1, len(tall) // 24)]]
-# Low buildings that stand square to the compass and fit a quarter of a block.
-low = []
-for b in sorted(city["buildings"], key=lambda b: b["id"]):
-    points = [p for p in city["meshes"]["Far_" + b["id"]]["v"]]
-    reach = max(max(abs(p[0]), abs(p[1])) for p in points) / 100
-    if 6 < b["roof"] < 30 and 8 < reach < 17.5 and min(b["turn"] % 90, 90 - b["turn"] % 90) < 4:
-        low.append(b["id"])
-suburb = [d.load(f"{d.DERIVED}Seattle/SM_Far_{i}") for i in low[::max(1, len(low) // 40)]]
-
+skyline, suburb = ([d.load(f"{d.DERIVED}Seattle/SM_Stand_{i}") for i in city["stands"][kind]] for kind in ("tall", "low"))
 looks_by_name = dict(data.get_editor_property("materials"))
 looks_by_name |= {k: d.SURFACES[k] for k in ("pavement", "kerb", "grass", "water", "yellow", "roof", "carpet", "marble", "ceiling")}
 looks_by_name |= {"paint": d.SURFACES["white"], "tactile": d.paint("Tactile", (0.5, 0.33, 0.1), 0.8), **d.BLUE}
-for key, value in {"seeded": True, "mapped": False, "edge": 512, "place_name": "CENTRAL DISTRICT", "families": looks, "kit": things, "skyline": skyline, "suburb": suburb,
+for key, value in {"seeded": True, "mapped": False, "id": "", "edge": 512, "place_name": "CENTRAL DISTRICT", "families": looks, "kit": things, "skyline": skyline, "suburb": suburb,
                    "materials": looks_by_name}.items():
     data.set_editor_property(key, value)
 

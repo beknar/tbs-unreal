@@ -25,11 +25,18 @@ public:
 	static UStaticMesh* BuildMesh(const FString& Path, const TArray<FVector>& Points, const TArray<int32>& Triangles,
 		const TArray<FVector2D>& UVs, UMaterialInterface* Material, bool bNanite, bool bCollide, UMaterialInterface* Top = nullptr);
 
-	/** Read the buildings that seattle_layout.py describes into the city. Returns how many. */
+	/**
+	 * The same from a file that city_layout.py wrote: two counts, points, UVs in metres, triangles and a surface for each.
+	 * Every surface has a material, and a scale that turns metres into its UVs.
+	 */
+	UFUNCTION(BlueprintCallable, Category = "TBS")
+	static UStaticMesh* BuildMeshFile(const FString& Path, const FString& File, const TArray<UMaterialInterface*>& Materials, const TArray<float>& Scales, bool bNanite, bool bCollide);
+
+	/** Read the buildings that city_layout.py describes into the city. Returns how many. */
 	UFUNCTION(BlueprintCallable, Category = "TBS")
 	static int32 LoadSites(class ATBSCity* City, const FString& File);
 
-	/** Read its pavements, driving routes and traffic lights, which seattle_layout.py works out as well. Returns how many routes. */
+	/** Read its pavements, driving routes and traffic lights, which city_layout.py works out as well. Returns how many routes. */
 	UFUNCTION(BlueprintCallable, Category = "TBS")
 	static int32 LoadStreets(class ATBSCity* City, const FString& File);
 

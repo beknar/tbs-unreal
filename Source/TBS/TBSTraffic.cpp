@@ -107,6 +107,7 @@ void UTBSTraffic::Prepare(const ATBSCity& City)
 		Route.Track = FTBSTrack2D(Trail);
 		Route.Width = Trail.Width;
 		Route.bOneWay = Trail.bOneWay;
+		Route.Box = FBox2D(Trail.Points);
 	}
 	// Junctions close together are one crossing of divided streets, so they share the direction their groups go by.
 	const TArray<FVector2D>& Nodes = City.Streets.Junctions;
@@ -123,6 +124,7 @@ void UTBSTraffic::Prepare(const ATBSCity& City)
 	for (int32 Index = 0; Index < Routes.Num(); ++Index)
 		for (int32 Node = 0; Node < Nodes.Num(); ++Node)
 		{
+			if (!Routes[Index].Box.ExpandBy(700).IsInside(Nodes[Node])) continue;
 			const FTBSTrack2D& Track = Routes[Index].Track;
 			double Away = 0;
 			const double At = Track.Nearest(Nodes[Node], &Away);
@@ -240,7 +242,7 @@ bool UTBSTraffic::Turn(FCar& Car)
 	TArray<FWay> Ways;
 	for (int32 Index = 0; Index < Routes.Num(); ++Index)
 	{
-		if (Index == Car.Route) continue;
+		if (Index == Car.Route || !Routes[Index].Box.ExpandBy(1400).IsInside(End)) continue;
 		double Away = 0;
 		const double At = Routes[Index].Track.Nearest(End, &Away);
 		if (Away > 1400) continue;
@@ -328,11 +330,15 @@ void UTBSTraffic::Tick(float DeltaTime)
 	TArray<int32> Active;
 	for (const FCar& Car : Cars) if (Car.Body.IsValid()) Active.Add(Car.Id);
 
-	const float Step = FMath::Min(DeltaTime, 0.1f);
+	const float Frame = FMath::Min(DeltaTime, 0.1f);
+	++Turns;
 	for (FCar& Car : Cars)
 	{
 		const FRoute& Route = Routes[Car.Route];
 		ATBSVehicle* Body = Car.Body.Get();
+		if (!Body && Car.Away > 22000 && (Car.Id + Turns) % 8) { Car.Owed += Frame; continue; }
+		const float Step = Frame + Car.Owed;
+		Car.Owed = 0;
 		double Moved = Fast * Step;
 		if (Body)
 		{
@@ -352,7 +358,7 @@ void UTBSTraffic::Tick(float DeltaTime)
 		const bool bGone = Car.Along >= Route.Track.Long && !Turn(Car);
 		const FVector2D Was = Car.At;
 		Place(Car);
-		const double Far = FVector2D::Distance(Car.At, Here);
+		const double Far = Car.Away = FVector2D::Distance(Car.At, Here);
 		if (Body && (bGone || Far > Drop || Active.Num() > MostBodies.GetValueOnGameThread()))
 		{
 			Body->SetActorHiddenInGame(true);

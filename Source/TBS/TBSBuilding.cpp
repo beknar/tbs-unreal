@@ -152,30 +152,37 @@ UInstancedStaticMeshComponent* ATBSBuilding::AddPacked(UStaticMesh* Mesh, const 
 	return Pieces;
 }
 
+void ATBSBuilding::SetShares(UInstancedStaticMeshComponent* Pieces, const TArray<int32>& Counts)
+{
+	if (!Pieces) return;
+	FTBSShares& One = Shares.AddDefaulted_GetRef();
+	One.Pieces = Pieces;
+	One.Counts = Counts;
+}
+
 void ATBSBuilding::BeginPlay()
 {
 	Super::BeginPlay();
-	if (Site != INDEX_NONE) if (UTBSInteriors* Rooms = UTBSInteriors::Get(this)) Rooms->Arrive(this);
+	if (Sites.Num()) if (UTBSInteriors* Rooms = UTBSInteriors::Get(this)) Rooms->Arrive(this);
 }
 
 void ATBSBuilding::EndPlay(const EEndPlayReason::Type Reason)
 {
-	if (Site != INDEX_NONE) if (UTBSInteriors* Rooms = UTBSInteriors::Get(this)) Rooms->Leave(this);
+	if (Sites.Num()) if (UTBSInteriors* Rooms = UTBSInteriors::Get(this)) Rooms->Leave(this);
 	Super::EndPlay(Reason);
 }
 
-void ATBSBuilding::HideStorey(float From, float To)
+void ATBSBuilding::HideStorey(int32 Site, float From, float To)
 {
-	if (From == HiddenFrom && To == HiddenTo) return;
+	if (Site == HiddenSite && From == HiddenFrom && To == HiddenTo) return;
 	ShowStorey();
+	HiddenSite = Site;
 	HiddenFrom = From;
 	HiddenTo = To;
-	TInlineComponentArray<UInstancedStaticMeshComponent*> All(this);
-	for (UInstancedStaticMeshComponent* Pieces : All)
+	const auto Hide = [this, From, To](UInstancedStaticMeshComponent* Pieces, int32 First, int32 End)
 	{
-		if (!Pieces->ComponentHasTag(TEXT("Facade"))) continue;
 		FHidden Away{ Pieces };
-		for (int32 Index = 0; Index < Pieces->GetInstanceCount(); ++Index)
+		for (int32 Index = First; Index < End; ++Index)
 		{
 			FTransform Place;
 			Pieces->GetInstanceTransform(Index, Place);
@@ -185,10 +192,26 @@ void ATBSBuilding::HideStorey(float From, float To)
 			Place.SetScale3D(FVector(0.0001));
 			Pieces->UpdateInstanceTransform(Index, Place, false, false, true);
 		}
-		if (Away.Which.IsEmpty()) continue;
+		if (Away.Which.IsEmpty()) return;
 		Pieces->MarkRenderStateDirty();
 		Hidden.Add(MoveTemp(Away));
+	};
+	if (Shares.Num())
+	{
+		for (const FTBSShares& One : Shares)
+		{
+			if (!One.Pieces || !One.Pieces->ComponentHasTag(TEXT("Facade"))) continue;
+			int32 First = 0;
+			for (int32 At = 0; At + 1 < One.Counts.Num(); At += 2)
+			{
+				if (One.Counts[At] == Site) Hide(One.Pieces, First, First + One.Counts[At + 1]);
+				First += One.Counts[At + 1];
+			}
+		}
+		return;
 	}
+	TInlineComponentArray<UInstancedStaticMeshComponent*> All(this);
+	for (UInstancedStaticMeshComponent* Pieces : All) if (Pieces->ComponentHasTag(TEXT("Facade"))) Hide(Pieces, 0, Pieces->GetInstanceCount());
 }
 
 void ATBSBuilding::ShowStorey()
@@ -201,26 +224,14 @@ void ATBSBuilding::ShowStorey()
 		Pieces->MarkRenderStateDirty();
 	}
 	Hidden.Reset();
+	HiddenSite = INDEX_NONE;
 	HiddenFrom = HiddenTo = -1;
-}
-
-void ATBSBuilding::SetSlabs(bool bThere)
-{
-	if (bSlabs == bThere) return;
-	bSlabs = bThere;
-	TInlineComponentArray<UInstancedStaticMeshComponent*> All(this);
-	for (UInstancedStaticMeshComponent* Pieces : All)
-	{
-		if (!Pieces->ComponentHasTag(TEXT("Slab"))) continue;
-		Pieces->SetVisibility(bThere);
-		Pieces->SetCollisionEnabled(bThere ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
-	}
 }
 
 ATBSFar::ATBSFar()
 {
-	RootComponent = Block = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Block"));
-	Block->SetMobility(EComponentMobility::Static);
+	RootComponent = Plain = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Plain"));
+	Plain->SetMobility(EComponentMobility::Static);
 }
 
 void ATBSFar::BeginPlay()
@@ -235,14 +246,14 @@ void ATBSFar::EndPlay(const EEndPlayReason::Type Reason)
 	Super::EndPlay(Reason);
 }
 
-void ATBSFar::SetShown(bool bShown) { Block->SetVisibility(bShown); }
-bool ATBSFar::IsShown() const { return Block->IsVisible(); }
+void ATBSFar::SetShown(bool bShown) { Plain->SetVisibility(bShown); }
+bool ATBSFar::IsShown() const { return Plain->IsVisible(); }
 
 void ATBSFar::Show(UStaticMesh* Mesh)
 {
-	Block->SetStaticMesh(Mesh);
-	Block->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	Block->SetCanEverAffectNavigation(false);
+	Plain->SetStaticMesh(Mesh);
+	Plain->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	Plain->SetCanEverAffectNavigation(false);
 }
 
 #if WITH_EDITOR

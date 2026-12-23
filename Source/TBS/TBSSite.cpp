@@ -505,6 +505,13 @@ int32 FTBSSite::FloorAt(const FVector2D& Place, float Feet) const
 	return Contains(Place, Floor) ? Floor : INDEX_NONE;
 }
 
+FName FTBSSite::Finish() const
+{
+	static const FName Known[11] = { TEXT("carpet"), TEXT("carpet"), TEXT("floorwood"), TEXT("marble"), TEXT("marble"), TEXT("marble"), TEXT("marble"), TEXT("floorwood"),
+		TEXT("floorwood"), TEXT("floorwood"), TEXT("concrete") };
+	return Known[FMath::Clamp(Type, 0, 10)];
+}
+
 float FTBSSite::Distance(const FVector2D& Place) const
 {
 	const FVector2D Way(FMath::Max3(Box.Min.X - Place.X, 0.0, Place.X - Box.Max.X), FMath::Max3(Box.Min.Y - Place.Y, 0.0, Place.Y - Box.Max.Y));
