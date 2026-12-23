@@ -25,7 +25,7 @@ namespace
 
 	const FLinearColor Ink = Hex(TEXT("09111edb")), Cyan = Hex(TEXT("55cbff")), Life = Hex(TEXT("41c7ff")), Mint = Hex(TEXT("79f6bb")),
 		Amber = Hex(TEXT("ffb146")), Red = Hex(TEXT("ff5359")), Coral = Hex(TEXT("ff827d")), White(1, 1, 1), Grey = Hex(TEXT("9fb0c4")),
-		Road = Hex(TEXT("3c5260")), Grass = Hex(TEXT("245949")), Exit = Hex(TEXT("68ffdb")), Agent = Hex(TEXT("84deff")),
+		Road = Hex(TEXT("3c5260")), Grass = Hex(TEXT("245949")), River = Hex(TEXT("1f4f78")), Exit = Hex(TEXT("68ffdb")), Agent = Hex(TEXT("84deff")),
 		Magic = Hex(TEXT("a98bff")), Night = Hex(TEXT("06101c"));
 
 	struct FUse { const TCHAR* Name; const TCHAR* Colour; };
@@ -336,7 +336,7 @@ void STBSHud::Radar(FPen& Pen, const ATBSPlayer& Hero, const ATBSGameMode& Game)
 		const FVector2f P[3] = { Local(City->Parks[Index]), Local(City->Parks[Index + 1]), Local(City->Parks[Index + 2]) };
 		TArray<FVector2f> Shape;
 		for (const FVector2f& Point : P) Shape.Add(FVector2f(X, Y) + Point.GetClampedToMaxSize(R - 2));
-		if (P[0].Size() < R || P[1].Size() < R || P[2].Size() < R) Pen.Fill(Shape, Grass);
+		if (P[0].Size() < R || P[1].Size() < R || P[2].Size() < R) Pen.Fill(Shape, Index < City->FirstWater ? Grass : River);
 	}
 	for (const int32 Index : *Roads)
 	{
@@ -585,13 +585,13 @@ void STBSHud::Map(FPen& Pen, const ATBSPlayer& Hero, const ATBSGameMode& Game) c
 
 	TArray<FVector2f> Points;
 	TArray<FColor> Tints;
-	const FColor Lawn = Grass.ToFColor(true), Street = Road.ToFColor(true);
+	const FColor Lawn = Grass.ToFColor(true), Wet = River.ToFColor(true), Street = Road.ToFColor(true);
 	for (int32 Index = 0; Index + 2 < City->Parks.Num(); Index += 3)
 	{
 		const FBox2D Box({ City->Parks[Index], City->Parks[Index + 1], City->Parks[Index + 2] });
 		if (!View.Intersect(Box)) continue;
 		for (int32 Corner = 0; Corner < 3; ++Corner) Points.Add(To(City->Parks[Index + Corner]));
-		Tints.Add(Lawn);
+		Tints.Add(Index < City->FirstWater ? Lawn : Wet);
 	}
 	Pen.Mesh(Points, Tints, 0);
 	Points.Reset();

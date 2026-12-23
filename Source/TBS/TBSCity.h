@@ -157,6 +157,8 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TArray<float> RoadWidths;
 	/** Park outlines as triangles. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TArray<FVector2D> Parks;
+	/** From this corner on, the triangles in Parks are rivers, lakes and basins. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") int32 FirstWater = MAX_int32;
 
 	/** Every real city, in the briefing's order. */
 	static TConstArrayView<FTBSPlace> Places();

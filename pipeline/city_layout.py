@@ -791,6 +791,7 @@ class City:
             # The paved ground round the start, in the plaza's own stone.
             near = max(shapely.get_parts(Point(START).buffer(46).difference(unary_union([road.buffer(3), parks, water, self.solid]))), key=lambda g: g.area)
             plaza = near.buffer(-1.5).buffer(1.5) if near.distance(Point(START)) < 1 and near.area > 900 else Polygon()
+        self.water = water
         land = disc.difference(road).difference(water)
         paved = land.difference(parks)
         green = parks.difference(plaza.buffer(0.1)).difference(water).difference(self.solid)
@@ -1021,13 +1022,25 @@ def radar(city):
     for name, rings in city.data["parks"]:
         points, index = triangles(outline(rings))
         parks += [points[i] for i in index]
+    # In pieces of 50 m, because the round radar leaves out whatever has no corner inside it.
+    first_water, cell = len(parks), 50
+    x0, y0, x1, y1 = city.water.bounds if not city.water.is_empty else (0, 0, 0, 0)
+    reach = HERE["half"] + 400
+    cells = [shapely.box(x, y, x + cell, y + cell) for x in range(max(-reach, int(x0 // cell) * cell), min(reach, int(x1) + 1), cell)
+             for y in range(max(-reach, int(y0 // cell) * cell), min(reach, int(y1) + 1), cell)]
+    shapely.prepare(city.water)
+    for piece in cells:
+        for poly in shapely.get_parts(city.water.intersection(piece)) if city.water.intersects(piece) else ():
+            if poly.geom_type == "Polygon" and poly.area > 1:
+                points, index = triangles(poly)
+                parks += [points[i] for i in index]
     wide = [line for line in lines if line[4] > 12]
     for reach in (45, 150, 400, 1200):
         near = [line for line in wide if LineString([line[:2], line[2:4]]).distance(Point(START)) < reach and math.dist(line[:2], line[2:4]) > 60]
         if near:
             break
     best = max(near or wide, key=lambda line: math.dist(line[:2], line[2:4]))
-    return {"lines": lines, "parks": parks, "avenue": best}
+    return {"lines": lines, "parks": parks, "first_water": first_water, "avenue": best}
 
 
 def doorway_clear(city, room):

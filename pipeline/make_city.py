@@ -184,7 +184,7 @@ if CITY == "seattle":
 data = d.lookups(json.loads((d.saved / "leaves.json").read_text()))
 data.set_editor_property("is_spatially_loaded", False)
 for key, value in {"roads": [u.Vector4(*(v * 100 for v in line[:4])) for line in city["lines"]], "edge": HERE["half"], "id": CITY, "place_name": HERE["name"].upper(), "shift": u.Vector2D(START[0] * 100, (START[1] - 11) * 100), "road_widths": [line[4] * 100 for line in city["lines"]],
-                   "parks": [u.Vector2D(x * 100, y * 100) for x, y in city["parks"]]}.items():
+                   "parks": [u.Vector2D(x * 100, y * 100) for x, y in city["parks"]], "first_water": city["first_water"]}.items():
     data.set_editor_property(key, value)
 count = u.TBSTools.load_sites(data, str(saved / "sites.json"))
 if count != len(city["buildings"]):
