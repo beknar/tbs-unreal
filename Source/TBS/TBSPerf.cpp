@@ -299,6 +299,11 @@ void UTBSPerf::Perform(const FPlace& Place)
 void UTBSPerf::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+	if (UTBSInteriors* Rooms = UTBSInteriors::Get(this))
+	{
+		if (DeltaTime > 0.06f) UE_LOG(LogTemp, Display, TEXT("long frame: %.0f ms, blocks%s"), DeltaTime * 1000, *Rooms->Moves);
+		Rooms->Moves.Reset();
+	}
 	if (bDone) return;
 	if (!Travel.IsEmpty())
 	{

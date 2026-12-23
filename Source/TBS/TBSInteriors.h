@@ -13,6 +13,15 @@ class UInstancedStaticMeshComponent;
 class ULightComponent;
 class UStaticMesh;
 
+/** Pieces of a very large storey that are still to come. The city keeps their mesh and material loaded. */
+struct FTBSBatch
+{
+	UStaticMesh* Mesh = nullptr;
+	class UMaterialInterface* Look = nullptr;
+	bool bSolid = false;
+	TArray<FTransform> Places;
+};
+
 /** A storey that is furnished right now, with its lift if the building has one. */
 USTRUCT()
 struct FTBSRoom
@@ -24,7 +33,11 @@ struct FTBSRoom
 	UPROPERTY() TObjectPtr<ATBSLift> Lift;
 	UPROPERTY() TArray<TObjectPtr<ATBSDoor>> LiftDoors;
 	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Panels;
+	/** One for each of Glows, made when the player first comes near it. */
 	UPROPERTY() TArray<TObjectPtr<ULightComponent>> Lamps;
+	TArray<FTBSStorey::FLamp> Glows;
+	/** What is more than 40 m away, the nearest last. Some is added every frame. */
+	TArray<FTBSBatch> Later;
 	int32 Floor = INDEX_NONE;
 	TArray<FTBSStorey::FPanel> Doors;
 	TArray<float> Open;
@@ -69,6 +82,8 @@ public:
 	UInstancedStaticMeshComponent* PanelsOf(int32 InSite) const;
 	/** The street door in front of a building's nth way in, while it is near. */
 	ATBSDoor* StreetDoor(int32 InSite, int32 Way = 0) const { return Street.FindRef(InSite * 8 + Way); }
+	/** The blocks that came and went since somebody last emptied this, for the log of long frames. */
+	FString Moves;
 	/** The longest a storey took to furnish, in milliseconds. */
 	double Slowest = 0;
 
@@ -86,6 +101,7 @@ private:
 	void Clear(int32 Key, bool bLiftToo);
 	void Stairs(const FVector& Player);
 	void AddLift(int32 Site, FTBSRoom& Room);
+	void Unpack();
 	void Slide(float DeltaTime, const FVector& Player);
 
 	UPROPERTY() TMap<int32, TObjectPtr<ATBSDoor>> Street;

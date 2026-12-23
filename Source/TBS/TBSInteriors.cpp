@@ -54,6 +54,7 @@ void UTBSInteriors::Arrive(ATBSBuilding* Building)
 	for (const int32 Each : Building->Sites) Buildings.Add(Each, Building);
 	if (Building->Block.IsNone()) return;
 	Loaded.Add(Building->Block, Building);
+	Moves += FString::Printf(TEXT(" +%s"), *Building->Block.ToString());
 	if (ATBSFar* Far = Fars.FindRef(Building->Block).Get()) Far->SetShown(false);
 }
 
@@ -62,6 +63,7 @@ void UTBSInteriors::Leave(ATBSBuilding* Building)
 	for (const int32 Each : Building->Sites) if (Buildings.FindRef(Each) == Building) Buildings.Remove(Each);
 	if (Building->Block.IsNone() || Loaded.FindRef(Building->Block) != Building) return;
 	Loaded.Remove(Building->Block);
+	Moves += FString::Printf(TEXT(" -%s"), *Building->Block.ToString());
 	if (ATBSFar* Far = Fars.FindRef(Building->Block).Get()) Far->SetShown(true);
 }
 
@@ -125,6 +127,7 @@ void UTBSInteriors::Tick(float DeltaTime)
 	if (!City || !Hero || City->Sites.IsEmpty()) return;
 	const FVector Feet = Hero->GetFeet() / 100;
 	Survey(Feet);
+	Unpack();
 	Slide(DeltaTime, Feet);
 }
 
@@ -171,6 +174,8 @@ void UTBSInteriors::Survey(const FVector& Player)
 				Swap(Next->Actor, Now->Actor);
 				Swap(Next->Panels, Now->Panels);
 				Swap(Next->Lamps, Now->Lamps);
+				Swap(Next->Glows, Now->Glows);
+				Swap(Next->Later, Now->Later);
 				Swap(Next->Floor, Now->Floor);
 				Swap(Next->Doors, Now->Doors);
 				Swap(Next->Open, Now->Open);
@@ -299,6 +304,8 @@ void UTBSInteriors::Clear(int32 Site, bool bLiftToo)
 	Room->Actor = nullptr;
 	Room->Panels = nullptr;
 	Room->Lamps.Reset();
+	Room->Glows.Reset();
+	Room->Later.Reset();
 	Room->Floor = INDEX_NONE;
 	if (!bLiftToo) return;
 	for (ATBSDoor* Door : Room->LiftDoors) if (Door) Door->Destroy();
@@ -318,6 +325,7 @@ void UTBSInteriors::Furnish(int32 Key, int32 Floor)
 	Room.Floor = Floor;
 
 	const FTBSStorey Storey = FTBSStorey::Make(Site, Floor);
+	const double Drawn = FPlatformTime::Seconds();
 	const FTransform Where(FRotator(0, Site.Angle, 0), FVector(Site.At * 100, Site.Floors[Floor] * 100));
 	Room.Actor = Raise<ATBSBuilding>(GetWorld(), Where.GetLocation(), Site.Angle);
 	if (!Room.Actor) return;
@@ -328,12 +336,42 @@ void UTBSInteriors::Furnish(int32 Key, int32 Floor)
 		if (UStaticMesh* Laid = Plate(Index, Floor >= Site.TowerFloor && Site.TowerSlab.Num()))
 			Room.Actor->AddPieces(Laid, { FTransform(FVector(0, 0, 1)), FTransform(FVector(0, 0, Site.Height(Floor) * 100 - 1)) }, nullptr, false);
 
+	const double Paved = FPlatformTime::Seconds();
+	// A shopping centre has far too much for one frame, so what is far from the player follows, ring by ring.
+	const bool bVast = Storey.Blocks.Num() + Storey.Things.Num() > 2500;
+	const APawn* Hero = UGameplayStatics::GetPlayerPawn(this, 0);
+	const FVector2D Eye(Hero ? Where.InverseTransformPosition(Hero->GetActorLocation()) : FVector::ZeroVector);
+	TArray<FTBSBatch> Rings[4];
+	const auto Lay = [&](UStaticMesh* Mesh, const TArray<FTransform>& Places, UMaterialInterface* Look, bool bSolid)
+	{
+		if (!bVast)
+		{
+			Room.Actor->AddPieces(Mesh, Places, Look, bSolid);
+			return;
+		}
+		TArray<FTransform> Near;
+		int32 Open[4] = { INDEX_NONE, INDEX_NONE, INDEX_NONE, INDEX_NONE };
+		for (const FTransform& Place : Places)
+		{
+			// Long walls count from their nearer end.
+			const double Away = FVector2D::Distance(FVector2D(Place.GetLocation()), Eye) - (Mesh->GetName() == TEXT("Cube") ? Place.GetScale3D().GetAbsMax() * 50 : 0);
+			if (Away < 4000)
+			{
+				Near.Add(Place);
+				continue;
+			}
+			const int32 Ring = Away < 7000 ? 0 : Away < 12000 ? 1 : Away < 20000 ? 2 : 3;
+			if (Open[Ring] == INDEX_NONE || Rings[Ring][Open[Ring]].Places.Num() >= 1000) Open[Ring] = Rings[Ring].Add({ Mesh, Look, bSolid });
+			Rings[Ring][Open[Ring]].Places.Add(Place);
+		}
+		if (Near.Num()) Room.Actor->AddPieces(Mesh, Near, Look, bSolid);
+	};
 	UStaticMesh* Cube = City->Meshes.FindRef(TEXT("cube"));
 	TMap<TPair<FName, bool>, TArray<FTransform>> Blocks;
 	for (const FTBSStorey::FBlock& Block : Storey.Blocks)
 		Blocks.FindOrAdd({ Block.Look, Block.bSolid }).Add(FTransform(FRotator(0, Block.Yaw, 0), Block.At * 100, Block.Size));
 	for (const TPair<TPair<FName, bool>, TArray<FTransform>>& Group : Blocks)
-		if (UMaterialInterface* Look = City->Materials.FindRef(Group.Key.Key)) Room.Actor->AddPieces(Cube, Group.Value, Look, Group.Key.Value);
+		if (UMaterialInterface* Look = City->Materials.FindRef(Group.Key.Key)) Lay(Cube, Group.Value, Look, Group.Key.Value);
 		else ensureMsgf(false, TEXT("no material called %s"), *Group.Key.Key.ToString());
 
 	TMap<TPair<FName, bool>, TArray<FTransform>> Things;
@@ -348,16 +386,23 @@ void UTBSInteriors::Furnish(int32 Key, int32 Floor)
 		Things.FindOrAdd({ Thing.Kind, Thing.bSolid }).Add(FTransform(Turn, Thing.At * 100 - Pivot, Thing.Scale));
 	}
 	for (const TPair<TPair<FName, bool>, TArray<FTransform>>& Group : Things)
-		Room.Actor->AddPieces(City->Furniture.FindRef(Group.Key.Key), Group.Value, nullptr, Group.Key.Value);
+		Lay(City->Furniture.FindRef(Group.Key.Key), Group.Value, nullptr, Group.Key.Value);
+	for (int32 Ring = 3; Ring >= 0; --Ring) Room.Later.Append(MoveTemp(Rings[Ring]));
 
-	for (const FTBSStorey::FLamp& Lamp : Storey.Lamps) Room.Lamps.Add(Room.Actor->AddLight(Lamp.At * 100, Lamp.Size * 100, Lamp.Lumens, Lamp.Reach * 100));
+	const double Placed = FPlatformTime::Seconds();
+	Room.Glows = Storey.Lamps;
+	Room.Lamps.Init(nullptr, Room.Glows.Num());
 	Room.Doors = Storey.Panels;
 	Room.Open.Init(0, Room.Doors.Num());
 	TArray<FTransform> Shut;
 	for (const FTBSStorey::FPanel& Panel : Room.Doors) Shut.Add(FTransform(FQuat::Identity, Panel.At * 100, Panel.Size));
 	Room.Panels = Shut.Num() ? Room.Actor->AddPieces(Cube, Shut, City->Materials.FindRef(TEXT("timber")), true, true) : nullptr;
 	if (Site.bLift && !Room.Lift && Key < Upstairs) AddLift(Index, Room);
-	Slowest = FMath::Max(Slowest, (FPlatformTime::Seconds() - Began) * 1000);
+	const double Took = (FPlatformTime::Seconds() - Began) * 1000;
+	Slowest = FMath::Max(Slowest, Took);
+	if (Took > 15)
+		UE_LOG(LogTemp, Display, TEXT("furnishing %s, floor %d took %.0f ms: plan %.0f, floor %.0f, %d blocks and %d things %.0f, %d lamps"), *Site.Title, Floor, Took,
+			(Drawn - Began) * 1000, (Paved - Drawn) * 1000, Storey.Blocks.Num(), Storey.Things.Num(), (Placed - Paved) * 1000, Storey.Lamps.Num());
 }
 
 UStaticMesh* UTBSInteriors::Plate(int32 Index, bool bTower)
@@ -386,7 +431,7 @@ UStaticMesh* UTBSInteriors::Plate(int32 Index, bool bTower)
 	{
 		const FPolygonGroupID Group = Shape.CreatePolygonGroup();
 		Attributes.GetPolygonGroupMaterialSlotNames()[Group] = Names[Under];
-		Slots.Add(FStaticMaterial(City->Materials.FindRef(Looks[Under]), Names[Under], Names[Under]));
+		Slots.Add(FStaticMaterial(City->Materials.FindRef(Looks[Under]), Names[Under]));
 		for (int32 At = 0; At + 5 < Corners.Num(); At += 6)
 		{
 			// Unreal's front faces wind the other way round.
@@ -475,6 +520,18 @@ void UTBSInteriors::Ride(int32 InSite, int32 InFloor, bool bMoving)
 	RidingTo = InFloor;
 }
 
+void UTBSInteriors::Unpack()
+{
+	for (TPair<int32, FTBSRoom>& Pair : Rooms)
+		for (int32 Left = 1000; Left > 0 && Pair.Value.Later.Num();)
+		{
+			const FTBSBatch Next = Pair.Value.Later.Pop(EAllowShrinking::No);
+			if (Pair.Value.Actor) Pair.Value.Actor->AddPieces(Next.Mesh, Next.Places, Next.Look, Next.bSolid);
+			// A new set of pieces costs about as much as a hundred more of them.
+			Left -= Next.Places.Num() + 100;
+		}
+}
+
 void UTBSInteriors::Slide(float DeltaTime, const FVector& Player)
 {
 	const TArray<FTBSSite>& Sites = ATBSCity::Get(this)->Sites;
@@ -498,10 +555,14 @@ void UTBSInteriors::Slide(float DeltaTime, const FVector& Player)
 		}
 		// Lamps far down a hall add cost and little light.
 		const FVector Eye = Player * 100;
-		for (ULightComponent* Lamp : Room.Lamps)
+		const FTransform Where = Room.Actor->GetActorTransform();
+		for (int32 Index = 0; Index < Room.Glows.Num(); ++Index)
 		{
-			const bool bShine = FVector::DistSquared(Lamp->GetComponentLocation(), Eye) < FMath::Square(3200.f);
-			if (Lamp->IsVisible() != bShine) Lamp->SetVisibility(bShine);
+			const FTBSStorey::FLamp& Glow = Room.Glows[Index];
+			TObjectPtr<ULightComponent>& Lamp = Room.Lamps[Index];
+			const bool bShine = FVector::DistSquared(Where.TransformPosition(Glow.At * 100), Eye) < FMath::Square(3200.f);
+			if (!Lamp && bShine) Lamp = Room.Actor->AddLight(Glow.At * 100, Glow.Size * 100, Glow.Lumens, Glow.Reach * 100);
+			else if (Lamp && Lamp->IsVisible() != bShine) Lamp->SetVisibility(bShine);
 		}
 	}
 }
