@@ -192,6 +192,25 @@ int32 UTBSTools::LoadSites(ATBSCity* City, const FString& File)
 #endif
 }
 
+int32 UTBSTools::LoadStreets(ATBSCity* City, const FString& File)
+{
+#if WITH_EDITOR
+	FString Text;
+	if (!City || !FFileHelper::LoadFileToString(Text, *File)) return 0;
+	City->Modify();
+	FText Problem;
+	City->Streets = FTBSStreets();
+	if (!FJsonObjectConverter::JsonObjectStringToUStruct(Text, &City->Streets, 0, 0, false, &Problem))
+	{
+		UE_LOG(LogTemp, Error, TEXT("streets: %s"), *Problem.ToString());
+		return 0;
+	}
+	return City->Streets.Routes.Num();
+#else
+	return 0;
+#endif
+}
+
 bool UTBSTools::NewMap(bool bStreams)
 {
 #if WITH_EDITOR

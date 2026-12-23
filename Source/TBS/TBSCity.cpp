@@ -3,7 +3,9 @@
 #include "Animation/AnimSequence.h"
 #include "EngineUtils.h"
 #include "Kismet/GameplayStatics.h"
+#include "NiagaraComponent.h"
 #include "NiagaraFunctionLibrary.h"
+#include "TimerManager.h"
 #include "NiagaraSystem.h"
 #include "Sound/SoundAttenuation.h"
 #include "Sound/SoundWave.h"
@@ -79,8 +81,40 @@ void ATBSCity::PlayAt(FName Name, const FVector& Place, float Volume, float Pitc
 		UGameplayStatics::PlaySoundAtLocation(this, Sound->Get(), Place, Volume, Pitch, 0, Fade.Get());
 }
 
-void ATBSCity::Effect(FName Name, const FVector& Place, const FRotator& Turn, float Scale) const
+/** The packs' effects come in every size. This makes 1 fit a street fight. */
+static float Fitting(FName Name)
 {
-	if (const TObjectPtr<UNiagaraSystem>* System = Effects.Find(Name))
-		UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, System->Get(), Place, Turn, FVector(Scale));
+	static const TMap<FName, float> Sizes = { { TEXT("vortex_void"), 0.25f }, { TEXT("vortex_space"), 0.25f }, { TEXT("wave_blood"), 0.45f }, { TEXT("wave_blue"), 0.45f },
+		{ TEXT("curse"), 0.6f }, { TEXT("raise"), 0.6f }, { TEXT("plague"), 0.7f }, { TEXT("heal"), 0.6f }, { TEXT("regen"), 0.7f }, { TEXT("doze"), 0.6f }, { TEXT("puff"), 0.7f }, { TEXT("boom_big"), 0.6f } };
+	const float* Found = Sizes.Find(Name);
+	return Found ? *Found : 1;
+}
+
+UNiagaraComponent* ATBSCity::Effect(FName Name, const FVector& Place, const FRotator& Turn, float Scale) const
+{
+	const TObjectPtr<UNiagaraSystem>* System = Effects.Find(Name);
+	if (!System) UE_LOG(LogTemp, Warning, TEXT("no effect called %s"), *Name.ToString());
+	UNiagaraComponent* Shown = System ? UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, System->Get(), Place, Turn, FVector(Scale * Fitting(Name))) : nullptr;
+	if (!Shown) return nullptr;
+	// Some of the packs' bursts start over for ever. Nothing that happens once may last longer than this.
+	const TWeakObjectPtr<UNiagaraComponent> Weak = Shown;
+	FTimerHandle Ending, Gone;
+	GetWorldTimerManager().SetTimer(Ending, [Weak] { if (Weak.IsValid()) Weak->Deactivate(); }, 0.9f, false);
+	GetWorldTimerManager().SetTimer(Gone, [Weak] { if (Weak.IsValid()) Weak->DestroyComponent(); }, 2.6f, false);
+	return Shown;
+}
+
+UNiagaraComponent* ATBSCity::Leave(FName Name, const FVector& Place, float Scale) const
+{
+	return Wear(Name, nullptr, Place, Scale);
+}
+
+UNiagaraComponent* ATBSCity::Wear(FName Name, USceneComponent* On, const FVector& Offset, float Scale) const
+{
+	const TObjectPtr<UNiagaraSystem>* System = Effects.Find(Name);
+	if (!System) UE_LOG(LogTemp, Warning, TEXT("no effect called %s"), *Name.ToString());
+	if (System && !On) return UNiagaraFunctionLibrary::SpawnSystemAtLocation(this, System->Get(), Offset, FRotator::ZeroRotator, FVector(Scale * Fitting(Name)), false);
+	UNiagaraComponent* Shown = System ? UNiagaraFunctionLibrary::SpawnSystemAttached(System->Get(), On, NAME_None, Offset, FRotator::ZeroRotator, EAttachLocation::KeepRelativeOffset, false) : nullptr;
+	if (Shown) Shown->SetRelativeScale3D(FVector(Scale * Fitting(Name)));
+	return Shown;
 }

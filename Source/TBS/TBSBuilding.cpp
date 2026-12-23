@@ -1,5 +1,7 @@
 #include "TBSBuilding.h"
 
+#include "TBSCity.h"
+
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Components/RectLightComponent.h"
 #include "Engine/StaticMesh.h"
@@ -107,7 +109,12 @@ void ATBSBuilding::AddCollision(UStaticMesh* Mesh, const FVector& Place)
 	AddBlocks(Mesh, { FTransform(Place) });
 }
 
-void ATBSBuilding::AddBlocks(UStaticMesh* Mesh, const TArray<FTransform>& Places)
+void ATBSBuilding::AddShore(UStaticMesh* Mesh)
+{
+	AddBlocks(Mesh, { FTransform::Identity }, true);
+}
+
+void ATBSBuilding::AddBlocks(UStaticMesh* Mesh, const TArray<FTransform>& Places, bool bWater)
 {
 	// Naming a material keeps them in one component, which is then hidden as a whole.
 	if (UInstancedStaticMeshComponent* Pieces = AddPieces(Mesh, Places, UMaterial::GetDefaultMaterial(MD_Surface)))
@@ -116,6 +123,12 @@ void ATBSBuilding::AddBlocks(UStaticMesh* Mesh, const TArray<FTransform>& Places
 		Pieces->SetHiddenInGame(true);
 		Pieces->SetCastShadow(false);
 		Pieces->SetCollisionProfileName(TEXT("BlockAll"));
+		if (bWater)
+		{
+			Pieces->SetCollisionObjectType(TBSWater);
+			Pieces->SetCollisionResponseToChannel(ECC_Visibility, ECR_Ignore);
+			Pieces->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
+		}
 		// It must not block the light that Lumen traces either.
 		Pieces->SetAffectDynamicIndirectLighting(false);
 		Pieces->SetVisibleInRayTracing(false);

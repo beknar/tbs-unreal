@@ -7,11 +7,52 @@
 
 class UAnimSequence;
 class UMaterialInterface;
+class UNiagaraComponent;
 class UNiagaraSystem;
 class UPhysicsAsset;
 class USkeletalMesh;
 class USoundWave;
 class UStaticMesh;
+
+/** What walls off deep water. People stop at it, but bullets and the camera pass, and so does she while she walks on water. */
+constexpr ECollisionChannel TBSWater = ECC_GameTraceChannel1;
+
+/** A line that people or cars follow, in centimetres. */
+USTRUCT()
+struct FTBSTrail
+{
+	GENERATED_BODY()
+
+	UPROPERTY() TArray<FVector2D> Points;
+	/** A pavement that ends where it began. */
+	UPROPERTY() bool bLoop = false;
+	UPROPERTY() bool bOneWay = false;
+	UPROPERTY() float Width = 700;
+};
+
+/** A traffic light on its pole. Its arm reaches along Yaw, and it speaks to cars that drive along Yaw + 90. */
+USTRUCT()
+struct FTBSPole
+{
+	GENERATED_BODY()
+
+	UPROPERTY() FVector At = FVector::ZeroVector;
+	UPROPERTY() float Yaw = 0;
+};
+
+/** What moves in the streets, and by which rules. */
+USTRUCT()
+struct FTBSStreets
+{
+	GENERATED_BODY()
+
+	UPROPERTY() TArray<FTBSTrail> Walks;
+	UPROPERTY() TArray<FTBSTrail> Routes;
+	UPROPERTY() TArray<FVector2D> Junctions;
+	UPROPERTY() TArray<FTBSPole> Poles;
+	/** How far before the middle of a junction cars wait. */
+	UPROPERTY() float Stop = 1400;
+};
 
 /** A parked car: its parts, and where each sits. Cars point along Y. */
 USTRUCT(BlueprintType)
@@ -75,6 +116,11 @@ public:
 	/** What rooms are furnished with, by the names in TBSSite.cpp. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TMap<FName, TObjectPtr<UStaticMesh>> Furniture;
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TArray<FTBSCar> Cars;
+	UPROPERTY() FTBSStreets Streets;
+	/** The middle of each amber lamp on a traffic light, how far red lies above it, and a lamp's radius. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TArray<FVector> Lamps;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") float LampStep = 30;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") float LampSize = 11;
 	/** Every building, for doors, rooms and lifts. */
 	UPROPERTY() TArray<FTBSSite> Sites;
 	/** Only for a city that grows from a seed when it opens: its walls, its street things and its skyline. */
@@ -106,7 +152,12 @@ public:
 	/** Play a sound at the ear, or at a place. Missing sounds are skipped, so the game runs without the voice library. */
 	void Play(FName Name, float Volume = 1, float Pitch = 1) const;
 	void PlayAt(FName Name, const FVector& Place, float Volume = 1, float Pitch = 1) const;
-	void Effect(FName Name, const FVector& Place, const FRotator& Turn = FRotator::ZeroRotator, float Scale = 1) const;
+	/** A burst: it is over within three seconds. */
+	UNiagaraComponent* Effect(FName Name, const FVector& Place, const FRotator& Turn = FRotator::ZeroRotator, float Scale = 1) const;
+	/** The same, but it stays until told to stop. */
+	UNiagaraComponent* Leave(FName Name, const FVector& Place, float Scale = 1) const;
+	/** The same, but it moves along with something and stays until told to stop. */
+	UNiagaraComponent* Wear(FName Name, USceneComponent* On, const FVector& Offset, float Scale = 1) const;
 
 private:
 	mutable FVector2D Looked = FVector2D(1e12, 0);

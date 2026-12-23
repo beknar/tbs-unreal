@@ -6,6 +6,7 @@ import json
 import time
 from pathlib import Path
 
+import tbs_effects
 import unreal as u
 
 import tbs_editor as ed
@@ -248,7 +249,9 @@ def repeatable(surface):
 
 SURFACES = {key: repeatable(value) for key, value in SURFACES.items()}
 GLOWS = {"glow_thug": paint("GlowThug", (0.8, 0.85, 1), 0.3, 0.5, 5), "glow_alien": paint("GlowAlien", (0.1, 1, 0.45), 0.4, 0, 900),
-         "glow_monster": paint("GlowMonster", (1, 0.2, 0.03), 0.4, 0, 900), "tracer": paint("Tracer", (1, 0.6, 0.2), 0.5, 0, 1500)}
+         "glow_monster": paint("GlowMonster", (1, 0.2, 0.03), 0.4, 0, 900), "tracer": paint("Tracer", (1, 0.6, 0.2), 0.5, 0, 1500),
+         "glow_construct": paint("GlowConstruct", (1, 0.8, 0.4), 0.4, 0, 1200), "glow_drone": paint("GlowDrone", (1, 0.15, 0.1), 0.4, 0, 1200),
+         "lamp_green": paint("LampGreen", (0.05, 1, 0.4), 0.4, 0, 350), "lamp_amber": paint("LampAmber", (1, 0.5, 0.04), 0.4, 0, 350), "lamp_red": paint("LampRed", (1, 0.05, 0.02), 0.4, 0, 350)}
 POST = {"metal": SURFACES["metal"], "concrete": SURFACES["concrete"], "brick": SURFACES["far_brick"]}
 
 # ---------------------------------------------------------------- meshes
@@ -429,6 +432,17 @@ def bones(clip, mesh, *names):
     return [POSE.get_bone_pose(pose, n, WORLD) for n in names]
 
 
+def cars():
+    made = []
+    for index in range(len(CARS)):
+        parts = list(car(index * 3))          # every third, so the police car gets its turn
+        one = u.TBSCar()
+        one.set_editor_property("parts", [load(path.split(".")[0]) for path, _ in parts])
+        one.set_editor_property("places", [local for _, local in parts])
+        made.append(one)
+    return made
+
+
 def lookups(rooms):
     """Fill in what the game looks up by name. Rooms holds the door leaf, the lift's leaf and its cabin."""
     leaves = {"leaf": room_meshes("Leaf", rooms["leaf"])[0], "lift_leaf": room_meshes("LiftLeaf", rooms["lift_leaf"])[0]}
@@ -450,54 +464,74 @@ def lookups(rooms):
         sound = u.load_asset(f"{AUDIO}/{wav.stem}")
         sounds[wav.stem] = sound
         if any(t.get_editor_property("filename") == str(wav) for t in tasks):
-            sound.set_editor_property("looping", wav.stem == "music")
+            sound.set_editor_property("looping", wav.stem in ("music", "music2", "roam"))
             lib.set_metadata_tag(sound, "TBSData", hashlib.md5(wav.read_bytes()).hexdigest())
             lib.save_loaded_asset(sound)
 
-    HERO, W3, MANNY = "/Game/Derived/Warrior3/", "/Game/JRPG/Warrior3Locomotion/", "/Game/Characters/Mannequins/Anims/"
-    HORNED = "/Game/Creatures_Pack/Animations/Creature_Horned/Anim_Horned_"
-    clips = {"hit": HERO + "MM_HitReact_Front_Lgt_01", "death": HERO + "MM_Death_Back_01", "flinch": MANNY + "Rifle/HitReact/MM_HitReact_Front_Lgt_01",
-             "unarmed_idle": W3 + "MM_Idle_Warrior3", "unarmed_fall": W3 + "MM_Fall_Loop_Warrior3"}
-    for w in ("Rifle", "Pistol"):
-        n = w.lower()
-        clips |= {f"{n}_idle": f"{HERO}MF_{w}_Idle_ADS", f"{n}_aim": f"{HERO}MF_{w}_Idle_ADS", f"{n}_fire": f"{HERO}MM_{w}_Fire", f"{n}_reload": f"{HERO}MM_{w}_Reload",
-                  f"{n}_fall": f"{HERO}MM_{w}_Jump_Fall_Loop"}
-    for way in ("Fwd", "Bwd", "Left", "Right"):
-        for gait in ("Walk", "Jog"):
-            clips[f"unarmed_{gait}_{way}".lower()] = f"{W3}MF_Unarmed_{gait}_{way}_Warrior3"
-            for w in ("Rifle", "Pistol"):
-                clips[f"{w}_{gait}_{way}".lower()] = f"{HERO}MF_{w}_{gait}_{way}"
+    MANNY, JR, FIG = "/Game/Characters/Mannequins/Anims/", "/Game/JRPG/", "/Game/JRPG/Character/SK_JRPG_"
+    HORNED, DRONE = "/Game/Creatures_Pack/Animations/Creature_Horned/Anim_Horned_", "/Game/Military_Drone/Animations/Drone/Anim_Military_Drone_"
+    WAYS = ("Fwd", "Bwd", "Left", "Right")
+    clips = {"flinch": MANNY + "Rifle/HitReact/MM_HitReact_Front_Lgt_01"}
+    # Each class: the folder of its own clips, how its unarmed clips end, and the guns it carries. The Soldier's names have no prefix.
+    for who, folder, unarmed, guns in (("", "Warrior3", "Warrior3", ("Rifle", "Pistol")), ("mage_", "Mage", "Caster", ("Pistol",)), ("martial_", "Martial", "MartialArtist", ("Pistol",)), ("medic_", "Medic", None, ("Rifle", "Pistol"))):
+        own = f"{DERIVED}{folder}/"
+        clips |= {who + "hit": own + "MM_HitReact_Front_Lgt_01", who + "death": own + "MM_Death_Back_01"}
+        bare = (lambda n: f"{JR}{unarmed}Locomotion/{n}_{unarmed}") if unarmed else (lambda n: own + n)
+        clips |= {who + "unarmed_idle": bare("MM_Idle"), who + "unarmed_fall": bare("MM_Fall_Loop")}
+        clips |= {f"{who}unarmed_{g}_{w}".lower(): bare(f"MF_Unarmed_{g}_{w}") for g in ("Walk", "Jog") for w in WAYS}
+        for w in guns:
+            n = who + w.lower()
+            clips |= {f"{n}_idle": f"{own}MF_{w}_Idle_ADS", f"{n}_aim": f"{own}MF_{w}_Idle_ADS", f"{n}_fire": f"{own}MM_{w}_Fire", f"{n}_reload": f"{own}MM_{w}_Reload", f"{n}_fall": f"{own}MM_{w}_Jump_Fall_Loop"}
+            clips |= {f"{n}_{g}_{way}".lower(): f"{own}MF_{w}_{g}_{way}" for g in ("Walk", "Jog") for way in WAYS}
+    clips |= {f"mage_cast{n}": f"{JR}CasterAnims/AS_Caster_Cast{n}" for n in (1, 2, 3)} | {f"medic_cast{n}": f"{DERIVED}Medic/AS_Caster_Cast{n}" for n in (1, 2, 3)}
+    chi = JR + "MartialArtistAnims/AS_MartialArtist_"
+    clips |= {f"martial_{n.lower()}": f"{chi}Chi_{n}" for n in ("AxeKick", "ChainPunch", "MeteorFist", "PiercingPalm", "RearKick", "RoundhouseKick", "SideKick", "SmashingStrike", "SpinningKick", "StraightPunch")}
+    clips |= {"martial_box": chi + "Box_01", "martial_dash": chi + "Dash", "martial_roll": chi + "RollF"}
     for who, throw, death in (("thug", "MM_Attack_02", "MM_Death_Back_01"), ("alien", "MM_ChargedAttack", "MM_Death_Front_01")):
         clips |= {f"{who}_idle": MANNY + "Unarmed/MM_Idle", f"{who}_walk": MANNY + "Unarmed/Walk/MF_Unarmed_Walk_Fwd", f"{who}_run": MANNY + "Unarmed/Jog/MF_Unarmed_Jog_Fwd",
                   f"{who}_throw": f"{MANNY}Unarmed/Attack/{throw}", f"{who}_attack": MANNY + ("Unarmed/Attack/MM_Attack_01" if who == "thug" else "Unarmed/Attack/MM_Attack_03"),
                   f"{who}_death": f"{MANNY}Death/{death}"}
+    clips |= {"construct_idle": MANNY + "Rifle/MF_Rifle_Idle_ADS", "construct_walk": MANNY + "Rifle/Walk/MF_Rifle_Walk_Fwd", "construct_run": MANNY + "Rifle/Jog/MF_Rifle_Jog_Fwd", "construct_throw": MANNY + "Rifle/MF_Rifle_Idle_ADS",
+              "construct_attack": MANNY + "Unarmed/Attack/MM_Attack_03", "construct_death": MANNY + "Death/MM_Death_Front_01",
+              "civ_idle": MANNY + "Unarmed/MM_Idle", "civ_walk": MANNY + "Unarmed/Walk/MF_Unarmed_Walk_Fwd", "civ_run": MANNY + "Unarmed/Jog/MF_Unarmed_Jog_Fwd", "civ_crouch": DERIVED + "People/AS_Crouch_Idle_Loop"}
+    clips |= {"drone_idle": DRONE + "Idle", "drone_throw": DRONE + "Idle", "drone_attack": DRONE + "Idle"} | {f"drone_{w.lower()}": DRONE + "Fly_" + w for w in ("Front", "Back", "Left", "Right")}
     for key, name in {"idle": "Idle", "walk": "Walk", "run": "Run", "throw": "Attack_2", "attack": "Attack_1", "hit": "GetHit", "death": "Death"}.items():
         clips["monster_" + key] = HORNED + name
+    MERC = "/Game/Sci_Fi_Mercenary_Pack/Mesh/"
     bodies = {k: load(p) for k, p in {
-        "hero": own_normals("/Game/JRPG/Character/SK_JRPG_Warrior3", "Warrior3/SK_Hero"), "thug": "/Game/NPC_Old_gangster/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Old_gangster_Full_01",
+        "soldier": own_normals(FIG + "Warrior3", "Warrior3/SK_Hero"), "mage": own_normals(FIG + "Caster", "Mage/SK_Mage"), "martial": own_normals(FIG + "MartialArtist", "Martial/SK_Martial"), "medic": DERIVED + "Medic/SK_Medic",
+        "thug": "/Game/NPC_Old_gangster/Mesh/Mesh_UE5/Full/SK_UE5_NPC_Old_gangster_Full_01", "construct": MERC + "Robot/Mesh_UE4/Full/SK_Robot_Full_01", "construct_gun": MERC + "Marauder/Mesh_Weapon/SK_Marauder_Rifle_Full",
+        "drone": "/Game/Military_Drone/Mesh/SK_Military_Drone_01_Full",
         "alien": "/Game/Aliens_Warrior_Pack/Mesh/Mesh_UE4/Alien_Warrior_01/Full/SK_UE4_Alien_Warrior_01_Full_01", "monster": "/Game/Creatures_Pack/Mesh/SK_Horned",
         "rifle": "/Game/FPS_Automatic_Rifle_02/Mesh/AutoRifle/SK_AutoRifle_Full", "pistol": "/Game/FPS_Pistol_Single/Mesh/Pistol/SK_Pistol"}.items()}
-    body = DERIVED + "Warrior3/PA_Warrior3"
-    hero_body = u.load_asset(body) if lib.does_asset_exist(body) else u.TBSTools.build_body(body, bodies["hero"])
-    if not hero_body:
-        raise RuntimeError("the hero has no physics bodies")
-    lib.save_loaded_asset(hero_body)
-    grips = {}
-    for gun, grip in (("rifle", (0, -12, 1)), ("pistol", (0, -4, -2))):
-        hand, finger, left, left_finger = bones(load(clips[gun + "_aim"]), bodies["hero"], "hand_r", "middle_01_r", "hand_l", "middle_01_l")
-        grips[gun] = in_hand(hand, hand.translation, grip, None, finger.translation)
-        u.log(f"city: {gun} hand {hand.translation} finger {finger.translation} left {left.translation} {left_finger.translation}")
+    for n in range(10):
+        bodies[f"civ{n}"] = load(f"/Game/NPC_Characters_Pack/Mesh/NPC_Character_0{n % 5 + 1}/Mesh_UE5/Full/SKM_NPC_Character_0{n % 5 + 1}_Full_0{n // 5 + 1}")
+    physics, grips = {}, {}
+    for who, folder, guns in (("soldier", "Warrior3/PA_Warrior3", ("rifle", "pistol")), ("mage", "Mage/PA_Mage", ("pistol",)), ("martial", "Martial/PA_Martial", ("pistol",)), ("medic", "Medic/PA_Medic", ("rifle", "pistol", "smg"))):
+        body = DERIVED + folder
+        physics[who] = u.load_asset(body) if lib.does_asset_exist(body) else u.TBSTools.build_body(body, bodies[who])
+        if not physics[who]:
+            raise RuntimeError(f"the {who} has no physics bodies")
+        lib.save_loaded_asset(physics[who])
+        for gun in guns:
+            aim = clips[("" if who == "soldier" else who + "_") + ("pistol_aim" if gun == "pistol" else "rifle_aim")]
+            hand, finger, left, left_finger = bones(load(aim), bodies[who], "hand_r", "middle_01_r", "hand_l", "middle_01_l")
+            grips[f"{who}_{gun}"] = in_hand(hand, hand.translation, {"rifle": (0, -12, 1), "pistol": (0, -4, -2), "smg": (0, -6.5, 0)}[gun], None, finger.translation)
+            u.log(f"city: {who} {gun} hand {hand.translation} finger {finger.translation} left {left.translation} {left_finger.translation}")
     hand, finger = bones(load(clips["thug_idle"]), bodies["thug"], "hand_r", "middle_01_r")
     grips["cleaver"] = in_hand(hand, hand.translation, (0, 0, 0), u.Rotator(roll=-60, pitch=0, yaw=0), finger.translation)
+    hand, finger = bones(load(clips["construct_idle"]), bodies["construct"], "hand_r", "middle_01_r")
+    grips["construct_gun"] = in_hand(hand, hand.translation, (0, -2, -2), None, finger.translation)
 
     data = ed.place(u.TBSCity)
     data.set_actor_label("City data")
     cleaver = load(props["props"]["SM_UE4_NPC_Old_gangster_Cleaver"]["path"])
-    effects = {"muzzle": "/Game/MuzzleFlash3D/FX/Modern/NS_MuzzleFlash_4X", "impact": "/Game/Bullet_ImpactFX/FX/NS_Impact_Metal", "energy": "/Game/SciFi_Impacts/FX/NS_Energy_Impact_1"}
     for key, value in {
-            "clips": {k: load(p) for k, p in clips.items()}, "bodies": bodies, "sounds": sounds, "effects": {k: load(p) for k, p in effects.items()},
-            "meshes": {"cleaver": cleaver, "ball": u.load_asset("/Engine/BasicShapes/Sphere"), "tracer": u.load_asset("/Engine/BasicShapes/Cylinder"), "cube": CUBE, **leaves},
+            "clips": {k: load(p) for k, p in clips.items()}, "bodies": bodies, "sounds": sounds, "effects": {k: a.get_asset() for k, a in tbs_effects.systems(registry).items()}, "cars": cars(),
+            "meshes": {"cleaver": cleaver, "ball": u.load_asset("/Engine/BasicShapes/Sphere"), "tracer": u.load_asset("/Engine/BasicShapes/Cylinder"), "cube": CUBE, "smg": load("/Game/NPC_Old_gangster/Mesh/Gun/SM_UE4_NPC_Old_gangster_Submachine_gun"),
+                       "signal_head": load("/Game/City_Assets_Kit/Assets/MM00277_Traffic_Light/SM_MM00277_Traffic_Light_Over_Road_light_fbx"), **leaves},
             "furniture": {k: load(p) for k, p in FURNITURE.items()},
-            "materials": {**GLOWS, **{k: SURFACES[k] for k in INSIDE}}, "grips": grips, "physics": {"hero": hero_body}}.items():
+            "materials": {**GLOWS, **{k: SURFACES[k] for k in INSIDE}}, "grips": grips, "physics": physics,
+            "lamps": [u.Vector(420, -28, 668), u.Vector(740, -28, 668)], "lamp_step": 42.5, "lamp_size": 14.2}.items():
         data.set_editor_property(key, value)
     return data

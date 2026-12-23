@@ -29,6 +29,10 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "TBS")
 	static int32 LoadSites(class ATBSCity* City, const FString& File);
 
+	/** Read its pavements, driving routes and traffic lights, which seattle_layout.py works out as well. Returns how many routes. */
+	UFUNCTION(BlueprintCallable, Category = "TBS")
+	static int32 LoadStreets(class ATBSCity* City, const FString& File);
+
 	/** Open an empty map, either plain or one that streams. */
 	UFUNCTION(BlueprintCallable, Category = "TBS")
 	static bool NewMap(bool bStreams);

@@ -2,8 +2,12 @@
 
 #include "Camera/CameraActor.h"
 #include "Camera/CameraComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Dom/JsonObject.h"
 #include "DynamicRHI.h"
+#include "DynamicResolutionState.h"
+#include "Engine/Engine.h"
+#include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
@@ -29,6 +33,7 @@
 #include "TBSInteriors.h"
 #include "TBSPlayer.h"
 #include "UnrealClient.h"
+#include "UObject/UObjectIterator.h"
 
 namespace
 {
@@ -38,7 +43,21 @@ namespace
 		TEXT("r.RayTracing"), TEXT("r.Lumen.HardwareRayTracing"), TEXT("r.Shadow.Virtual.Enable"),
 		TEXT("r.MegaLights.EnableForProject"), TEXT("r.Substrate"), TEXT("r.AntiAliasingMethod"),
 		TEXT("r.ScreenPercentage"), TEXT("r.VSync"), TEXT("t.MaxFPS"),
+		TEXT("r.DynamicRes.OperationMode"), TEXT("r.DynamicRes.FrameTimeBudget"), TEXT("r.DynamicRes.MaxScreenPercentage"), TEXT("r.DynamicRes.MinScreenPercentage"),
 	};
+
+	// What the city beyond the edge costs. Add up: 1 out of ray tracing, 2 without shadows, 4 hidden.
+	FAutoConsoleVariable Beyond(TEXT("tbs.Beyond"), 0, TEXT("Leaves parts of the distant city out, to measure them"), FConsoleVariableDelegate::CreateLambda([](IConsoleVariable* Variable)
+	{
+		const int32 Out = Variable->GetInt();
+		for (TObjectIterator<UInstancedStaticMeshComponent> It; It; ++It)
+		{
+			if (!It->IsRegistered() || !It->GetStaticMesh() || !It->GetStaticMesh()->GetName().StartsWith(TEXT("SM_Far_")) || It->Bounds.SphereRadius < 90000) continue;
+			It->SetVisibleInRayTracing(!(Out & 1));
+			It->SetCastShadow(!(Out & 2));
+			It->SetVisibility(!(Out & 4));
+		}
+	}));
 
 	float Percentile(TArray<float> Values, float Fraction)
 	{
@@ -85,6 +104,8 @@ void UTBSPerf::OnWorldBeginPlay(UWorld& World)
 	Quality.SetFromSingleQualityLevel(3);
 	Scalability::SetQualityLevels(Quality, true);
 	Set(TEXT("r.ScreenPercentage"), Percent);
+	Set(TEXT("r.DynamicRes.MaxScreenPercentage"), Percent);
+	if (FParse::Param(Line, TEXT("TBSFixed"))) Set(TEXT("r.DynamicRes.OperationMode"), 0);
 	Set(TEXT("r.VSync"), 0);
 	Set(TEXT("t.MaxFPS"), 0);
 
@@ -252,6 +273,7 @@ void UTBSPerf::Perform(const FPlace& Place)
 	Player->SetViewTarget(bPerson ? static_cast<AActor*>(Hero) : Camera.Get());
 	if (!bPerson) return;
 	Hero->bCannotDie = true;
+	if (Game->State() == ETBSState::Choosing) Game->Choose();
 	if (Game->IsPlaying() && Game->IsRoaming() == bFight) Game->Pause();
 	if (!Game->IsPlaying() && Game->IsRoaming() == bFight) Game->ToggleRoam();
 	if (!Game->IsPlaying()) Game->Confirm();
@@ -328,6 +350,9 @@ void UTBSPerf::Tick(float DeltaTime)
 		Place.Draw += FPlatformTime::ToMilliseconds(GRenderThreadTime);
 		Place.Rhi += FPlatformTime::ToMilliseconds(GRHIThreadTime);
 		Place.Gpu += Gpu;
+		FDynamicResolutionStateInfos Drawn;
+		GEngine->GetDynamicResolutionCurrentStateInfos(Drawn);
+		Place.Percent += Drawn.Status == EDynamicResolutionStatus::Enabled ? Drawn.ResolutionFractionApproximations[GDynamicPrimaryResolutionFraction] * 100 : Percent;
 		return;
 	}
 	// The picture is taken after the measure, so writing it cannot slow a measured frame.
@@ -386,6 +411,7 @@ void UTBSPerf::Finish()
 		Row->SetNumberField(TEXT("draw"), Place.Draw / Count);
 		Row->SetNumberField(TEXT("rhi"), Place.Rhi / Count);
 		Row->SetNumberField(TEXT("gpu"), Place.Gpu / Count);
+		Row->SetNumberField(TEXT("percent"), Place.Percent / Count);
 		Row->SetNumberField(TEXT("gpu_p95"), Percentile(Place.GpuFrames, 0.95f));
 		Rows.Add(MakeShared<FJsonValueObject>(Row));
 	}

@@ -37,7 +37,7 @@ private:
 		FString Name, Mode, Settings;
 		FTransform View;
 		TArray<float> Frames;
-		double Game = 0, Draw = 0, Rhi = 0, Gpu = 0;
+		double Game = 0, Draw = 0, Rhi = 0, Gpu = 0, Percent = 0;
 		float Seconds = 0;
 		/** The most buildings missing or drawn twice in one look, and how near a stand-in still showed, in metres. */
 		int32 Missing = 0, Doubled = 0;

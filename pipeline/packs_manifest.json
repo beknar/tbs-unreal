@@ -1,4 +1,136 @@
 {
+"AbsorbtionFX/FX/Emitters/NE_Core.uasset": {
+"bytes": 278750,
+"sha256": "71af740f76a3f205c7498a86cb23003045bfc4967501ebe81719e8566ff81058"
+},
+"AbsorbtionFX/FX/Emitters/NE_Haze.uasset": {
+"bytes": 466545,
+"sha256": "caafdf4be20019b8095aeca647b0d6c376d7757dc80aed858ef09a5127fb1eee"
+},
+"AbsorbtionFX/FX/Emitters/NE_Lead.uasset": {
+"bytes": 471966,
+"sha256": "5931cfc94c8efda47a78e5dbb49e3239ab531f4414c71cecdd8191cdf035eda0"
+},
+"AbsorbtionFX/FX/Emitters/NE_Particulate.uasset": {
+"bytes": 574031,
+"sha256": "790091ca82f8682ca1ccce469ff79690f23b31390127a78bbd59b57305859762"
+},
+"AbsorbtionFX/FX/Emitters/NE_Ribbon.uasset": {
+"bytes": 403742,
+"sha256": "eb607c8cde7fb88dfac4a2bf17882d2ae82dcab05bcf700e2d9f9bfd6fb174ff"
+},
+"AbsorbtionFX/FX/NS_Absorption_Green.uasset": {
+"bytes": 1855769,
+"sha256": "7f6d43e9e91b43e449cf33662e29761f49a3b277e0611072faa455d517c0cba2"
+},
+"AbsorbtionFX/FX/NS_Absorption_Purple.uasset": {
+"bytes": 1855457,
+"sha256": "8fa5b30347fc3bc934750558c0bbbb8dcd874ec7836229e721d9c5489b61f9b6"
+},
+"AbsorbtionFX/FX/NS_Absorption_Red.uasset": {
+"bytes": 1864904,
+"sha256": "886ed17d68b0085b2be60013e949b5c0a150e9ff6cfacbd9413aabdf14b8b45f"
+},
+"AbsorbtionFX/Materials/MI_AbsorbtionCore_Green.uasset": {
+"bytes": 80296,
+"sha256": "5d92a099bb1f6983b1acd4ae4df98a41e27b2d05ee1fa4a24e95d00512415762"
+},
+"AbsorbtionFX/Materials/MI_AbsorbtionCore_Purple.uasset": {
+"bytes": 83836,
+"sha256": "bb437b2fdd41c2a626bd67e33ff3d939756f1b1052d3592fe25937cf9b90fe08"
+},
+"AbsorbtionFX/Materials/MI_AbsorbtionCore_Red.uasset": {
+"bytes": 88111,
+"sha256": "5b934755e3886112336ddd3098cb12d1ec941708fcd1605414c5a6a139f924c2"
+},
+"AbsorbtionFX/Materials/MI_AbsorbtionRibbon_Blue.uasset": {
+"bytes": 73585,
+"sha256": "2870a6844311513822ac12fc0eea323d61ac43572905dd17485e85eb8fa09cac"
+},
+"AbsorbtionFX/Materials/MI_AbsorbtionRibbon_Green.uasset": {
+"bytes": 94256,
+"sha256": "c921b03b7cc121e558a9e2215fcb40b75dc4c4117022f1a660bf7b70e15d939a"
+},
+"AbsorbtionFX/Materials/MI_AbsorbtionRibbon_Purple.uasset": {
+"bytes": 89633,
+"sha256": "b9557185b514f7fb570a92b37901234d0f56dff56b8bbe7548c3de03d92dd478"
+},
+"AbsorbtionFX/Materials/MI_AbsorbtionRibbon_Red.uasset": {
+"bytes": 92550,
+"sha256": "3197a659e663bf54019ab7333be07c5c5e7825b798a348a3e547db2cb64d4db6"
+},
+"AbsorbtionFX/Materials/MI_AbsorbtionRibbon_Yellow.uasset": {
+"bytes": 84727,
+"sha256": "a5453b756cb996202525c8a3cf436581b5cccc1b58659628e455302b10308414"
+},
+"AbsorbtionFX/Materials/M_AbsorbtionCores.uasset": {
+"bytes": 106244,
+"sha256": "3c7fa092159b5effa5c621f0a5a71a764739dc95ea5ec982753461023d79b4df"
+},
+"AbsorbtionFX/Materials/M_AbsorbtionRibbons.uasset": {
+"bytes": 89830,
+"sha256": "f8c1ecde93479f8d699165b620881188354c585474e794560ae26224fc306620"
+},
+"AbsorbtionFX/Materials/M_Haze.uasset": {
+"bytes": 77639,
+"sha256": "3f048a9562314e5827a544169e58e2d407febd0b300e233dc2b6ef3582f8a25e"
+},
+"AbsorbtionFX/Materials/M_Particulate.uasset": {
+"bytes": 76144,
+"sha256": "56588eea1f16be68af10d4b5cbf17c3d4d299ec05c9394b31563ee4f7ae52bba"
+},
+"AbsorbtionFX/Meshes/SM_Core.uasset": {
+"bytes": 174152,
+"sha256": "fb1003d38168c1ef55a81cdd7009a58339e9063622acd8d39ae66b375e301e53"
+},
+"AbsorbtionFX/Textures/T_Black_Core.uasset": {
+"bytes": 2074160,
+"sha256": "6f1ca5127e4b5dd95afdd839bf42b9f0bf93df0aa48a09c3ec58d363adede18a"
+},
+"AbsorbtionFX/Textures/T_Black_Ribbon.uasset": {
+"bytes": 4098472,
+"sha256": "2207207759942504c03ad3cf9f7beda82652758e2a4e3cc4bd7a9c4f82ed501a"
+},
+"AbsorbtionFX/Textures/T_Blue_Ribbon.uasset": {
+"bytes": 3248352,
+"sha256": "7865d861e2b954a6ecf635e4778c659340c61aeac196b77334f0c8e5d8188cb6"
+},
+"AbsorbtionFX/Textures/T_Green_Core.uasset": {
+"bytes": 4871523,
+"sha256": "e81c6fac21264cd995333c9d9b4b6a0639f10c2b92c59fedbd96a26cec17a1b6"
+},
+"AbsorbtionFX/Textures/T_Green_Ribbon.uasset": {
+"bytes": 3619219,
+"sha256": "48bf0aec684d0423919c1b6e564fb9b157c99683f2f25668df53d605de84aac1"
+},
+"AbsorbtionFX/Textures/T_HeatHaze_Normal.uasset": {
+"bytes": 2769718,
+"sha256": "15905ef7d9c9056f9aa49d3c6bbc3605168a7a27e9fb214caf963195d22587f6"
+},
+"AbsorbtionFX/Textures/T_Particulate.uasset": {
+"bytes": 206003,
+"sha256": "5c04d95e6474587cdf560d064816ec56fcfcddf20a64357b9c04db00873e8eac"
+},
+"AbsorbtionFX/Textures/T_Purple_Core.uasset": {
+"bytes": 3873353,
+"sha256": "af475e78e4d3a9c2c8e1afa31540d40d0c0f7dce4c6241fa00c806d019767f32"
+},
+"AbsorbtionFX/Textures/T_Purple_Ribbon.uasset": {
+"bytes": 3919364,
+"sha256": "c690878ddca4967fa9f52c4ba8c362de6625d0206bd897c4256ac48fc1507a09"
+},
+"AbsorbtionFX/Textures/T_Red_Core.uasset": {
+"bytes": 5545058,
+"sha256": "e98b1aa0f4a68954dbf7702055071cd762de2eba995d68dc39fae045ac4d54cb"
+},
+"AbsorbtionFX/Textures/T_Red_Ribbon.uasset": {
+"bytes": 4281500,
+"sha256": "2cb889b60f4001e1d66373a503add6389ad519bb8ebf07dbeff4bb38a129626a"
+},
+"AbsorbtionFX/Textures/T_Yellow_Ribbon.uasset": {
+"bytes": 5169632,
+"sha256": "2bb8582503107924fc5bee7110e13f81d4db2303aad25ca7d1e1899ebbd1a26b"
+},
 "Aliens_Warrior_Pack/Animations/Alien_Warrior_05/AB/AB_Alien_Warrior_05_UE4_AnimBlue.uasset": {
 "bytes": 898272,
 "sha256": "2234170c499f5a15c191406d8f5278218b5527753d5eca760beb8df90a73e685"
@@ -830,6 +962,110 @@
 "Aliens_Warrior_Pack/Textures/Alien_Warrior_05/Weapon/T_Alien_Warrior_05_Weapon_Normal.uasset": {
 "bytes": 37323560,
 "sha256": "718fb50fc9092d80b3870279af113af088c83a9f70fdfc85a28ddfb47b99d36c"
+},
+"Aura/FX/NE_Charging.uasset": {
+"bytes": 514949,
+"sha256": "69a6bc5794925cfcbef0f4bc82cd365d51724daa74fc200018a59b16e6d2a5db"
+},
+"Aura/FX/NE_Embers.uasset": {
+"bytes": 505117,
+"sha256": "749ccbe1ec45504b59689abbd18f6c360cfb511486dfffc81985f7a413555217"
+},
+"Aura/FX/NE_Flame.uasset": {
+"bytes": 387055,
+"sha256": "899e69f40292d7bcc37a47a542c1b16616a41c10682f7cbf5f551d774e7174f3"
+},
+"Aura/FX/NE_GroundPulse.uasset": {
+"bytes": 389942,
+"sha256": "e314cdc57d9d2052817e93d34bfb25ab8e1f87b00ed5e0bb7d77e79babdb9428"
+},
+"Aura/FX/NE_Lead.uasset": {
+"bytes": 492499,
+"sha256": "26af6ac0c1ffea1ddd1765167808a291d555738c82cd3d44b28685c245835725"
+},
+"Aura/FX/NE_Smoke.uasset": {
+"bytes": 522849,
+"sha256": "390d8839d02fd4c651def36e8bca5c0cea126a5df5fbd653e726d2d9785f761b"
+},
+"Aura/FX/NS_Aura_02.uasset": {
+"bytes": 1074580,
+"sha256": "ad36bd5444478140eb53bf8c2e8c8e8035eb804c1c8a4844f364ea6c7446c326"
+},
+"Aura/FX/NS_Aura_04.uasset": {
+"bytes": 1069583,
+"sha256": "30e3396b6fe8497fe5518885d09fee86bedb130f9f694bf15ba3bf0bb755848c"
+},
+"Aura/FX/NS_Aura_07.uasset": {
+"bytes": 1140693,
+"sha256": "552ab4123c8e839b9e17847eca58d4457b0e8d8da2fe3238cbbe45aaf4a0a931"
+},
+"Aura/FX/NS_Aura_09.uasset": {
+"bytes": 1133731,
+"sha256": "0396790daead4a1c9963ae42abe6cd36e3f9415a482be35c2b3d1c1df35a7d86"
+},
+"Aura/FX/NS_Aura_11.uasset": {
+"bytes": 1170865,
+"sha256": "ebf3af96595d728cb72dabb7b94e741edee2f9c016cfb616b9afc94eb42f7e98"
+},
+"Aura/FX/NS_Aura_13.uasset": {
+"bytes": 876506,
+"sha256": "2f9b323be311e01c21518f87fe98e5be4629003b513f9c846fe8b85c1b4db801"
+},
+"Aura/Materials/MI_Charge.uasset": {
+"bytes": 68486,
+"sha256": "462c3245ebf2c73b4d835ec4de28afb21db98cb970c34729102377c6680eeb34"
+},
+"Aura/Materials/MI_Embers.uasset": {
+"bytes": 71887,
+"sha256": "ea1d9203d4840e02a6bd410e0f05c53dd8fe848eca1e5d20c0a3c2aed6b83875"
+},
+"Aura/Materials/MI_Flame.uasset": {
+"bytes": 81540,
+"sha256": "035738eb057bc26283a3f7a88c0b10c063cef8b0fa59bb1ccb7d1f31120ce0ce"
+},
+"Aura/Materials/MI_Hoop.uasset": {
+"bytes": 74554,
+"sha256": "df761118d72d9b52f385c390b0286f536b20766cfd5c4aaa8270385feed12851"
+},
+"Aura/Materials/MI_Ring.uasset": {
+"bytes": 72608,
+"sha256": "0ffcdc91b5ebbf5a12d1ad29711924561a88267a7b45435b494af50c3dffc243"
+},
+"Aura/Materials/M_Aura.uasset": {
+"bytes": 84023,
+"sha256": "b02ba165b4def8ce27df33198b6dc4e83217f9d546c15c0a856bab52b3c7698b"
+},
+"Aura/Materials/M_Smoke.uasset": {
+"bytes": 73476,
+"sha256": "b4f71d142958daf6c15c17e7a0b3feda97666eae8f0a1add905623edacc09409"
+},
+"Aura/Textures/T_BasicSprite_Circle.uasset": {
+"bytes": 99773,
+"sha256": "88d4ab438a2c5fd9bf52481faad273838ad6ac3d0a510ce7e19d173fcebe9dfc"
+},
+"Aura/Textures/T_Cloud_Noise.uasset": {
+"bytes": 1606878,
+"sha256": "98e92c4a418df2c219b428f91b396a5a6143f6846ea34d543f88f1a07b7b5a32"
+},
+"Aura/Textures/T_Gradient_Linear.uasset": {
+"bytes": 21484,
+"sha256": "ea188b2c6b0ab99ac34496aae649815275fe24e9e333c1ac006c58fcf331c6f0"
+},
+"Aura/Textures/T_Hoop.uasset": {
+"bytes": 139794,
+"sha256": "db37bc643a05c903f99029384cc4b1fb422756371f991ab25fca300f23087f80"
+},
+"Aura/Textures/T_Smoke_Flipbook.uasset": {
+"bytes": 3176940,
+"sha256": "f5de1fb8803f08675db7ad7d38ee831e3548e70cf4cfb3d55ef1e77edfc0d53c"
+},
+"Aura/Textures/T_Splatter_Flipbook.uasset": {
+"bytes": 1779658,
+"sha256": "fb7de47a84839fe332937e9250ba641b7af028c9cf59bf83a6dcb98532ea7a4e"
+},
+"Aura/Textures/T_Sprite_Circle.uasset": {
+"bytes": 35062,
+"sha256": "85c27633ac3a493b9f6e371165e6d8a269ec2838502c5025d708e7e89a5d371e"
 },
 "Bullet_ImpactFX/Decals/M_BulletCrack.uasset": {
 "bytes": 82518,
@@ -7763,9 +7999,25 @@
 "bytes": 53296,
 "sha256": "fb8fc774ac0731c2235fce19bd55a38aa10429c271c1650b382a56b4eff6e19c"
 },
+"JRPG/Rigs/IK_JRPG_Caster_Auto.uasset": {
+"bytes": 70566,
+"sha256": "9b73bc7e1ccd807db194b022f89fd199cb3ab371b22e8bdcc73e22d3a2b4e284"
+},
+"JRPG/Rigs/IK_JRPG_MartialArtist_Auto.uasset": {
+"bytes": 85836,
+"sha256": "b6b82ba20ae3d3b9705443ab7343edbb4a24a7e4ae6ed11faff9cd448d705ab8"
+},
 "JRPG/Rigs/IK_JRPG_Warrior3_Auto.uasset": {
 "bytes": 69167,
 "sha256": "8312b1700881ffe40dec7e5537d3aa7a2f7dc252426f0acf87fa48b6d069c36a"
+},
+"JRPG/Rigs/RTG_Quinn_To_JRPG_Caster.uasset": {
+"bytes": 24325,
+"sha256": "f84ea64d588a0a20467ec364f8d44d7b626fafb7549251b21db8f9a9fa139278"
+},
+"JRPG/Rigs/RTG_Quinn_To_JRPG_MartialArtist.uasset": {
+"bytes": 28410,
+"sha256": "469256d2e0517a4c3d0fa2dc0709c2389dbf87a195ee6881879e3a8e8530f4f6"
 },
 "JRPG/Rigs/RTG_Quinn_To_JRPG_Warrior3.uasset": {
 "bytes": 24034,
@@ -7958,6 +8210,854 @@
 "Knights_Pack/Demoscene_UE5/Mesh/SKM_Manny_Skeleton.uasset": {
 "bytes": 37466,
 "sha256": "d6c2bb3d111b0134e806cadc000b63c8028283db18399d6a709205efbdfd149a"
+},
+"MagicProjectilesVol4/Materials/Mi_Beam01_AB.uasset": {
+"bytes": 70179,
+"sha256": "ce37674386fe3360f0f8aed26deb59ed1e76d236deae21809c4cafcf4bef1ed3"
+},
+"MagicProjectilesVol4/Materials/Mi_Beam01_Add.uasset": {
+"bytes": 70720,
+"sha256": "9ed16d852f03e416b43662c28f4095a1089c3fc34d6f2fb0cebcb29b551acd95"
+},
+"MagicProjectilesVol4/Materials/Mi_Circle02_Add.uasset": {
+"bytes": 71838,
+"sha256": "1d6d62880a2dfa4d7ba3f901c258de75899c0e18a56e02b98bd6aa4ee1c9fce1"
+},
+"MagicProjectilesVol4/Materials/Mi_ElectricityADD_Flipbook.uasset": {
+"bytes": 78948,
+"sha256": "d83b458e47a708c3510952b259b48cf455c5dd552a04a14e47d7f4c2c66c957f"
+},
+"MagicProjectilesVol4/Materials/Mi_Fresnel01.uasset": {
+"bytes": 87139,
+"sha256": "0b6b3001a599adb5c9e3f77b1f930319bb01f792aaa875e6f2fbefbf876f45d4"
+},
+"MagicProjectilesVol4/Materials/Mi_Galaxy01.uasset": {
+"bytes": 100787,
+"sha256": "bc6bf99b538c86717a38511ddf0944c15e52acd4792c8a25cc55c54024fa56b7"
+},
+"MagicProjectilesVol4/Materials/Mi_ImpactHit01_Add.uasset": {
+"bytes": 73195,
+"sha256": "05d5017e109643f1624558ae0f0fe3a30ca10bdd065cb1315e9d3dd7cae4d063"
+},
+"MagicProjectilesVol4/Materials/Mi_Mark01_Add.uasset": {
+"bytes": 76918,
+"sha256": "677d0614aee16d34611a950941c45b783c65338d411783657690b3178f03c45f"
+},
+"MagicProjectilesVol4/Materials/Mi_Trail06_MasterAdd.uasset": {
+"bytes": 77719,
+"sha256": "819bc6fdc4349bb8a2a11f2cf34bf3cce5bae57de6d13036b2ef28cb208788c9"
+},
+"MagicProjectilesVol4/Materials/Originals/M_ABNiagara.uasset": {
+"bytes": 75819,
+"sha256": "1295d5dde465221ad9e9767718cea897c19ade6cfb80be152d021564862b5cc9"
+},
+"MagicProjectilesVol4/Materials/Originals/M_AB_Flipbook.uasset": {
+"bytes": 80453,
+"sha256": "9a5236fee83648d5e5e8539a7e6fae169cce4458b47cc66745f5afcf9b1937d8"
+},
+"MagicProjectilesVol4/Materials/Originals/M_AdditiveMasterNiagara.uasset": {
+"bytes": 99869,
+"sha256": "1cf7a200f8852f3f3444daa66075d9a010f5aee1a82401f38be9b64cdcee5cdc"
+},
+"MagicProjectilesVol4/Materials/Originals/M_AdditiveNiagara.uasset": {
+"bytes": 75800,
+"sha256": "029a76f4f96510855253cf723022bdd1893f179f1b5f47176e843b2247156be0"
+},
+"MagicProjectilesVol4/Materials/Originals/M_Fresnel.uasset": {
+"bytes": 85061,
+"sha256": "d38135a630e46cfb61a768f4c3b000bc9edab59ee3572316e1a6476a79ba40e3"
+},
+"MagicProjectilesVol4/Materials/Originals/M_Galaxy.uasset": {
+"bytes": 115240,
+"sha256": "d95f7e3da9c03de4e6f02881746d674a4ec49cea610db3c42f64aa906f950647"
+},
+"MagicProjectilesVol4/Models/SM_Plane02.uasset": {
+"bytes": 131954,
+"sha256": "13cc1ea66d8135e671902b9f4ac2ec7f5684e52577916e1a13dda86c428865c9"
+},
+"MagicProjectilesVol4/Models/SM_RockSmall.uasset": {
+"bytes": 132813,
+"sha256": "80ec4dd5554c2684618cfeea79b5b0d9ebf5d2de0dec7b2381c1bf4b7061a9df"
+},
+"MagicProjectilesVol4/Models/SM_Rod01.uasset": {
+"bytes": 95149,
+"sha256": "d165ad3c716b6ea807e044a52d4f9cec609598f2371ca3f28c7648bd383d36bb"
+},
+"MagicProjectilesVol4/Particles/NiagaraSystems/NS_Hit_Rock_V1.uasset": {
+"bytes": 1569835,
+"sha256": "ad8c8d701518e57c425782b3c9cbe0ee4284d1ce8d3db3435420e02b65eb7d41"
+},
+"MagicProjectilesVol4/Particles/NiagaraSystems/NS_Hit_Rod_V1.uasset": {
+"bytes": 3029091,
+"sha256": "77c135d1c7bbea0682a24278e305e695a95e55fd2500a8eb72d33daae3472b92"
+},
+"MagicProjectilesVol4/Particles/NiagaraSystems/NS_Projectile_Rod_V1.uasset": {
+"bytes": 1030598,
+"sha256": "10d0649d5f54431b13c000329c66d56171100e70829818bc5a824343bdce5846"
+},
+"MagicProjectilesVol4/Textures/Gradients/T_Gradient03.uasset": {
+"bytes": 10684,
+"sha256": "a9e720db0547ae7138a10818cfee1f78a9c57f60cce2585ce5f0db90d3ff2294"
+},
+"MagicProjectilesVol4/Textures/Gradients/T_Gradient03_2.uasset": {
+"bytes": 26820,
+"sha256": "9c08f252da25e3a7c71253b835f20dbbd512272d7c549c920514aa018597304c"
+},
+"MagicProjectilesVol4/Textures/Gradients/T_GradientCenter03.uasset": {
+"bytes": 355264,
+"sha256": "83e8ad6bbb297f42df280b60ca0f6c49a902022cd10bd0a4c864c5df29da7dee"
+},
+"MagicProjectilesVol4/Textures/Gradients/T_GradientCenter03_2.uasset": {
+"bytes": 519215,
+"sha256": "4a56cfa519c50171e62cd249b863136290a2cbf3405d3aced37aa8a7e436ff2e"
+},
+"MagicProjectilesVol4/Textures/Noise/T_Noise03.uasset": {
+"bytes": 393455,
+"sha256": "ab5282b17ffb26ac759fde8cf6d245bcc3780cf64c15c81dd82f2bc6c29677a7"
+},
+"MagicProjectilesVol4/Textures/Noise/T_Noise08.uasset": {
+"bytes": 318365,
+"sha256": "71f368610f77832b8cd90a5c8b73fe0029030e8efebec9a9c72ab437153d4bec"
+},
+"MagicProjectilesVol4/Textures/Noise/T_Noise10.uasset": {
+"bytes": 1154820,
+"sha256": "cc377a42ccce961d07a856331479b9da811589a625ec9412e39393a37ea0e10a"
+},
+"MagicProjectilesVol4/Textures/Noise/T_Noise16.uasset": {
+"bytes": 1228958,
+"sha256": "21bfd39101e8e078f6a90d31e132e4a4902e8cd5f19f01b7c0180a3837d4ec99"
+},
+"MagicProjectilesVol4/Textures/T_Beam01.uasset": {
+"bytes": 511068,
+"sha256": "c4a770604f4e9478a61861ac67cd31126019775c9eba4fb563c382d6633d8134"
+},
+"MagicProjectilesVol4/Textures/T_Circle02.uasset": {
+"bytes": 237934,
+"sha256": "1af863868c2b159233d769fca9fc9343ab04d96e835a93477b106917a4e549a8"
+},
+"MagicProjectilesVol4/Textures/T_Galaxy01_Blue.uasset": {
+"bytes": 748564,
+"sha256": "7564d4095a93a932054e349309b836f423475316623f9fcafa43c394313e2778"
+},
+"MagicProjectilesVol4/Textures/T_ImpactMark01.uasset": {
+"bytes": 521763,
+"sha256": "4ad8e49e9051da1b9f1850bb1aefbfcb9a1e22c3161eba64ef61f307aa0c0439"
+},
+"MagicProjectilesVol4/Textures/T_ImpactWhite01.uasset": {
+"bytes": 56032,
+"sha256": "8603b085bdd87ab80bc9048f6a36571bf28475618563aac90924d955c13e20bb"
+},
+"MagicProjectilesVol4/Textures/T_Smoke01_6x6.uasset": {
+"bytes": 5701411,
+"sha256": "b570c42d622c048584ec7a9d4f96a75fe01c00a6c87d9446ae039b93b32a84c0"
+},
+"MagicProjectilesVol4/Textures/T_Stars01_BW.uasset": {
+"bytes": 147585,
+"sha256": "795b6658f29f033f31594f7756b587487b967aabd96bbb52c3ba03dd5b905e6c"
+},
+"MagicProjectilesVol4/Textures/T_StylizedTrail06.uasset": {
+"bytes": 408902,
+"sha256": "9991de5b7356a2ff2a6983df751d45e6f7e6da96343b0ecf96028512539e3415"
+},
+"MagicProjectilesVol4/Textures/T_ToonElectric01_3x3.uasset": {
+"bytes": 1080536,
+"sha256": "55ba720ec75be6d3c9b2677a259848edacec4ea551281c43c7002afb2c54bfac"
+},
+"MagicProjectilesVol5/Materials/Mi_ArrowBody_01.uasset": {
+"bytes": 15855,
+"sha256": "ee407b31047947153af39a209b927b7dad9900b4c7cca221394f2ac02b8cb2aa"
+},
+"MagicProjectilesVol5/Materials/Mi_BowEnergy_01.uasset": {
+"bytes": 16372,
+"sha256": "ff1aaddbb8ca4e2c9a79d94fa1a3f9c9f1d1497779818ff6e761b0b769eb7e30"
+},
+"MagicProjectilesVol5/Materials/Mi_BrightEnergyAdd_01.uasset": {
+"bytes": 15614,
+"sha256": "0a78dce638288f8481b919b5f0515de4ea9deac535abbcb3c2582159f7d756c1"
+},
+"MagicProjectilesVol5/Materials/Mi_Bubble_01.uasset": {
+"bytes": 8785,
+"sha256": "a4361fd37820d0a456215355563e8231cdf454e81e20efe525c944af7a151549"
+},
+"MagicProjectilesVol5/Materials/Mi_CircleGlowAdd_01.uasset": {
+"bytes": 16473,
+"sha256": "441370be4f073df040f28752aebde5f22f975fa79d61e7af62a4de63cff8f949"
+},
+"MagicProjectilesVol5/Materials/Mi_Circle_01.uasset": {
+"bytes": 9121,
+"sha256": "1c3e0488d243a0c78f5701912555fc1c1747a85ea812a85a40d0931eecd91558"
+},
+"MagicProjectilesVol5/Materials/Mi_Circle_02.uasset": {
+"bytes": 9393,
+"sha256": "b52566daa44bc33d6e90475e8f09d4759c71eb6978d7c8dc7971672fd14f83f9"
+},
+"MagicProjectilesVol5/Materials/Mi_Cosmic_01.uasset": {
+"bytes": 14893,
+"sha256": "8a48fca4d98827ef4cef74f82f0bff1aff16818ff0f070fa1e1bbaece4fe6d9b"
+},
+"MagicProjectilesVol5/Materials/Mi_Dart_01.uasset": {
+"bytes": 9218,
+"sha256": "2594a9fc3c47ac79a0a694bba703f6e4523877a75a6d774efd5278d30b6bf844"
+},
+"MagicProjectilesVol5/Materials/Mi_DebrisSheet_01.uasset": {
+"bytes": 10123,
+"sha256": "0837cc47344824cbb1bfbcebcfdbf9c1a8195836c5359e719eafb0147ae87165"
+},
+"MagicProjectilesVol5/Materials/Mi_Disc_01.uasset": {
+"bytes": 8441,
+"sha256": "5dce3cd3a1a9b6980f2e3277654ca575c4adfd7e98cb4ea749abea8fe9a57b42"
+},
+"MagicProjectilesVol5/Materials/Mi_FireCore_01.uasset": {
+"bytes": 16211,
+"sha256": "90bf49de3496662bb74170796889f212ea69d29731a0a2cda20fc60f4bfc775b"
+},
+"MagicProjectilesVol5/Materials/Mi_FireFlipbook_01.uasset": {
+"bytes": 8626,
+"sha256": "f0dc04d254e404a6f60e24bc30795fac42aaa79240f596ff5c06661b4158eb3a"
+},
+"MagicProjectilesVol5/Materials/Mi_FlameSheet_01.uasset": {
+"bytes": 10808,
+"sha256": "72d937517291a855479424610bbdd2522a4c1776f5f67c63286fdfb826de51f7"
+},
+"MagicProjectilesVol5/Materials/Mi_FlareAB_01.uasset": {
+"bytes": 8296,
+"sha256": "f336efdf8d5784517e416f1456410daa28e9db704f94ac87766ec392ace7bace"
+},
+"MagicProjectilesVol5/Materials/Mi_FlareAB_02.uasset": {
+"bytes": 8280,
+"sha256": "e418c94f89a021b7c8eb4cff1453b8b33cb0bc2095834fe470d25d3039a10cde"
+},
+"MagicProjectilesVol5/Materials/Mi_FlareAB_03.uasset": {
+"bytes": 8958,
+"sha256": "4abae7a64eac4db59d75164de286e7824e3246d40b68683881a926a6d1f1d16c"
+},
+"MagicProjectilesVol5/Materials/Mi_FresnelAB_01.uasset": {
+"bytes": 8772,
+"sha256": "084a76df074b451a13731583a97a6c2be2d7dd35dd79e62fd51a4eeabb8058d1"
+},
+"MagicProjectilesVol5/Materials/Mi_FullWhite_01.uasset": {
+"bytes": 8842,
+"sha256": "4b972cd6947b06f95c1fe99939b2deca2a756859add8caa7e8c422be35d42711"
+},
+"MagicProjectilesVol5/Materials/Mi_Glow_01.uasset": {
+"bytes": 8391,
+"sha256": "cd8554221d8c8c9b22323628794b9e7ac69e780ecb0acf61eef98011ac89c674"
+},
+"MagicProjectilesVol5/Materials/Mi_Glow_02.uasset": {
+"bytes": 8376,
+"sha256": "f7ca7c9ae71020b4e0421ab12bcf88138b125b3fb5ce84a25c25328200e340c6"
+},
+"MagicProjectilesVol5/Materials/Mi_GradientAB_01.uasset": {
+"bytes": 15514,
+"sha256": "6270ae90971cdb60c912eb5c9748daab8ea22aadf7ada6d4aff39a938cbc43a4"
+},
+"MagicProjectilesVol5/Materials/Mi_HalfSphereAB_01.uasset": {
+"bytes": 16850,
+"sha256": "45cdfd2f1337f023f6deab61128697448c33a4409159e818d3e3cc656142bb9b"
+},
+"MagicProjectilesVol5/Materials/Mi_IceFresnel_01.uasset": {
+"bytes": 9298,
+"sha256": "30ce5cade433b809c45e1c5cfb1f3f52396f2e04ee344a71eba0600545c1a65a"
+},
+"MagicProjectilesVol5/Materials/Mi_Leaves_01.uasset": {
+"bytes": 8589,
+"sha256": "3be5f269946ad887453ea1c48a5462de7319e1f07af78f6d50bee81c920a17dd"
+},
+"MagicProjectilesVol5/Materials/Mi_LensFlare_01.uasset": {
+"bytes": 8035,
+"sha256": "8ba8f1e8933dcc8942ad0fa452db8a9bf78fcd0f1fd6b03a37c484cb5a15983e"
+},
+"MagicProjectilesVol5/Materials/Mi_LooseEnergySheet_01.uasset": {
+"bytes": 15795,
+"sha256": "ef5ddded14a7f0db443a47bd67e7f3c5220a1dcf895ba3ce31cd849f55ca26c0"
+},
+"MagicProjectilesVol5/Materials/Mi_LowBrightEnergyAdd_01.uasset": {
+"bytes": 15616,
+"sha256": "8a3ea19061698bc9c1f895dd5e048a6280b2e7ab81b8cedf391c2a4d35e118d2"
+},
+"MagicProjectilesVol5/Materials/Mi_MagicCircle_01.uasset": {
+"bytes": 16782,
+"sha256": "b9deb6596829bed72dca984752b61a83af2a39550f40806aef821a5b14435f5f"
+},
+"MagicProjectilesVol5/Materials/Mi_PoisonHead_01.uasset": {
+"bytes": 16196,
+"sha256": "7d7393c4dc3290cbc8cbc0cdb3182863a57b3d8017593c481ea99a45c2440a86"
+},
+"MagicProjectilesVol5/Materials/Mi_Rainbow_01.uasset": {
+"bytes": 9871,
+"sha256": "d004f3798f27d1120c5f0f5b4d088d4c550d38e0650a8d02db6aa4f396be6fc1"
+},
+"MagicProjectilesVol5/Materials/Mi_RingAB_03.uasset": {
+"bytes": 16091,
+"sha256": "8e3fa802d0e47e5a88040b2d91152c914f6df006ba6efac35e500b971c40f5fc"
+},
+"MagicProjectilesVol5/Materials/Mi_RingAB_04.uasset": {
+"bytes": 15616,
+"sha256": "c4b5c0b2978af080c07691c92d4e1dd13ec9ff911da227098fd034ca4a8518df"
+},
+"MagicProjectilesVol5/Materials/Mi_ShockwaveAB_01.uasset": {
+"bytes": 15478,
+"sha256": "37f6d53b1186fa85d4922ea3ed3b0965e2799c33192720a2ccfb22de8bfc0743"
+},
+"MagicProjectilesVol5/Materials/Mi_SmokeSheet_01.uasset": {
+"bytes": 11152,
+"sha256": "90e39a63798ec2fea31be0620f3dccbbac195e0e718ce8beacf8030a0e36f290"
+},
+"MagicProjectilesVol5/Materials/Mi_SmokeSheet_03.uasset": {
+"bytes": 11466,
+"sha256": "a6d5cccc2b8b167cea2079d040f1c6ea7b2f0b1517e83b4bf414797ee1371bf3"
+},
+"MagicProjectilesVol5/Materials/Mi_SparksSheet_01.uasset": {
+"bytes": 9076,
+"sha256": "ca0b4be25b570e3c7b925baa05fdd93ec7b811de701047f756d421504a84e184"
+},
+"MagicProjectilesVol5/Materials/Mi_SphereAB_02.uasset": {
+"bytes": 15484,
+"sha256": "2394eb94ec5538863236bc98470b969305536d93987f27943073e21f307845d9"
+},
+"MagicProjectilesVol5/Materials/Mi_SpiralAB_04.uasset": {
+"bytes": 17199,
+"sha256": "591522956be10b40388346824cde1675b86807004d395b23905bbf70909ba5e8"
+},
+"MagicProjectilesVol5/Materials/Mi_StarsNSparkles_01.uasset": {
+"bytes": 9181,
+"sha256": "ed22c33211b219c04ff432fb455d2523eb9cdc4373392b3b528c64a7d82abcd2"
+},
+"MagicProjectilesVol5/Materials/Mi_SwirlAB_02.uasset": {
+"bytes": 15779,
+"sha256": "e7c7534f70ec8610fe9d86a331b9d94a9b91e4b4a5fd4d04961f960b7b379089"
+},
+"MagicProjectilesVol5/Materials/Mi_TrailAB_01.uasset": {
+"bytes": 15653,
+"sha256": "915f7265cd9fb948f9913a680196cc2d9dee0d1fddd0095cf77932a6c53a1450"
+},
+"MagicProjectilesVol5/Materials/Mi_TrailAB_02.uasset": {
+"bytes": 17560,
+"sha256": "2be9fa591e33838b75849ea0dc3a26b2243a4caab63c693f41399cea156714c5"
+},
+"MagicProjectilesVol5/Materials/Mi_TrailAB_03.uasset": {
+"bytes": 15542,
+"sha256": "d4cde4b4640106d1fe286e063da226d23583704846476a51f31af7d1816101d6"
+},
+"MagicProjectilesVol5/Materials/Mi_TrailAB_04.uasset": {
+"bytes": 15175,
+"sha256": "2abf33a9a88be8b491f74f05c439d36647708cef79c66b5fd00b982ee1606773"
+},
+"MagicProjectilesVol5/Materials/Mi_TrailAB_05.uasset": {
+"bytes": 15757,
+"sha256": "b49f0f675308b9bf0f7e36fa98c1297e2b92223e5a3881b0dba26521ddd5e290"
+},
+"MagicProjectilesVol5/Materials/Mi_TrailAB_06.uasset": {
+"bytes": 15779,
+"sha256": "a4a9f9bd4621d02a70fd9b450ba682ec5a3f184f8ed4fa1df8131fad7c9ed2f2"
+},
+"MagicProjectilesVol5/Materials/Mi_TrailAB_07.uasset": {
+"bytes": 15688,
+"sha256": "d7a32d5d1c5f87f3363b3acf45b6a300e7c6abd6297a9fe8251250692aff8319"
+},
+"MagicProjectilesVol5/Materials/Mi_TrailAB_08.uasset": {
+"bytes": 15536,
+"sha256": "83cff0b73440190e2b8733b43a1b47f6dec4ae452747b4f8e27e3b47647f03c4"
+},
+"MagicProjectilesVol5/Materials/Mi_TrailAB_09.uasset": {
+"bytes": 16159,
+"sha256": "66d1a4df95887e8e44c052f4a307d4c35329cf9ced18eafdbd65ca1a5b0863b4"
+},
+"MagicProjectilesVol5/Materials/Mi_TrailAB_13.uasset": {
+"bytes": 15745,
+"sha256": "0cdb7eed6b575c0767effa5cb454e8ed72c1e4ddc3d53cd31499f9d970f3cb1a"
+},
+"MagicProjectilesVol5/Materials/Mi_TrailAB_14.uasset": {
+"bytes": 15830,
+"sha256": "2de5862481b9eb45f4d162d047e91192d0c704c61dce1baac5a63433d778174e"
+},
+"MagicProjectilesVol5/Materials/Mi_TrailAB_15.uasset": {
+"bytes": 16045,
+"sha256": "8b01c562a4474fbf1d5ee23346b16e6e3f9a7ea091933ebdd89e6c0ba40977bb"
+},
+"MagicProjectilesVol5/Materials/Mi_TrailAB_16.uasset": {
+"bytes": 15914,
+"sha256": "048104f240027fea727db0ed7767e60a93b537703239c80bf1c181ccc4b492c6"
+},
+"MagicProjectilesVol5/Materials/Mi_TrailAB_18.uasset": {
+"bytes": 16553,
+"sha256": "9433514d37a66f8981db44c19bdeb9d2323bdbb8bacacac1477edf8845df3a72"
+},
+"MagicProjectilesVol5/Materials/Mi_TrailAB_19.uasset": {
+"bytes": 15588,
+"sha256": "9cee0bad7c5e72d551268ccd812c2e002e89006dcab2a5438780cab2810016b5"
+},
+"MagicProjectilesVol5/Materials/Mi_WavesAB_01.uasset": {
+"bytes": 15503,
+"sha256": "2a5e3221f9321f2039241744c9f26dba5aa9195070d72d3ac6b861f4ee1d3c71"
+},
+"MagicProjectilesVol5/Materials/Mi_WavesAB_03.uasset": {
+"bytes": 16440,
+"sha256": "116a3cb657725ba551cef9185bc067b45852c281965818e5c5d7bffd2b0f65d0"
+},
+"MagicProjectilesVol5/Materials/Mi_WavesAB_04.uasset": {
+"bytes": 16924,
+"sha256": "c8cf52d02e021f50895f39f74591bdc495c244456b320cab9ba27f83017957a8"
+},
+"MagicProjectilesVol5/Materials/Mi_WavesAB_05.uasset": {
+"bytes": 15550,
+"sha256": "5ce9ec018f334bd01644541d3b99963893fbd9d585967885133c496a45ae32f2"
+},
+"MagicProjectilesVol5/Materials/Mi_WavesAB_06.uasset": {
+"bytes": 16035,
+"sha256": "e7e03f9dd465a3a004dbfdc7451ef961b4bf4903cecf75ec0872f53aca0d7fd1"
+},
+"MagicProjectilesVol5/Materials/Mi_WindAdd_02.uasset": {
+"bytes": 15631,
+"sha256": "ee0f5dd831103a7d37e21af9ca9efee536c7d560c742ed04439c164807a4cc13"
+},
+"MagicProjectilesVol5/Materials/Mi_YinYang_01.uasset": {
+"bytes": 9685,
+"sha256": "01f4545f6ad1a5d62d47e3114f43b4708fbf6aa5ed13d393f8471fd682f295db"
+},
+"MagicProjectilesVol5/Materials/Originals/M_ABMasterNiagara.uasset": {
+"bytes": 33841,
+"sha256": "24be64569d134982547275f76338f8160eabbe04bc5abae5d94dda07822d463e"
+},
+"MagicProjectilesVol5/Materials/Originals/M_ABNiagara.uasset": {
+"bytes": 12081,
+"sha256": "995cc654c803b85f7f452d57701c9dd4df18728a20d37488c275cee0ab2626e3"
+},
+"MagicProjectilesVol5/Materials/Originals/M_AB_Flipbook.uasset": {
+"bytes": 9801,
+"sha256": "6ea7f55b318413c9f3142c82c60e00812be5e49a12d480e1ec1646fc34e1e2f8"
+},
+"MagicProjectilesVol5/Materials/Originals/M_AdditiveMasterNiagara.uasset": {
+"bytes": 32830,
+"sha256": "a8fb9fd48ac1e2a6ac35e6eb49ca5345bff943efa904d573e2098653688a900b"
+},
+"MagicProjectilesVol5/Materials/Originals/M_AdditiveNiagara.uasset": {
+"bytes": 12082,
+"sha256": "6eeb03107f27889457aa2440e2d745ce40e48b9b1eaae3525976be7bc7bbdc1a"
+},
+"MagicProjectilesVol5/Materials/Originals/M_Fresnel.uasset": {
+"bytes": 12517,
+"sha256": "e3aa374cd3ad85e34b7c906388be9e1aedbc747a3de65ee7f7bfd94286e06ab5"
+},
+"MagicProjectilesVol5/Models/SM_Bow_01.uasset": {
+"bytes": 143203,
+"sha256": "ce4727d911f1365e3a0e313f2034ecbcce40a3a7380825ac174bab955ad02d46"
+},
+"MagicProjectilesVol5/Models/SM_Capsule_01.uasset": {
+"bytes": 167987,
+"sha256": "2e2a1ac7ff332d1807b3a4f24ce3451a60dc6bf67432fd55869b62666497cb0e"
+},
+"MagicProjectilesVol5/Models/SM_CircleSmooth_01.uasset": {
+"bytes": 154432,
+"sha256": "7c633c57aba34259d0026f2f7f8f7819c0275227f56d98f8820ae9e7fa73c608"
+},
+"MagicProjectilesVol5/Models/SM_Cone_01.uasset": {
+"bytes": 142343,
+"sha256": "bc078c2988e2ec6a3db0819165ed299fce97b6873de18657600faafbbf8d9fd4"
+},
+"MagicProjectilesVol5/Models/SM_CylinderBeam_01.uasset": {
+"bytes": 138613,
+"sha256": "bce6d412ec7a3d9837af295dc0f101afeac88c6190a7171fcb48afe237391a22"
+},
+"MagicProjectilesVol5/Models/SM_Dart_01.uasset": {
+"bytes": 134174,
+"sha256": "1fe5dd96abaa2104eb6eb70c8116cef3a726a5e31b921e7a2a520db173878ed9"
+},
+"MagicProjectilesVol5/Models/SM_Donut_01.uasset": {
+"bytes": 26765,
+"sha256": "7d9b7c5c626e3e5086ea4fab751e2615e378596090741f7dc6222c67a29940af"
+},
+"MagicProjectilesVol5/Models/SM_Drill_01.uasset": {
+"bytes": 147320,
+"sha256": "2bcf8cb127e7df63e36a7fc8fb29525bf73dd40251396c12ac04a8226ea53c36"
+},
+"MagicProjectilesVol5/Models/SM_HalfSphere_01.uasset": {
+"bytes": 142967,
+"sha256": "ca6851be2458581a0af29e5cbf806d3ae265ef58e0ba338f6e1d41e065049b00"
+},
+"MagicProjectilesVol5/Models/SM_IceSpike_01.uasset": {
+"bytes": 134723,
+"sha256": "ee9a3959a0e13761de0a82c54f21f6879cc999536e19c47b06e12ba5ac2e10b3"
+},
+"MagicProjectilesVol5/Models/SM_Ring_01.uasset": {
+"bytes": 134739,
+"sha256": "e6762ed918c11c696836c68ac9e36582d6eb3e984bb5f7755209aeedeffef805"
+},
+"MagicProjectilesVol5/Models/SM_Sphere_01.uasset": {
+"bytes": 151713,
+"sha256": "5d2440fa832e7ac42388ea12568d7a5e3fab4e97897c794f7241d30fb0992430"
+},
+"MagicProjectilesVol5/Models/SM_Swirl_06.uasset": {
+"bytes": 152240,
+"sha256": "60575b1c3848c36cb2cc4a20b558d7cecb69dfa185a9504d7dfe0e8cf9f5a195"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Hits/NS_Hit_Fireball01.uasset": {
+"bytes": 1022576,
+"sha256": "0ec65b79bfaa46fc36a2cc19ffc59ed5f39cf150a9e68979334e2cd6dde07bed"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Hits/NS_Hit_Ghostly01.uasset": {
+"bytes": 999826,
+"sha256": "560d05e5a54a01364c50bbe7cf4d02a6ea7b75a29f3f88a5d5f41a04a386b98e"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Hits/NS_Hit_Icicle01.uasset": {
+"bytes": 984265,
+"sha256": "c032f92b4af42861fd04c994bf69f662eb2722c4f25bcd0c678de97dd1bb2070"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Hits/NS_Hit_Lightning01.uasset": {
+"bytes": 1157506,
+"sha256": "c38d014eab2e1da0396530e5237c894ae093b89bbc854f317123b2357b064e36"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Hits/NS_Hit_MagicArrow01.uasset": {
+"bytes": 1271342,
+"sha256": "7126f12bdf667fdf5297a2796e2f1d6d46ab30937c4289d10978eb180cddd4c0"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Hits/NS_Hit_Orb01.uasset": {
+"bytes": 1434291,
+"sha256": "dc2fea4d0d4edcf870dd87dc6b5bf83359aff0aa9eaf2c5c412cd0d56f39e3a4"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Hits/NS_Hit_Orb02.uasset": {
+"bytes": 1795325,
+"sha256": "72c377abd519156914ebd0d59cbfa091d2f4070e6b69479913a3d763a98afc3e"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Hits/NS_Hit_PoisonDart01.uasset": {
+"bytes": 998363,
+"sha256": "fb9a3e1ecb7e66850d0fdc2bece22d8446afd994e1e2c7d0cf2951b799583bdf"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Hits/NS_Hit_ShootingStar01.uasset": {
+"bytes": 1021258,
+"sha256": "d837673a5c77d8cc0b8003f946d8141e1d4b85a0560cd612297222fe5ab53d19"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Hits/NS_Hit_Sun01.uasset": {
+"bytes": 1626598,
+"sha256": "1be45df64736b47779aa60e05445033922ae4da67964c10bccfe988a5daa44ef"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Hits/NS_Hit_YinYang01.uasset": {
+"bytes": 986773,
+"sha256": "4226451882c51bce95ad0ea710008df2c100463e10b0db4ef7f0d93cedfded05"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Muzzles/NS_Muzzle_Fireball01.uasset": {
+"bytes": 1017592,
+"sha256": "5b9e9f8e237e93f25303ec3f7b96c982d91dd9e9e83ea2aec2c9e732afee364e"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Muzzles/NS_Muzzle_Ghostly01.uasset": {
+"bytes": 840472,
+"sha256": "c6c9890362760dddbbaa80c6c5e9f24d8fe0ae9bf19c5bd3ba47b48b68763dcd"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Muzzles/NS_Muzzle_Icicle01.uasset": {
+"bytes": 1047123,
+"sha256": "522eabaa0d66510018e85bc81692d9b2349a56c691b8a919d60be06f1524b043"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Muzzles/NS_Muzzle_Lightning01.uasset": {
+"bytes": 2412332,
+"sha256": "7749cc9bf47858106f0e926b703fba317008ee8a33055a410a558796738baff1"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Muzzles/NS_Muzzle_MagicArrow01.uasset": {
+"bytes": 3395361,
+"sha256": "7d7539f2e6f11e33b51d86bcea7d2d105e8ca85847b108f6da2c8b0a4f8f1b07"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Muzzles/NS_Muzzle_Orb01.uasset": {
+"bytes": 908274,
+"sha256": "61a5d5fcd35b714c404648a1f03bf993034cc6a6ce2141bf459bc3f620b2e61d"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Muzzles/NS_Muzzle_Orb02.uasset": {
+"bytes": 2246234,
+"sha256": "56ab2e711446581953ff63f9d968fac05159bf7ac18e042de48775cc0a0c0fb3"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Muzzles/NS_Muzzle_PoisonDart01.uasset": {
+"bytes": 906355,
+"sha256": "52d337c54a29e8075e122a9a6ac3249d589fcb8dcbbb16904f5fc310ca25bcce"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Muzzles/NS_Muzzle_ShootingStar01.uasset": {
+"bytes": 1051391,
+"sha256": "dc78b9fa9778814a9ba2ad05c2163f852a3940c735e085ef4fc8a87f3aad7ec1"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Muzzles/NS_Muzzle_Sun01.uasset": {
+"bytes": 1081203,
+"sha256": "9416ac44fca078a7480dd96f3f988d51c417f24b9629bfaad4a19f0a585cacd5"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Muzzles/NS_Muzzle_YinYang01.uasset": {
+"bytes": 1733055,
+"sha256": "03591172ebf824642871d786ab66b324b78e2f660b1b1e8f862ded6008a89e53"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Projectiles/NS_Projectile_Fireball01.uasset": {
+"bytes": 1762375,
+"sha256": "370d27509ef8429660083e2e725b5b0a19b0113ca44c9a973271fd035063132d"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Projectiles/NS_Projectile_Ghostly01.uasset": {
+"bytes": 1754568,
+"sha256": "95772c879b2383c9bdc350d8465d23f26fb7d2a1a1ba42c9400b83d95c397fa0"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Projectiles/NS_Projectile_Icicle01.uasset": {
+"bytes": 2084284,
+"sha256": "3fdfbda0f3e21d1b042be60199e22564417a2db550e181c3e5dd3cd557e29c16"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Projectiles/NS_Projectile_Lightning01.uasset": {
+"bytes": 1237941,
+"sha256": "e4da296c20ab0cf978034af80b3b223a45417e1e9be217ee5048930077cc70f8"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Projectiles/NS_Projectile_MagicArrow01.uasset": {
+"bytes": 2043772,
+"sha256": "8f08112a1f268fb0ba3a39910279d7ed54b455ea7135a49691f56a852637b14d"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Projectiles/NS_Projectile_Orb01.uasset": {
+"bytes": 2488737,
+"sha256": "49148339e1fb7b73f791654690be96c7910b215100302d9c98de56fae6c2380d"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Projectiles/NS_Projectile_Orb02.uasset": {
+"bytes": 1737073,
+"sha256": "f50bf851de8e975a9d88a571bfb9d285728056ab1671dbbc6af343d59b2c4987"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Projectiles/NS_Projectile_PoisonDart01.uasset": {
+"bytes": 1415150,
+"sha256": "ead64f6948ed838f50dcb1bf0ff88709576ab75ac145d726dda81e39f02e604d"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Projectiles/NS_Projectile_ShootingStar01.uasset": {
+"bytes": 1623126,
+"sha256": "6721e9982feeb3095d47511d2f7a7e4a3d9130d583cd09c66a9bc3e8ce9d2317"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Projectiles/NS_Projectile_Sun01.uasset": {
+"bytes": 1650689,
+"sha256": "2c0020e5c459c37bbd0d31ee77b4b645b4f7ebac717a8335c239bf9f39b82f4d"
+},
+"MagicProjectilesVol5/Particles/NiagaraSystems/Projectiles/NS_Projectile_YinYang01.uasset": {
+"bytes": 1169324,
+"sha256": "f76ede348a9c7a26942e46500ba8d6bfdcbb058f6cdb4ad2e832af2fe01ffbef"
+},
+"MagicProjectilesVol5/Textures/T_Beam01.uasset": {
+"bytes": 511068,
+"sha256": "7cdc342af635a5f2ac3c33728c497a750685f110a1f45f4ebcd6d0d6b82b0289"
+},
+"MagicProjectilesVol5/Textures/T_BubblePoison_01.uasset": {
+"bytes": 2114163,
+"sha256": "bdae71fa0505391fc35386257e400b9a5f7f24a2f7e21c7e54cf08ac0a8607e4"
+},
+"MagicProjectilesVol5/Textures/T_Circle_02.uasset": {
+"bytes": 1868282,
+"sha256": "4df5311267f1cc2bd6d42c7777a346d98bfe3cfc6f741e617ce02da2b8746b5e"
+},
+"MagicProjectilesVol5/Textures/T_Circle_03.uasset": {
+"bytes": 98749,
+"sha256": "e24d09406cdf5dbbd0fb4dae662dc32a41e76ecdfd999f57f250de4731bc9d06"
+},
+"MagicProjectilesVol5/Textures/T_ConstellationTrail_01.uasset": {
+"bytes": 260548,
+"sha256": "fc6fe24919e25ba37818086ee56c639cc970150ee0bfc73a405bc54d92eebac1"
+},
+"MagicProjectilesVol5/Textures/T_Cosmic_01.uasset": {
+"bytes": 857277,
+"sha256": "69e98d2322bcdef2713c0865eb0d319c562985475bb35793979e4f5a450bb258"
+},
+"MagicProjectilesVol5/Textures/T_CrystalSheet_01.uasset": {
+"bytes": 1526676,
+"sha256": "75b73a6558df6a8886e28f66786f440b4e021cb35bd65e3387669c144a440a8e"
+},
+"MagicProjectilesVol5/Textures/T_CyberNoiseAlpha_01.uasset": {
+"bytes": 4092190,
+"sha256": "4a3806f5cc45ca25bfce43c71eeae463fea98cdcf82b4feceeb28df1bc6f74b4"
+},
+"MagicProjectilesVol5/Textures/T_Dart_01.uasset": {
+"bytes": 499662,
+"sha256": "075a20ad58b5d468a7a69da6ce7298b9fc941b5999483fd06db754f053198875"
+},
+"MagicProjectilesVol5/Textures/T_Disc_03.uasset": {
+"bytes": 1475793,
+"sha256": "4bb72b022631a7d26584e5c097ad7f34eb00c8bea44d68f0a5826e8abc00289a"
+},
+"MagicProjectilesVol5/Textures/T_DissolveCircle_04.uasset": {
+"bytes": 279945,
+"sha256": "22161876b3444124808e0644d951e987717187af35810bbb0fd36fdd400b0944"
+},
+"MagicProjectilesVol5/Textures/T_FireFlipbook_01.uasset": {
+"bytes": 808456,
+"sha256": "49fa957ea2d3a4dfc200655111ff0d7bffc34ccc02e489d34025ec0e66281427"
+},
+"MagicProjectilesVol5/Textures/T_FireNoise_01.uasset": {
+"bytes": 224597,
+"sha256": "b81b7e5eef35f25da7f518b5c4c51e77833ce7d0de867a5bb75a8f9e73f03a2c"
+},
+"MagicProjectilesVol5/Textures/T_FireSheet_01.uasset": {
+"bytes": 950524,
+"sha256": "157287b40a3b4762dd9e644ec447399b759a924b80817e4fb79fe6576952d295"
+},
+"MagicProjectilesVol5/Textures/T_FireWPO_01.uasset": {
+"bytes": 1501482,
+"sha256": "453ed7171e00fbf60484e487c5d54bf045eb47267de860237c2c750abf04b054"
+},
+"MagicProjectilesVol5/Textures/T_FlameSheetDirectional_01.uasset": {
+"bytes": 2762979,
+"sha256": "dcbf36d05d5d4b776bbe9b945c64aa619a57e1fb34f58a61ce8e7e5944fc0e3e"
+},
+"MagicProjectilesVol5/Textures/T_Flare_01.uasset": {
+"bytes": 1232635,
+"sha256": "e1d93fa3c38e81a3e94199b4c2a0b989db715325e3fc49950993b69d7999daab"
+},
+"MagicProjectilesVol5/Textures/T_Flash_02.uasset": {
+"bytes": 2798733,
+"sha256": "7cd122ec0ecded66b2cfdfaeff823e700535ccc466a31db093707e8abab44781"
+},
+"MagicProjectilesVol5/Textures/T_FullWhite.uasset": {
+"bytes": 7404,
+"sha256": "2f22b85576bf2aea90b47773b667e706e81da34c5254c11475540f46820eae98"
+},
+"MagicProjectilesVol5/Textures/T_Glow_02.uasset": {
+"bytes": 1248160,
+"sha256": "216ac13e57fc0a96d025750dbddd4be0a12b5fdab66bd6ec04db56fb51722ec4"
+},
+"MagicProjectilesVol5/Textures/T_GradientArrowBody_01.uasset": {
+"bytes": 24733,
+"sha256": "82c02f6a6fbc2fa2ee88ca634647a3c034c0e88c337e332551650e6b76af05d6"
+},
+"MagicProjectilesVol5/Textures/T_GradientCenter03.uasset": {
+"bytes": 519491,
+"sha256": "554e342db0de3ad024d7241db176296f4cd46ff5db78da68841177c4466bb3b0"
+},
+"MagicProjectilesVol5/Textures/T_GradientCenter04.uasset": {
+"bytes": 71289,
+"sha256": "f67125c14e6357285077100b2890cbce1a87957db3c216cbcb72151f5c4c030f"
+},
+"MagicProjectilesVol5/Textures/T_GradientLeft_01.uasset": {
+"bytes": 460276,
+"sha256": "ccec169ddf721353ec1bf195bc4a71913ba97f66d1d213880c1d3a26a8d95bef"
+},
+"MagicProjectilesVol5/Textures/T_GradientTopStrong_01.uasset": {
+"bytes": 16351,
+"sha256": "013142b0254c9e97a39946a72c4754a99d83e73ad52fa528280ca0d352454033"
+},
+"MagicProjectilesVol5/Textures/T_GradientTop_01.uasset": {
+"bytes": 17771,
+"sha256": "2287c4312d245df8508e16088e867d3dd6d715c30c7a1805f595e9710b1222b6"
+},
+"MagicProjectilesVol5/Textures/T_Gradient_05.uasset": {
+"bytes": 25407,
+"sha256": "22fd606968e647243115ab57390aca47295a1a3f8003b358c5f7e57b1afdc462"
+},
+"MagicProjectilesVol5/Textures/T_Leaf_02.uasset": {
+"bytes": 88760,
+"sha256": "8e40b6caa54e28a3b8805a89755d07780f36241758d52822acf492cdd4d1f09d"
+},
+"MagicProjectilesVol5/Textures/T_LensFlareAlpha_03.uasset": {
+"bytes": 324652,
+"sha256": "2b22c5817e30e0b0053ae4e17202066f2a0737a4273806a95eddbba6073d7102"
+},
+"MagicProjectilesVol5/Textures/T_LensFlareChromatic_01.uasset": {
+"bytes": 5164407,
+"sha256": "258b47b6efd4a6e47d891c961e384b5c24bb8ede2a9958cd6e019a3e26633511"
+},
+"MagicProjectilesVol5/Textures/T_LightRay_01.uasset": {
+"bytes": 488833,
+"sha256": "5e51b58da75c3d844f46335e97d264bebad885d27052e2c7447068862e6f7875"
+},
+"MagicProjectilesVol5/Textures/T_LightningBlur_01.uasset": {
+"bytes": 2333623,
+"sha256": "8df3ac22e9e96022433debcdffb27b4c14f49f09fca151739fc7319b3fa17c61"
+},
+"MagicProjectilesVol5/Textures/T_Lightning_03.uasset": {
+"bytes": 1187097,
+"sha256": "a07603652ba23fd4633532e0c3d42b8cf62d26cd549c6cc93cb14b847d77df4a"
+},
+"MagicProjectilesVol5/Textures/T_LooseEnergySheet_01.uasset": {
+"bytes": 393064,
+"sha256": "1b2e0550983dbbbbcc5824def711c06ca5da0c6c63c29644932c2e81b3581f70"
+},
+"MagicProjectilesVol5/Textures/T_MagicCircle_01.uasset": {
+"bytes": 234189,
+"sha256": "50ef4f6de6a3071a185ed12913362ff3b5dd9127ca885810b9e1f010296ac8ec"
+},
+"MagicProjectilesVol5/Textures/T_Music_Trail_01.uasset": {
+"bytes": 141576,
+"sha256": "fb4e35fd83c2b349c5ca18cce3e748c6a76f39d45ab0e62686d3173f30c9db21"
+},
+"MagicProjectilesVol5/Textures/T_Noise00.uasset": {
+"bytes": 198429,
+"sha256": "944737e7ad77c43945cf2240fa8be286804534b782cfd5c212588723d60de689"
+},
+"MagicProjectilesVol5/Textures/T_Noise03.uasset": {
+"bytes": 393443,
+"sha256": "43027730c63995deb41edd8bbc3e95c29ebe1e3c033ff72b8bd9e796b66edd2c"
+},
+"MagicProjectilesVol5/Textures/T_Noise10.uasset": {
+"bytes": 1154808,
+"sha256": "e12303765c085ccd828a2644684bc8926e4600c1c58635be128331076ff59f13"
+},
+"MagicProjectilesVol5/Textures/T_NoiseFlameSoft_02.uasset": {
+"bytes": 4965672,
+"sha256": "8156a67dfd160b4efe9af4776536300db2a74db42777c53a388e19fdb377dd0e"
+},
+"MagicProjectilesVol5/Textures/T_NoiseFlamyAlpha_01.uasset": {
+"bytes": 2795589,
+"sha256": "37b5abf19bbe92f1e33948e862ee0b36dc628cc42a0a07743916699946af34ea"
+},
+"MagicProjectilesVol5/Textures/T_PerlinSoftAlpha_01.uasset": {
+"bytes": 3299679,
+"sha256": "ebbfcdf286fa936b185c774fb566445d01e404f55d505e9523015f20ea77518d"
+},
+"MagicProjectilesVol5/Textures/T_PlantTrail_01.uasset": {
+"bytes": 345998,
+"sha256": "24bb1974fb6adb61d34ddf6deaae55ba746067a06efaaaa7bfe3820fdd8dcfc4"
+},
+"MagicProjectilesVol5/Textures/T_Smoke01_6x6.uasset": {
+"bytes": 5701411,
+"sha256": "7d1bb2b16efacfdfddfd3b0661582e6c17ff75e3ef2374fbd99c129aef54e240"
+},
+"MagicProjectilesVol5/Textures/T_SmokeSheet_02.uasset": {
+"bytes": 4594713,
+"sha256": "d937e344062e9565e86241a50c89dd5da43ebe53d964f187da2b113c625db7ad"
+},
+"MagicProjectilesVol5/Textures/T_SmokeSheet_04.uasset": {
+"bytes": 4721549,
+"sha256": "95200d43b0e9e184d8251123f993231995c015e5b898d2c021aa353bb5673227"
+},
+"MagicProjectilesVol5/Textures/T_SmokeTrail_01.uasset": {
+"bytes": 1010851,
+"sha256": "82cd6c0041e821c81b6534c0d45393459697b01c09e06eb6b94d0d55d10091d8"
+},
+"MagicProjectilesVol5/Textures/T_Sparks_01.uasset": {
+"bytes": 70249,
+"sha256": "90dc6a61eee0df1136f6fd642cf90530cc02c86bf787fa16adab386125b6d42d"
+},
+"MagicProjectilesVol5/Textures/T_StarsNSparkles_01.uasset": {
+"bytes": 401907,
+"sha256": "790334beb607c4a1011d298c89505bc79e46260e607f42bb77395bf1389845e8"
+},
+"MagicProjectilesVol5/Textures/T_StylizedTrail02.uasset": {
+"bytes": 523142,
+"sha256": "0aee8a61a03134ff460ed877992c4d08c8625f33745d857e51850a592d8524c0"
+},
+"MagicProjectilesVol5/Textures/T_Trail01_-_3.uasset": {
+"bytes": 396289,
+"sha256": "10f55042267e1f38808a95b1d15ab28e7cdb9b941b265c4da05b2ae8ad35c739"
+},
+"MagicProjectilesVol5/Textures/T_Trail04.uasset": {
+"bytes": 288113,
+"sha256": "f3f7838700b892546877e663b0254a520861d54726dc1ebcdee670b33dda6f03"
+},
+"MagicProjectilesVol5/Textures/T_TrailGradient01.uasset": {
+"bytes": 17078,
+"sha256": "705fdbaa7e949332a6229aba153fe9190304065ca7a0d2a08b309b580404f0c1"
+},
+"MagicProjectilesVol5/Textures/T_TrailLine_01.uasset": {
+"bytes": 37985,
+"sha256": "411bf62ac7f584579b9368efd79507cea9c96cdc66bca15b29071c93f9c14bdd"
+},
+"MagicProjectilesVol5/Textures/T_VerticalBeam_03.uasset": {
+"bytes": 267531,
+"sha256": "aed9255b21feff72f9f1fba6d4a0cdfaa56eda7e361ebfdf66c40f1294de955e"
+},
+"MagicProjectilesVol5/Textures/T_WavyFluid_01.uasset": {
+"bytes": 1300687,
+"sha256": "d0a6dd64e9298beca2bb24a9cc4979cbafa92b30551702623d0f93d542eee9b5"
+},
+"MagicProjectilesVol5/Textures/T_WindTrail_01.uasset": {
+"bytes": 595036,
+"sha256": "fde93735d1c91ffeb462d7ed7f35c1eb9629d088026be4a6c209d6bef8c17f6f"
+},
+"MagicProjectilesVol5/Textures/T_Wind_05.uasset": {
+"bytes": 1999425,
+"sha256": "9103ac61af6a63a375530c860ba922ced655dcb9f766c83ea951c776140d058c"
+},
+"MagicProjectilesVol5/Textures/T_YinYang_01.uasset": {
+"bytes": 680223,
+"sha256": "c055441bcf121956756f490c9a442af1253dfdf81933cff2655f6bd4e91b184a"
 },
 "Mega_City/Blueprint/BP_crate_transport.uasset": {
 "bytes": 144046,
@@ -11602,6 +12702,234 @@
 "NPC_Sailor_custom/Textures/Hair/T_NPC_Sailor_custom_Hair_Normal.uasset": {
 "bytes": 15292292,
 "sha256": "420013185ebd31e656cd7baa1c99450cfa94ca3f3aedb9f0c9bf2bc106d8f2e7"
+},
+"NobleBoyArthur/Animations/AS_Crouch_Idle_Loop.uasset": {
+"bytes": 3239108,
+"sha256": "21b7ecb973e4595636d826c22ff47864d7a94bce28b8849306f41c5f7c88050d"
+},
+"NobleBoyArthur/BaseMesh/PHYS_NobleBoyArthur.uasset": {
+"bytes": 37067,
+"sha256": "bc168dd76f02052eb0ee1740322ea752568f20af5871af65392610026f25295c"
+},
+"NobleBoyArthur/BaseMesh/SKEL_NobleBoyArthur.uasset": {
+"bytes": 123888,
+"sha256": "c868888f266ff96158fa66b5f3c43d06bdce3e50586ce8c7458c667eda9dd9ed"
+},
+"NobleBoyArthur/BaseMesh/SK_NobleBoyArthur.uasset": {
+"bytes": 5707715,
+"sha256": "d7a7cd03625ae8763d6bbc1d3b1ca34311e46003313a76790abd99da20ef08de"
+},
+"NobleBoyArthur/Blueprints/Rigs/ABP_NobleBoyArthur_PostProcess.uasset": {
+"bytes": 462852,
+"sha256": "c8f9f4f97721e0dbe2cc7f76f469b4ff53a1d0a859d4e91b386c295bc20ffc23"
+},
+"NobleBoyArthur/Blueprints/Rigs/CR_NobleBoyArthur_Procedural.uasset": {
+"bytes": 2351363,
+"sha256": "14fec6cd2ae55399bcd96da909f9b5a27f940ec3dbb5e2099ab973c5f10023f8"
+},
+"NobleBoyArthur/Blueprints/Rigs/Poses/AS_NobleBoyArthur_calf_l.uasset": {
+"bytes": 105637,
+"sha256": "2e231ed89424a047cf9a59ffeca6822573b56ae50f1d4bc01daa3d301b589e36"
+},
+"NobleBoyArthur/Blueprints/Rigs/Poses/AS_NobleBoyArthur_calf_r.uasset": {
+"bytes": 105647,
+"sha256": "528db238b2ceaa14ffc3a26c145e0b4bdf80ceab20bc506b2b9927838c121b1d"
+},
+"NobleBoyArthur/Blueprints/Rigs/Poses/AS_NobleBoyArthur_clavicle_l.uasset": {
+"bytes": 105673,
+"sha256": "a41817c0ac970ab357fdad702eeeea0fb6db03ee87e26fb64dffe89e94e95c1f"
+},
+"NobleBoyArthur/Blueprints/Rigs/Poses/AS_NobleBoyArthur_clavicle_r.uasset": {
+"bytes": 105675,
+"sha256": "3a8996d7c871c1628e22d67d7672f0c96e96c6448dae515f8775d66971505aad"
+},
+"NobleBoyArthur/Blueprints/Rigs/Poses/AS_NobleBoyArthur_foot_l.uasset": {
+"bytes": 93645,
+"sha256": "35e4867b043c1c966e9c9a8a48f798c4ad9d0380d959834c365093f387cf0fd3"
+},
+"NobleBoyArthur/Blueprints/Rigs/Poses/AS_NobleBoyArthur_foot_r.uasset": {
+"bytes": 93647,
+"sha256": "326efd38c5a77ebe00ad8f6728cf4b70384de67a00b1ce7b51286da60f0254ae"
+},
+"NobleBoyArthur/Blueprints/Rigs/Poses/AS_NobleBoyArthur_hand_l.uasset": {
+"bytes": 99645,
+"sha256": "ad983573442ca8d4de32aa175ee6a9b59d8d0ad54be1533f95ce8f166515aedb"
+},
+"NobleBoyArthur/Blueprints/Rigs/Poses/AS_NobleBoyArthur_hand_r.uasset": {
+"bytes": 99647,
+"sha256": "de54cab1308acfd23c5879f8512334d592f08b8517fee71138998eb25324df25"
+},
+"NobleBoyArthur/Blueprints/Rigs/Poses/AS_NobleBoyArthur_lowerarm_l.uasset": {
+"bytes": 192895,
+"sha256": "a13257d71cdaaa99d57dd7acb61dbe1de5fd82eb2cc69db9247694c71d0d9cd4"
+},
+"NobleBoyArthur/Blueprints/Rigs/Poses/AS_NobleBoyArthur_lowerarm_r.uasset": {
+"bytes": 129675,
+"sha256": "82bf69f6aea0c7ee7832c698a7a79c48c6c61b02090df1a6fd6e000d3ad623f1"
+},
+"NobleBoyArthur/Blueprints/Rigs/Poses/AS_NobleBoyArthur_thigh_l.uasset": {
+"bytes": 159654,
+"sha256": "274a7bda1d6a46365b3ed6ebe9f68ee7741a4cfacb862df3ba677f8278fe664b"
+},
+"NobleBoyArthur/Blueprints/Rigs/Poses/AS_NobleBoyArthur_thigh_r.uasset": {
+"bytes": 159656,
+"sha256": "7f497752659f2b96e03b29f177883e51dad916934c5ab97f583c99c476a2c9df"
+},
+"NobleBoyArthur/Blueprints/Rigs/Poses/AS_NobleBoyArthur_upperarm_l.uasset": {
+"bytes": 171675,
+"sha256": "abebab75c4c5694702890e2fd6f7971fa139fe9ea01ce92031efd532b2244d56"
+},
+"NobleBoyArthur/Blueprints/Rigs/Poses/AS_NobleBoyArthur_upperarm_r.uasset": {
+"bytes": 171677,
+"sha256": "40cf3e1d18ae51c73f592b93608ab45d04fec40e19463076eb23d80bccf3987c"
+},
+"NobleBoyArthur/Blueprints/Rigs/Poses/PA_NobleBoyArthur_calf_l_pose.uasset": {
+"bytes": 207577,
+"sha256": "715baa07b0a7449236435b403d55a050b3fb064d0941f9ef89b8599980cb6c8e"
+},
+"NobleBoyArthur/Blueprints/Rigs/Poses/PA_NobleBoyArthur_calf_r_pose.uasset": {
+"bytes": 207577,
+"sha256": "48a7c3ee39d5a23cff932f9aaacd3ed2839fa5efb31bc4868e6cd18913f616e3"
+},
+"NobleBoyArthur/Blueprints/Rigs/Poses/PA_NobleBoyArthur_clavicle_l_pose.uasset": {
+"bytes": 205883,
+"sha256": "3c66dc7453e61a6874dc3f5e672a255af87d8c1d2630b9608de06250c93d104c"
+},
+"NobleBoyArthur/Blueprints/Rigs/Poses/PA_NobleBoyArthur_clavicle_r_pose.uasset": {
+"bytes": 206485,
+"sha256": "6f933857b719bec13f939d0f82fe218056a789da2d2c51be89947808fd318ebe"
+},
+"NobleBoyArthur/Blueprints/Rigs/Poses/PA_NobleBoyArthur_foot_l_pose.uasset": {
+"bytes": 132323,
+"sha256": "51aa02bd69dfc6c61e68fe04ab7882908f078f0b5fd178f6988efe21e1a08878"
+},
+"NobleBoyArthur/Blueprints/Rigs/Poses/PA_NobleBoyArthur_foot_r_pose.uasset": {
+"bytes": 132323,
+"sha256": "690a9e3bc95abbc95f7871d635bc00e9096606b240949d49696b1871af88a33d"
+},
+"NobleBoyArthur/Blueprints/Rigs/Poses/PA_NobleBoyArthur_hand_l_pose.uasset": {
+"bytes": 169353,
+"sha256": "2ff29619d0819754845526e2554945a3aff397f16bae10b09b4542753bca632b"
+},
+"NobleBoyArthur/Blueprints/Rigs/Poses/PA_NobleBoyArthur_hand_r_pose.uasset": {
+"bytes": 169353,
+"sha256": "a6d20147d306fb0519f144c9fcb55a56eeb38ccfc0338cff05bc3aa7a2f14d6f"
+},
+"NobleBoyArthur/Blueprints/Rigs/Poses/PA_NobleBoyArthur_lowerarm_l_pose.uasset": {
+"bytes": 361795,
+"sha256": "89d108f43eb7ed33c39ffd46b63b068dbd8db27ee6136c4113cf61d2f15cfb7f"
+},
+"NobleBoyArthur/Blueprints/Rigs/Poses/PA_NobleBoyArthur_lowerarm_r_pose.uasset": {
+"bytes": 361795,
+"sha256": "4109c27f3e9fb7dbdf62b71333db6224ca00d69a7df963c6cfdfb3d163e6b9b1"
+},
+"NobleBoyArthur/Blueprints/Rigs/Poses/PA_NobleBoyArthur_thigh_l_pose.uasset": {
+"bytes": 558120,
+"sha256": "0e0560e9bb850678dda7246f5d0ba4c30a2b82bc7a7d810de25a0c13875285eb"
+},
+"NobleBoyArthur/Blueprints/Rigs/Poses/PA_NobleBoyArthur_thigh_r_pose.uasset": {
+"bytes": 558120,
+"sha256": "b6cd056a2bf9538166407ec584a6fc7418ac4c75394df6b4d5e6a8f822e5525d"
+},
+"NobleBoyArthur/Blueprints/Rigs/Poses/PA_NobleBoyArthur_upperarm_l_pose.uasset": {
+"bytes": 641784,
+"sha256": "37ebb27f65f659d6c6f2e815c49cc64d204e64083aa257f12e4533657ccf48f9"
+},
+"NobleBoyArthur/Blueprints/Rigs/Poses/PA_NobleBoyArthur_upperarm_r_pose.uasset": {
+"bytes": 630346,
+"sha256": "f8fa1cf507a55d2edc1445fbe6309593faafecaaf84db3ebcc4506adaccbcc94"
+},
+"NobleBoyArthur/Materials/Instance/MI_NobleBoyArthur_Body.uasset": {
+"bytes": 16746,
+"sha256": "d5cf9a04f4246f10fc96dafff5fe7d5db1924e83846caa79cff81c6157cebf38"
+},
+"NobleBoyArthur/Materials/Instance/MI_NobleBoyArthur_Cloth.uasset": {
+"bytes": 16846,
+"sha256": "3a44a3f7308cf2bbee9bfd60beef33a34c068e2e55d1f61a830993c0cbb38ee9"
+},
+"NobleBoyArthur/Materials/Instance/MI_NobleBoyArthur_Eye.uasset": {
+"bytes": 10342,
+"sha256": "34a9f2f21fc2b83b14463bb95c31da3a802d76bdc8aaafa174be99543ec66c8e"
+},
+"NobleBoyArthur/Materials/Instance/MI_NobleBoyArthur_Props.uasset": {
+"bytes": 16486,
+"sha256": "5223dd2b275560e23ed643838e2c20cdec7233871a70a2e0e485deea15fe8338"
+},
+"NobleBoyArthur/Materials/M_NobleBoyArthur_Body.uasset": {
+"bytes": 31397,
+"sha256": "0a6e8b67d789a2626608418bd872b7d8b6778ce9041b1e7e717501c74c07766e"
+},
+"NobleBoyArthur/Materials/M_NobleBoyArthur_Cloth.uasset": {
+"bytes": 33494,
+"sha256": "83d5b7d212a8fa71d27dc7d7b111d28e89b7633fd189de42c81d731e7daa5836"
+},
+"NobleBoyArthur/Materials/M_NobleBoyArthur_Eye.uasset": {
+"bytes": 12530,
+"sha256": "a6de709dd407e0a40aa3c43f94e68afd015827d26a2d03a770e77608f235867a"
+},
+"NobleBoyArthur/Materials/M_NobleBoyArthur_Props.uasset": {
+"bytes": 31290,
+"sha256": "15b92ea3f83da70cab641605dd94bcaa363472cb16f82d3be207d17fd988d56f"
+},
+"NobleBoyArthur/Materials/SSP_SubsurfaceProfile.uasset": {
+"bytes": 3097,
+"sha256": "3663c19899a50e7df396e5c9daec7bfa5b6e5a3d51c1ee896f373695ca9f7c60"
+},
+"NobleBoyArthur/Textures/T_NobleBoyArthur_Body_BaseColor.uasset": {
+"bytes": 17677273,
+"sha256": "f08eb9691bcabf71908f13f5f40133a013e40bb18931e7847bab3678e9be7513"
+},
+"NobleBoyArthur/Textures/T_NobleBoyArthur_Body_ID.uasset": {
+"bytes": 228959,
+"sha256": "f00a57a5dd712282142f5b241691bd459fcc96879184639e8125215e0364b533"
+},
+"NobleBoyArthur/Textures/T_NobleBoyArthur_Body_Normal.uasset": {
+"bytes": 9724390,
+"sha256": "af85649ae51074ad0e78bfce22f479cb18e5b7a0bfd35361a3833dae6051e723"
+},
+"NobleBoyArthur/Textures/T_NobleBoyArthur_Body_ORM.uasset": {
+"bytes": 9389417,
+"sha256": "9d7dcecd035d2fe8f4c2cacff16ecde805429728e159a04bd7ffd10abeba1323"
+},
+"NobleBoyArthur/Textures/T_NobleBoyArthur_Body_SSS.uasset": {
+"bytes": 3912507,
+"sha256": "d867fdaaeec1913f4651319433ea9254bbb55311c218a718e0eaa84050d089bb"
+},
+"NobleBoyArthur/Textures/T_NobleBoyArthur_Cloth_BaseColor.uasset": {
+"bytes": 14493882,
+"sha256": "950d4f03f37e16e66753c5b5cfa3b586bc230482b114587e610e793b5f8a14f1"
+},
+"NobleBoyArthur/Textures/T_NobleBoyArthur_Cloth_ID.uasset": {
+"bytes": 370825,
+"sha256": "39d829e7047fd56bc28da4cf3decd6c1bfc4908e165c9f52c86b31843bf86628"
+},
+"NobleBoyArthur/Textures/T_NobleBoyArthur_Cloth_Normal.uasset": {
+"bytes": 31161851,
+"sha256": "cfb564b27e959a32ff8db735362830bd3d1b0a7185ae902b1a5ace9b8b604f39"
+},
+"NobleBoyArthur/Textures/T_NobleBoyArthur_Cloth_ORM.uasset": {
+"bytes": 9268877,
+"sha256": "95e8a667c4d3c81c3df0d2e899bac275ef4972c0f4452f895b8b37371708011f"
+},
+"NobleBoyArthur/Textures/T_NobleBoyArthur_Cloth_SSS.uasset": {
+"bytes": 3670497,
+"sha256": "f02c7ad6da14ede9c1280fb4b9662bff278e56a487095deb7e113844bc3895f4"
+},
+"NobleBoyArthur/Textures/T_NobleBoyArthur_Props_BaseColor.uasset": {
+"bytes": 14250267,
+"sha256": "b666548c8f8db8b5809533690bbc1a84060b2244f67fccd79f6c4f1e6d320e05"
+},
+"NobleBoyArthur/Textures/T_NobleBoyArthur_Props_ID.uasset": {
+"bytes": 194650,
+"sha256": "d7eccfa443c9aeabfc2a527dcc6bea692b19ee55daa250aa1b0750305dfa8eca"
+},
+"NobleBoyArthur/Textures/T_NobleBoyArthur_Props_Normal.uasset": {
+"bytes": 24829639,
+"sha256": "b9562b0d9c3d50d3fd78a4e000f3a246c6e0c9447a3874ee84ab3f2ce4fc3f6a"
+},
+"NobleBoyArthur/Textures/T_NobleBoyArthur_Props_ORM.uasset": {
+"bytes": 10969152,
+"sha256": "a7a8a1b1a26b795fbde4e0e2a2ecd5aec4b93ff9913000675e381f3826f657de"
 },
 "Office_Asset_Kit/Assets/MM00042-Keyboard/SM_MM00042-Keyboard_fbx.uasset": {
 "bytes": 687830,
@@ -16919,6 +18247,94 @@
 "bytes": 160113446,
 "sha256": "83c8770ab002e440186d1899978b8be620a7994bf751701bfd1d13c4e8058b37"
 },
+"ShockWaves/FX/NE_Charging.uasset": {
+"bytes": 325134,
+"sha256": "2f12f57a9a7b67fb4c6c53343ae8fb7431375704526c1ed13e70e9c114bd8aa8"
+},
+"ShockWaves/FX/NE_Core.uasset": {
+"bytes": 370462,
+"sha256": "fb05cef889714db1ee28724b354b1aec853e070b21b0659f07d0bf0d8121b58e"
+},
+"ShockWaves/FX/NE_Distortion.uasset": {
+"bytes": 168261,
+"sha256": "0e2a2672907b577536daedb7642a43ad5508468e2ba6f93d47a65c8dcd7e2ff1"
+},
+"ShockWaves/FX/NE_Lead.uasset": {
+"bytes": 324125,
+"sha256": "f5d9eec853fbbf45f7608a4f4cf6cd444f8f18761de95162a55c9b53d47efe0d"
+},
+"ShockWaves/FX/NE_Ring.uasset": {
+"bytes": 269060,
+"sha256": "1402e2ab6d55bf25b563aaffcc280650694fefa0d57997da0d310130db3a7a4b"
+},
+"ShockWaves/FX/NE_Smoke.uasset": {
+"bytes": 480158,
+"sha256": "a364f4323a3c94829defa3f5fc246cd8f1c2facd74ee8f0f18b1ca0cd0fa92c5"
+},
+"ShockWaves/FX/NE_Wave.uasset": {
+"bytes": 742355,
+"sha256": "44d57be935c74585fb7d9533f3bed133498537cd9d22a74cced154996f60137a"
+},
+"ShockWaves/FX/NE_Wave_Lights.uasset": {
+"bytes": 559204,
+"sha256": "87853f91c69adb859f0ea6e66e78aabed70b29f9e5bdae1bfdc9802594e81d34"
+},
+"ShockWaves/FX/NS_ShockWave_02.uasset": {
+"bytes": 2032156,
+"sha256": "7898436bdd71d483f152060260d416844e0ca0b9471cd80a449790ce5d164433"
+},
+"ShockWaves/FX/NS_ShockWave_03.uasset": {
+"bytes": 1509029,
+"sha256": "d864b034b04ebb3fa4bf12a3f6214865b9f4bfbb6d5056f8883325a962ff5c30"
+},
+"ShockWaves/FX/NS_ShockWave_04.uasset": {
+"bytes": 722244,
+"sha256": "885a465cb2a95e33c20cf6cb5bf0ccf4149c9dbbada417391bef28ec198167d0"
+},
+"ShockWaves/Materials/MI_CircleSoft.uasset": {
+"bytes": 68934,
+"sha256": "033380d40e4f0a797e507466b16d288f83069050021e74e43b182bcd8760ec36"
+},
+"ShockWaves/Materials/MI_Ring.uasset": {
+"bytes": 75995,
+"sha256": "86d3f8eb720f264f232339ee77507fc88a5749d6bbb1fe99f6a070f52ae35021"
+},
+"ShockWaves/Materials/M_Distortion.uasset": {
+"bytes": 86688,
+"sha256": "edb50d7a9cb7355b82b4fa5f847784f94a08563f19d128ea27326bff225c610f"
+},
+"ShockWaves/Materials/M_ShockWave_Master.uasset": {
+"bytes": 74168,
+"sha256": "d12bb0589dfa6d28e9119fa6db707517ff93f8fbd433030784e0e7ea9eaf6e4d"
+},
+"ShockWaves/Materials/M_Smoke.uasset": {
+"bytes": 83690,
+"sha256": "a1e68bb7cdb7ea23cb22d04869c7f2948c8034e938b6b69f15cc710fa8a24468"
+},
+"ShockWaves/Meshes/SM_Basic_Sphere.uasset": {
+"bytes": 135890,
+"sha256": "03f6caf8bbff162f9aa00439f519d2ab88af668a091e52504cf94aeeac604ada"
+},
+"ShockWaves/Textures/T_Circle_Rough.uasset": {
+"bytes": 1133498,
+"sha256": "68038f3189cc48aafbf2fb2ecf3c090cba3c5fee28b199ba7e139302202714ec"
+},
+"ShockWaves/Textures/T_Circle_Soft_Diffuse.uasset": {
+"bytes": 99783,
+"sha256": "0cb86f19d4bdce7c7e9404aafc180cccc2dab075ba26a76c956bee83bc7a536c"
+},
+"ShockWaves/Textures/T_Noise_Soft.uasset": {
+"bytes": 10682647,
+"sha256": "c6287dc87c9ca7cd9876a307e1bc8dd36856fe8ec6b9d67c208ba8ddac248f46"
+},
+"ShockWaves/Textures/T_Noise_Soft_Normal.uasset": {
+"bytes": 44607930,
+"sha256": "2bd10a418a0e94a8ac7fb4d625f8cb55ff38ce9b04383163dfd52ad094a86f54"
+},
+"ShockWaves/Textures/T_Smoke_Flipbook_01.uasset": {
+"bytes": 3176958,
+"sha256": "9120d2f86c6c228d56428b250f3a97da4289f0a0dc04bac32aaa1fbfc94f7656"
+},
 "ShopsAndRestaurants/Assets/Foliage/Fern_01_FoliageType.uasset": {
 "bytes": 7398,
 "sha256": "03caeb0301a60f65f1cc04c38b912f5ded4242654a8b7c91043b3dfbf9a974fc"
@@ -20923,6 +22339,1158 @@
 "bytes": 555837,
 "sha256": "f0e9c5d83034173fb9bfd54ca9f5d273ecf9c8fdf0fe83143e5e19c1d74b76d3"
 },
+"StylizedShieldsVol1/Materials/Mi_Bubble_01.uasset": {
+"bytes": 8841,
+"sha256": "8519cabda20eb78d37d04510e213a2c8ea71c6f8fe8f1ffaa763147c399f4b86"
+},
+"StylizedShieldsVol1/Materials/Mi_CircleAB_01.uasset": {
+"bytes": 18284,
+"sha256": "a6635bceb0257cffda784f05524fd2afdd1cb87a157725fee898e77ebcc7e8d4"
+},
+"StylizedShieldsVol1/Materials/Mi_CircleAB_02.uasset": {
+"bytes": 9521,
+"sha256": "7ad417999b11e81df58814fabf172a904aa9f9aade5df4af69ff9f29dc18ca79"
+},
+"StylizedShieldsVol1/Materials/Mi_CircleAB_03.uasset": {
+"bytes": 18944,
+"sha256": "50b85b5b4c66635995553e7248b0f64b153485fcf47d13ef6efdd5d6f31453b9"
+},
+"StylizedShieldsVol1/Materials/Mi_CircleAB_04.uasset": {
+"bytes": 19275,
+"sha256": "f87bf406fda383aed7af4a902485daee99345b919792d4b7e3ee8b615074c3ca"
+},
+"StylizedShieldsVol1/Materials/Mi_CircleAB_05.uasset": {
+"bytes": 19353,
+"sha256": "8119f65419be4f4ac66b4753dddf31f8518dab18b107a3d520ea842ad8d52811"
+},
+"StylizedShieldsVol1/Materials/Mi_CircleAB_06.uasset": {
+"bytes": 19404,
+"sha256": "70ebe0e5eb18e5e7195284f6f52aaa7af48353c2ce8c45ff1ad6c638b0777aea"
+},
+"StylizedShieldsVol1/Materials/Mi_CircleAB_07.uasset": {
+"bytes": 19356,
+"sha256": "384f295d48bdb17ed8d98e757961c35743abc656eae036559324aa5fa41ec9ee"
+},
+"StylizedShieldsVol1/Materials/Mi_CircleAB_08.uasset": {
+"bytes": 19396,
+"sha256": "f2c6c9033efe74d53f1ee235b3aad6be098183e05e90f2e272d63163bdf34e1a"
+},
+"StylizedShieldsVol1/Materials/Mi_CircleAB_09.uasset": {
+"bytes": 19472,
+"sha256": "704187bff7ad093c08599b89e0493e1a2abcf4784f909bd42cb62fadd17939c2"
+},
+"StylizedShieldsVol1/Materials/Mi_CircleAB_10.uasset": {
+"bytes": 18925,
+"sha256": "0c626ce87adace657e3006831ad6686862ca8bc3702195491f3116030aa977ee"
+},
+"StylizedShieldsVol1/Materials/Mi_CircleAB_11.uasset": {
+"bytes": 18435,
+"sha256": "a237ba78da148918c62045ff1b3500a5140b73b266f563710205320fd8da8edf"
+},
+"StylizedShieldsVol1/Materials/Mi_CircleAB_12.uasset": {
+"bytes": 19368,
+"sha256": "496889b891b1176dff46c200ca68bd7ae09fb2afcb995ab83e86f6049b98bfd5"
+},
+"StylizedShieldsVol1/Materials/Mi_CircleAB_13.uasset": {
+"bytes": 19177,
+"sha256": "6d5e33f83aa51429f253dd7f83e6821adfe11d10e1d809a3897eb961b68c8301"
+},
+"StylizedShieldsVol1/Materials/Mi_CircleAB_14.uasset": {
+"bytes": 18988,
+"sha256": "d6d3c4f09e6c37fe67619a94c3699d91b74dcc7ae3bd22528b9b3d9bea9a7e65"
+},
+"StylizedShieldsVol1/Materials/Mi_CircleAB_15.uasset": {
+"bytes": 18157,
+"sha256": "fc08658c8f10cc0d596c5ad6cc1398448384c65a9e07f222ad4aa3cfc4de9b35"
+},
+"StylizedShieldsVol1/Materials/Mi_CircleAB_16.uasset": {
+"bytes": 18999,
+"sha256": "d689e60065ef1deb6306da0016b90e94818c8573654915f17d0c5d71ac514ce9"
+},
+"StylizedShieldsVol1/Materials/Mi_CircleAB_17.uasset": {
+"bytes": 19599,
+"sha256": "b8322108473c07f8d9a6fd0939b9c32de62cbc962e25d2e303cb7d2d090b8408"
+},
+"StylizedShieldsVol1/Materials/Mi_CircleAB_18.uasset": {
+"bytes": 18939,
+"sha256": "b0dd92ef15c66f01f564342212ac67df4532e69e525da0f2ccf9bf70c9b56bc9"
+},
+"StylizedShieldsVol1/Materials/Mi_Debris_01.uasset": {
+"bytes": 12980,
+"sha256": "dea4c6b70378b3b5157156c49f3798bdedf9fce9047375d0280cb2c3f89fb1e6"
+},
+"StylizedShieldsVol1/Materials/Mi_Drops_01.uasset": {
+"bytes": 21831,
+"sha256": "78ebc00593a7000657e42a63c1cd6a689e144f03d5f98a24183e00704a019add"
+},
+"StylizedShieldsVol1/Materials/Mi_Flames_01.uasset": {
+"bytes": 20073,
+"sha256": "40348014c476b76a1735898bf94b00e7ebf971468f53ebcadb15f20bcb4c1312"
+},
+"StylizedShieldsVol1/Materials/Mi_Flare_01.uasset": {
+"bytes": 8324,
+"sha256": "e4d4148bf8fbaba0738e31856ede91ca23453d44d2178d28440bf4e5c591297b"
+},
+"StylizedShieldsVol1/Materials/Mi_LensFlare_01.uasset": {
+"bytes": 14377,
+"sha256": "13e29416fce3968927de0aef63f3b712be501e013f44f2a23fafdb8679d03536"
+},
+"StylizedShieldsVol1/Materials/Mi_RingCosmic_01.uasset": {
+"bytes": 18395,
+"sha256": "ca5011893c4dc401fb69aa98b606b3dd872e7febedb1aea76a843f4659d1165b"
+},
+"StylizedShieldsVol1/Materials/Mi_Smoke_01.uasset": {
+"bytes": 19290,
+"sha256": "9bbe46b22f6270dfb1a75b896e096926d016661bed04aeed6ab1020ec29c398c"
+},
+"StylizedShieldsVol1/Materials/Mi_Sparks_01.uasset": {
+"bytes": 8222,
+"sha256": "e765feebc22eecbe0d6d21c6021ccfb74ed7d61a65a9ba6c8d751d3b3399ca82"
+},
+"StylizedShieldsVol1/Materials/Mi_SphereBlood_01.uasset": {
+"bytes": 16118,
+"sha256": "339b4cb62013b9590782948079dac2dd44199a7e45b1d12990b2b5d35fb9f4d7"
+},
+"StylizedShieldsVol1/Materials/Mi_SphereBlood_02.uasset": {
+"bytes": 17558,
+"sha256": "0c70a56758e98affca22031a39725620ed545ec860ad05e5b1ee67ef156eb6e0"
+},
+"StylizedShieldsVol1/Materials/Mi_SphereCosmic_01.uasset": {
+"bytes": 21560,
+"sha256": "3e1a245e481ff0597e371c9450936a2542c968edf00249b809e82683f89b81d3"
+},
+"StylizedShieldsVol1/Materials/Mi_SphereCosmic_02.uasset": {
+"bytes": 21541,
+"sha256": "2cfb2f4e660070f646bdd6bcbd5d34fc41f88af2bf3df1f289e4162888e21d66"
+},
+"StylizedShieldsVol1/Materials/Mi_SphereCosmic_03.uasset": {
+"bytes": 18254,
+"sha256": "c52889eb90b645a5e9cec3f1de819bc05f20c2209a80919d2cdba1c34db0073a"
+},
+"StylizedShieldsVol1/Materials/Mi_SphereFire_01.uasset": {
+"bytes": 17645,
+"sha256": "c7036b1a728f79ef4f7a99f6670b9075efd113207b2f0dc77a3ccb24edcd2090"
+},
+"StylizedShieldsVol1/Materials/Mi_SphereFire_02.uasset": {
+"bytes": 20987,
+"sha256": "d768050d3c1170a9f3ac0e7af14f901a374d8386a0ca9be8bbf0e99c775821cf"
+},
+"StylizedShieldsVol1/Materials/Mi_SphereHoly_01.uasset": {
+"bytes": 18857,
+"sha256": "6425f8ba730d9f55e196828aa17694056022dd741f2566ee6c59672d61e19858"
+},
+"StylizedShieldsVol1/Materials/Mi_SphereHoly_02.uasset": {
+"bytes": 21290,
+"sha256": "730d526690bd49085eceaf43c00271fad145b475a81d5e86750c223ca98015bd"
+},
+"StylizedShieldsVol1/Materials/Mi_SphereHoly_03.uasset": {
+"bytes": 23933,
+"sha256": "3bfb9680e6c6ab21b3e93c0bd774c80bddb3f765c0ea3591364c42324035fc56"
+},
+"StylizedShieldsVol1/Materials/Mi_SphereIce_01.uasset": {
+"bytes": 20360,
+"sha256": "de171c3cd9b17bcfae39c70886a8cccd6ffd702de5a3b0b41369ef5de787ae77"
+},
+"StylizedShieldsVol1/Materials/Mi_SphereIce_02.uasset": {
+"bytes": 20512,
+"sha256": "247d97b5591987e30cdc9ef33201fe46a1f272b71184eed625251c9952c93a10"
+},
+"StylizedShieldsVol1/Materials/Mi_SphereIce_03.uasset": {
+"bytes": 19722,
+"sha256": "fc39de2d0885ae4c85054b7b503aeb963feb47ca5b233f60c5241a9800998d4c"
+},
+"StylizedShieldsVol1/Materials/Mi_SphereLight_01.uasset": {
+"bytes": 22093,
+"sha256": "6094395eeff9ab97beecbdd3310ca1d2a38d6087e096b2b784f629092bdf0715"
+},
+"StylizedShieldsVol1/Materials/Mi_SphereLight_02.uasset": {
+"bytes": 21353,
+"sha256": "6fc4beae79e4e5a560ae7ee30d219137ba4ae49834d4d507e3145129258ec47e"
+},
+"StylizedShieldsVol1/Materials/Mi_SphereLight_03.uasset": {
+"bytes": 20661,
+"sha256": "b73d063d0bb654b4cfbe1be2bb69aa9df415125afda73364035706d45345751b"
+},
+"StylizedShieldsVol1/Materials/Mi_SpherePoison_01.uasset": {
+"bytes": 18551,
+"sha256": "4a99fc12da9189ccc19be4f12f4705fbc66281eb85439fd1da8e8cec30a8c19b"
+},
+"StylizedShieldsVol1/Materials/Mi_SpherePoison_02.uasset": {
+"bytes": 20071,
+"sha256": "13cf93953aad6e28e38f453d730d072d2a920b686ec68b95ac6fd8413ff55926"
+},
+"StylizedShieldsVol1/Materials/Mi_SphereRock_01.uasset": {
+"bytes": 18913,
+"sha256": "8f9865e744b510c292b9d6d0c9fdac0434352c222cd1a3a807120ec78ef8676e"
+},
+"StylizedShieldsVol1/Materials/Mi_SphereRock_02.uasset": {
+"bytes": 17538,
+"sha256": "1ca7fc70563bead3c5ffa51114d18fdbd5da4d1dcb56031227d89a2c6a02f913"
+},
+"StylizedShieldsVol1/Materials/Mi_SphereShadow_01.uasset": {
+"bytes": 19146,
+"sha256": "7b08011f7a0dc864d1fb102c5c3bd3a674dd30722164b1499ae602aad1db6350"
+},
+"StylizedShieldsVol1/Materials/Mi_SphereShadow_02.uasset": {
+"bytes": 20230,
+"sha256": "0732ec53b36c60d5812b6b59071f01d6599965ae9fc0f803af9e6b7e3b436fc1"
+},
+"StylizedShieldsVol1/Materials/Mi_SphereShadow_03.uasset": {
+"bytes": 24923,
+"sha256": "a9064e21f231dc4a3812f26549708a4c34f5ec2dbe6446c3d2bdf14075f26008"
+},
+"StylizedShieldsVol1/Materials/Mi_SphereWaterPure_01.uasset": {
+"bytes": 15869,
+"sha256": "ebac12df0dd2d5eabdf0d67afe628bc6e5f2c91b95628da56a779420db4cc9e8"
+},
+"StylizedShieldsVol1/Materials/Mi_SphereWaterPure_02.uasset": {
+"bytes": 19527,
+"sha256": "ea6898686cb324e1a22dda0d0f8eb070a37f481f70dd4194167d27e7f526ed30"
+},
+"StylizedShieldsVol1/Materials/Mi_SphereWind_01.uasset": {
+"bytes": 19587,
+"sha256": "76911336d9f0c5d93ab63182331d9b2bdd68171549185c087c9ba60caad1a8cb"
+},
+"StylizedShieldsVol1/Materials/Mi_SphereWind_02.uasset": {
+"bytes": 20587,
+"sha256": "2d855667b98f3227b85d1a98fc822074efc3848c6dcab146e4586a252e891520"
+},
+"StylizedShieldsVol1/Materials/Mi_TorusBlood_01.uasset": {
+"bytes": 17726,
+"sha256": "69125973d5f15350b65cf557145a5ddbecc814c8f4f5a41f5e289d7726dadba6"
+},
+"StylizedShieldsVol1/Materials/Mi_TorusFire_01.uasset": {
+"bytes": 20169,
+"sha256": "a257cf3bc4b62af8c1ad457e670260a73da72b4823655399fef820b7876c0418"
+},
+"StylizedShieldsVol1/Materials/Mi_TorusPoison_01.uasset": {
+"bytes": 21846,
+"sha256": "e95df1a64f91d923afbdcc192637b741a92114203de9076d6fa4add26fc577d0"
+},
+"StylizedShieldsVol1/Materials/Mi_TorusShadow_01.uasset": {
+"bytes": 17691,
+"sha256": "93d4cd3175951d3acd5124149bbe1c5f6dd189906950c61703d4f280487491cc"
+},
+"StylizedShieldsVol1/Materials/Mi_TorusWater_01.uasset": {
+"bytes": 15032,
+"sha256": "b7e64c074ab5a3ecab44a108161aac0fa72efccc1798b3161b84ba0a58891564"
+},
+"StylizedShieldsVol1/Materials/Mi_TorusWind_01.uasset": {
+"bytes": 21331,
+"sha256": "21b988e4d7b3e08d50ffdaf9340c6178ac2c99c0ffad68bf127a20adf8c523c7"
+},
+"StylizedShieldsVol1/Materials/Mi_Wind_01.uasset": {
+"bytes": 21934,
+"sha256": "db02b14b00657aed3f4cbf1e384b311f0b2c0389151be6f0ef911bcab83ab610"
+},
+"StylizedShieldsVol1/Materials/Originals/M_Complex.uasset": {
+"bytes": 69431,
+"sha256": "f2fa0b006a4f957f4091ebcc4debb49adf90a562dc75e23c6c806af77f816f8a"
+},
+"StylizedShieldsVol1/Materials/Originals/M_ComplexSlash_01.uasset": {
+"bytes": 82661,
+"sha256": "fc7aabe293922606ab4edaf16fea9aaceb45e63b4606e9be57acf43f5ba13b95"
+},
+"StylizedShieldsVol1/Materials/Originals/M_Simple.uasset": {
+"bytes": 30580,
+"sha256": "f13497362db733cc89d5c079d8d97996c763d0b6214cd88e3f17690a7b404894"
+},
+"StylizedShieldsVol1/Models/SM_CircleSmooth_02.uasset": {
+"bytes": 36225,
+"sha256": "06b42b0f9989312ec67a12ff12d62abd5929134d14af6fa96b697f4e29436811"
+},
+"StylizedShieldsVol1/Models/SM_Ring_01.uasset": {
+"bytes": 19085,
+"sha256": "af36c083bda35206019b532ea5e797ff1293549ee26f8bc1286e5f42862eba4b"
+},
+"StylizedShieldsVol1/Models/SM_Sphere_01.uasset": {
+"bytes": 34108,
+"sha256": "7c885af7fc9c0614f16fa6b0d86b3d98af2c1dfc3a4b375fe22f3f863839b747"
+},
+"StylizedShieldsVol1/Models/SM_Swirl_05.uasset": {
+"bytes": 37534,
+"sha256": "0ea2cfc4558ec92f93a1c7f70db1bf6f95d6a94b47d048e03a04890fbf8a3d10"
+},
+"StylizedShieldsVol1/Models/SM_Torus_01.uasset": {
+"bytes": 22391,
+"sha256": "47a494b78eeefd32af0ffa8ef1cf633da1f0be4c5a043dc83beb06bc7e5eaf0e"
+},
+"StylizedShieldsVol1/Particles/NiagaraSystems/NS_Shield_Blood_01.uasset": {
+"bytes": 2055821,
+"sha256": "3c68ff44fa82bcd90029d4714e1730364807edf251476b959bfd7db8c2ebf2e0"
+},
+"StylizedShieldsVol1/Particles/NiagaraSystems/NS_Shield_Cosmic_01.uasset": {
+"bytes": 1927732,
+"sha256": "f015a86e30e73f1cb8d983517f04e7058bf2dfd0b97fa2e05a0e363060f17e72"
+},
+"StylizedShieldsVol1/Particles/NiagaraSystems/NS_Shield_Fire_01.uasset": {
+"bytes": 2234226,
+"sha256": "96f1125b64985085f43fb1d76f12bf63f98499a819984413b59fb1523ae9002b"
+},
+"StylizedShieldsVol1/Particles/NiagaraSystems/NS_Shield_Holy_01.uasset": {
+"bytes": 1928499,
+"sha256": "66b8f60fe68a35f249b03266ace3efa5f491329589bd298bd4fd1ff8600211bc"
+},
+"StylizedShieldsVol1/Particles/NiagaraSystems/NS_Shield_Ice_01.uasset": {
+"bytes": 2506640,
+"sha256": "64c7c57780e394f116b1f2469d3504eab7faaf28ed40983390678639e56d94cf"
+},
+"StylizedShieldsVol1/Particles/NiagaraSystems/NS_Shield_Light_01.uasset": {
+"bytes": 1974445,
+"sha256": "ba06820bfe3012bb8f6d91fc609813e740f6a281c275c137b9b427e7554d63ca"
+},
+"StylizedShieldsVol1/Particles/NiagaraSystems/NS_Shield_Poison_01.uasset": {
+"bytes": 1986597,
+"sha256": "52bb3666f67e18a17db451e533ea2d39a84e9d17336d82b1213f41e56833d7ae"
+},
+"StylizedShieldsVol1/Particles/NiagaraSystems/NS_Shield_Rock_01.uasset": {
+"bytes": 2515243,
+"sha256": "60c17ea17c4e9ded19d759acfbba8b0d49d0817cbb3bf76dd98c29d7bb2200bf"
+},
+"StylizedShieldsVol1/Particles/NiagaraSystems/NS_Shield_Shadow_01.uasset": {
+"bytes": 1904504,
+"sha256": "e12ee86507899f9979f5f99688c8a0e1d1f1c208d68b5fc2122dc0d4b0640e5d"
+},
+"StylizedShieldsVol1/Particles/NiagaraSystems/NS_Shield_Water_01.uasset": {
+"bytes": 2251333,
+"sha256": "2048375dfe386c300e25017b91593b9e0d267aad964461c34d65ffeae55d1a4a"
+},
+"StylizedShieldsVol1/Particles/NiagaraSystems/NS_Shield_Wind_01.uasset": {
+"bytes": 1933802,
+"sha256": "57a42b8edd9768ea058ce9c6c839c2ddb660ff1ac799ec02737f47bbf14ac70a"
+},
+"StylizedShieldsVol1/Textures/Gradients/T_Beam_02.uasset": {
+"bytes": 437341,
+"sha256": "393129c19178cda8437e24254de8ea23efa093cf2f63845d2f4d2a898bc54d1d"
+},
+"StylizedShieldsVol1/Textures/Gradients/T_DiscoTime_02.uasset": {
+"bytes": 88242,
+"sha256": "f33dd09f5e8ca399da53748d2a920cddc6376cb8c9b46b9953df921d2fbdd6e3"
+},
+"StylizedShieldsVol1/Textures/Gradients/T_FullWhite.uasset": {
+"bytes": 34393,
+"sha256": "10d292c368ed0d1b56ab09e4052fddec5e3809d9f5a4f2f6bb09f45c1d00b19d"
+},
+"StylizedShieldsVol1/Textures/Gradients/T_Glow_02.uasset": {
+"bytes": 2440486,
+"sha256": "d7895929233edff48ea584e188070e61e7ddee327606e5bbb1161ea23e1c54b1"
+},
+"StylizedShieldsVol1/Textures/Gradients/T_Gradient03.uasset": {
+"bytes": 25226,
+"sha256": "dba6ca1330c2c15218637e2ca91d148971dfe32d2c74ee98769a06ea4d151345"
+},
+"StylizedShieldsVol1/Textures/Gradients/T_GradientCenter01Clamp_02.uasset": {
+"bytes": 378365,
+"sha256": "ed389d72044f766f508c9678355794d3eb271f62e3e6888609397e7fff22c568"
+},
+"StylizedShieldsVol1/Textures/Gradients/T_GradientIce_01.uasset": {
+"bytes": 88035,
+"sha256": "9def42a5f8b3cb8e5892212b814dee936fcd84e81808ab74b4118084abddaae5"
+},
+"StylizedShieldsVol1/Textures/Gradients/T_GradientInverse_01.uasset": {
+"bytes": 87395,
+"sha256": "3b057f2f44f7f6bdcd5b221993e858c369163ed088b1c231108c00343b4e6978"
+},
+"StylizedShieldsVol1/Textures/Gradients/T_GradientNonWarped_01.uasset": {
+"bytes": 700234,
+"sha256": "6017ebf3a4ce774a8e9dc88515c695fa7898fc5bbe1f7a9e4d77e05d08ef0fbe"
+},
+"StylizedShieldsVol1/Textures/Gradients/T_GradientWarped_02_clamp.uasset": {
+"bytes": 2923989,
+"sha256": "03334faf45416a476c002a7973c0d3adc9598a266d488b5646a8ede709007814"
+},
+"StylizedShieldsVol1/Textures/Gradients/T_Gradient_12_Clamp.uasset": {
+"bytes": 12497,
+"sha256": "1e03bfc6181aae8fe7e1abb2f3bfbe7c67de3be115cd4bc0d1ec5cc7a594c4db"
+},
+"StylizedShieldsVol1/Textures/Gradients/T_SmokeTrail_01.uasset": {
+"bytes": 788611,
+"sha256": "d5942d680fb66b77cebb8eb2715ef03955836811ad0955a9674f4502f8471ece"
+},
+"StylizedShieldsVol1/Textures/Noises/T_Anisotropic_01.uasset": {
+"bytes": 878937,
+"sha256": "7566c5035632a3a1d2f8c662d11e95fe0614ed4ee0a56f1a99aac7bacc209b27"
+},
+"StylizedShieldsVol1/Textures/Noises/T_Cosmic_01.uasset": {
+"bytes": 912953,
+"sha256": "16edc503c88859d3ec9073bd7c3223c0a1be2a8a92757f3092a8f7a2521036a0"
+},
+"StylizedShieldsVol1/Textures/Noises/T_Cosmic_03.uasset": {
+"bytes": 14296917,
+"sha256": "2fbab352679319bb2de11069c24b108a9ff104fa9728e4c7b840048d1decdabb"
+},
+"StylizedShieldsVol1/Textures/Noises/T_Crystal_06.uasset": {
+"bytes": 3273342,
+"sha256": "cb725c69402268eedb142ed18282f4fb11fa7e6e096553f3d1291d78b5de8ab1"
+},
+"StylizedShieldsVol1/Textures/Noises/T_Crystal_10.uasset": {
+"bytes": 2115169,
+"sha256": "d5349b7a4ab143972ba23b8da476267c5963f582e7699b3a05b725319c60464e"
+},
+"StylizedShieldsVol1/Textures/Noises/T_Crystal_11.uasset": {
+"bytes": 5778571,
+"sha256": "11da2740b9729e4a1a4abe401e926d0a07b587db1fcde2344b976425927c7735"
+},
+"StylizedShieldsVol1/Textures/Noises/T_FireNoise_01.uasset": {
+"bytes": 240514,
+"sha256": "bf403d28b6d60e1a3a275ce8de8ceb38e82825a4b5085ce810923fa8ee196d24"
+},
+"StylizedShieldsVol1/Textures/Noises/T_Noise08.uasset": {
+"bytes": 267514,
+"sha256": "778d0108b6eba2dc82e6324c0064abc1dd3ceb8c7cdd2f019dd7313931866f3c"
+},
+"StylizedShieldsVol1/Textures/Noises/T_Noise08_.uasset": {
+"bytes": 1324839,
+"sha256": "44dd260941a04ad57d4e70320faf590266092a589a26e2083815886f85dae21b"
+},
+"StylizedShieldsVol1/Textures/Noises/T_Noise08_02.uasset": {
+"bytes": 1181131,
+"sha256": "8de30cd818f7da742573dc79ce1d3541dc91132b9a04c5c37ec9f6fcb8ca4272"
+},
+"StylizedShieldsVol1/Textures/Noises/T_Noise08_2.uasset": {
+"bytes": 134857,
+"sha256": "7e93d6394d8e52094b94e9038619ffab00925bfd4ebe299cce2c931a317bba32"
+},
+"StylizedShieldsVol1/Textures/Noises/T_Noise10.uasset": {
+"bytes": 2363276,
+"sha256": "41c98203351b06a8db8f8901a1219dbeeac9ae49acadc0e4e35308f07ec32240"
+},
+"StylizedShieldsVol1/Textures/Noises/T_Noise16.uasset": {
+"bytes": 1513064,
+"sha256": "151c4d6b18ec841288181cc3939f709258a77738acad44c4b820d7e9aab50572"
+},
+"StylizedShieldsVol1/Textures/Noises/T_NoiseFlamy_03.uasset": {
+"bytes": 833028,
+"sha256": "bf8098e24faef0e892f52943fc5dd313c2cb977f6b661bd8280281f963c88332"
+},
+"StylizedShieldsVol1/Textures/Noises/T_Noise_02.uasset": {
+"bytes": 879546,
+"sha256": "b5359f636f6fbe8c89618b43d74c44abc99dc36d4258a0f526cb2139fad34ad5"
+},
+"StylizedShieldsVol1/Textures/Noises/T_Normal_10_PNG.uasset": {
+"bytes": 647439,
+"sha256": "9a26e752f672a4402b96d9025e1a0e1102f7eae239c2a12ff710064e845f5ce6"
+},
+"StylizedShieldsVol1/Textures/Noises/T_PerlinSoftAlpha_01.uasset": {
+"bytes": 4626485,
+"sha256": "ffbac709029f65b5a54950b1d0f22f2367996988244310ddd48369af9c1656e8"
+},
+"StylizedShieldsVol1/Textures/Noises/T_PerlinStrong_01.uasset": {
+"bytes": 926035,
+"sha256": "73db685efd1ce359c3abad1eb69a2886c4ecafe6098067a71a4df66bbbc791f9"
+},
+"StylizedShieldsVol1/Textures/Noises/T_Perlin_01.uasset": {
+"bytes": 871607,
+"sha256": "eca873dfc242dd4a087cf61103364622dc4bb48287f60f9d3cde23cd0608e1a0"
+},
+"StylizedShieldsVol1/Textures/Noises/T_RadialAnisotropic_01.uasset": {
+"bytes": 5189176,
+"sha256": "a2bed517309f814c06ede43c754b7748f7f51e617639c9f8c739aaf3bc7faccf"
+},
+"StylizedShieldsVol1/Textures/Noises/T_Voronoi01.uasset": {
+"bytes": 825228,
+"sha256": "deb63451fac9359bd8e8e8cf653117355d32835b1e57f0f354636d23fa3e65e5"
+},
+"StylizedShieldsVol1/Textures/Noises/T_Voronoi02.uasset": {
+"bytes": 698513,
+"sha256": "05b8120a915a165dc86132cfd09e7584f372ef51328c241ac5377d35d593df9f"
+},
+"StylizedShieldsVol1/Textures/Noises/T_WavyFluid_01.uasset": {
+"bytes": 1058588,
+"sha256": "d0579b4c648c5eb4d834e8534e90ece49af3a4b5259b5038b76b57d5f0019112"
+},
+"StylizedShieldsVol1/Textures/Noises/T_Wind_01.uasset": {
+"bytes": 1754253,
+"sha256": "5d6f06d63c7ce5be60a39d6c5db2c5aa818401e6ef964e1817e0b817203f4544"
+},
+"StylizedShieldsVol1/Textures/Noises/T_Wisps_02.uasset": {
+"bytes": 924731,
+"sha256": "be8fb6309e1bc79a554e4f812d33a144d8fc357a4e0a104be030ef7cbc9a77c9"
+},
+"StylizedShieldsVol1/Textures/Sprites/T_AoE_Indicator_01.uasset": {
+"bytes": 1904939,
+"sha256": "3d4a938fefd134331c0588bc30d7260c407002b6b9539bd7abb2637e5231a264"
+},
+"StylizedShieldsVol1/Textures/Sprites/T_Bubble_01.uasset": {
+"bytes": 1515463,
+"sha256": "17c4c14ffdae7b3a8a5e79034245aa4a85ab6a5eaa58b063a4700cd053d23126"
+},
+"StylizedShieldsVol1/Textures/Sprites/T_Circle18.uasset": {
+"bytes": 214630,
+"sha256": "66f6579288ba90dc8b06c8d372de048763732af1a593f36449be8cccca13404a"
+},
+"StylizedShieldsVol1/Textures/Sprites/T_Circle_02.uasset": {
+"bytes": 3365991,
+"sha256": "79f57285f6c57e702c7b27ee04cf50dea719df9cba4563dbcf58f2f4de25f93a"
+},
+"StylizedShieldsVol1/Textures/Sprites/T_Debris_01.uasset": {
+"bytes": 250963,
+"sha256": "ec54e09820b0aad941fdb66ccdb227d4c0f5fc33a3a9abd40307609a2b2feeb8"
+},
+"StylizedShieldsVol1/Textures/Sprites/T_Ghost_01.uasset": {
+"bytes": 447378,
+"sha256": "ab37092eac5f8e1defa5d8552c6f6f50c46fb1b156f2d179d1b5195143e2b244"
+},
+"StylizedShieldsVol1/Textures/Sprites/T_LensFlareChromatic_01.uasset": {
+"bytes": 8152203,
+"sha256": "8c87cafd02d4571f1667b65d6260ec0403a0c8c37efd01e9d0e5d7b0c64c4cd6"
+},
+"StylizedShieldsVol1/Textures/Sprites/T_LightRay_01.uasset": {
+"bytes": 295277,
+"sha256": "538fd1e1832816c769e293b346588ab7dcc0e2d5a36ff74e6c8dac90e83b49d2"
+},
+"StylizedShieldsVol1/Textures/Sprites/T_SmokeSheet_01.uasset": {
+"bytes": 1128134,
+"sha256": "65cda3818a798e72428d019d68360c98e2d821958c58377a728d45caa9e3389b"
+},
+"StylizedShieldsVol1/Textures/Sprites/T_SmokeSheet_04.uasset": {
+"bytes": 5679426,
+"sha256": "98b1cfedbeba47489655c6850f2995861459e7864b6c2450a4927d046bf02357"
+},
+"StylizedShieldsVol1/Textures/Sprites/T_WaterDropAlpha_04.uasset": {
+"bytes": 409521,
+"sha256": "9396a5aa05a197fa6bcb0c9c48a7c74eadd2d971d56e89129f31da6626a803d4"
+},
+"StylizedSlashesV2/Materials/Mi_Ghost_01.uasset": {
+"bytes": 12390,
+"sha256": "c657256b7e5b06e3fb5e3975cb03b6c55de51bb31e0eb32a65445ff61417d377"
+},
+"StylizedSlashesV2/Materials/Mi_Glow_01.uasset": {
+"bytes": 11943,
+"sha256": "ee3f8b7ae98a1c0f1b725d0a09d4a0456cdbd0115490dcf913a5a68655f6a773"
+},
+"StylizedSlashesV2/Materials/Mi_Impact_01.uasset": {
+"bytes": 13250,
+"sha256": "3d2c704885751c10e0a13fe5919c26f9decc549f7a0dd6f01ef82e2c508ec6a0"
+},
+"StylizedSlashesV2/Materials/Mi_Impact_02.uasset": {
+"bytes": 12217,
+"sha256": "25df08df8e9421c474b627e2780d5973650f970ea46dab468ddc1353ee9b9856"
+},
+"StylizedSlashesV2/Materials/Mi_Impact_06.uasset": {
+"bytes": 11520,
+"sha256": "a44737988d7ece6a7da9cc8005282ba315a14d487974dccc4c9990beb679ae50"
+},
+"StylizedSlashesV2/Materials/Mi_Impact_07.uasset": {
+"bytes": 14420,
+"sha256": "de81e79ab8faa997839d820dda79ca76c14a9b99bc1d5a76cb0b2643fbd4d683"
+},
+"StylizedSlashesV2/Materials/Mi_Wind_02.uasset": {
+"bytes": 25179,
+"sha256": "912016b2d2b543d9bd285b2df54f6a25c5806899197fdb8bb4551c0ce5465355"
+},
+"StylizedSlashesV2/Materials/Originals/MF_SubUVFade.uasset": {
+"bytes": 20874,
+"sha256": "f44fbe6ddba903fe0308d290e6e3ef44c1e9ea8be88d6d03169c77dec6483798"
+},
+"StylizedSlashesV2/Materials/Originals/M_ComplexSlash_01.uasset": {
+"bytes": 87994,
+"sha256": "e1a91d846e883d28c3a7823e13d2f27429b501c9da982b71c254d7ac1670e9b0"
+},
+"StylizedSlashesV2/Materials/Originals/M_SimpleDissolve.uasset": {
+"bytes": 22897,
+"sha256": "4cb3af88100417b1b50ab04844181aad5638d7b34c34d3686d5ff1b3eba179ee"
+},
+"StylizedSlashesV2/Models/SM_Tornado_01.uasset": {
+"bytes": 46465,
+"sha256": "e10ac927c9eb82a72d5e215f994afde7488db8a94b53804717a3308ecf019da1"
+},
+"StylizedSlashesV2/Particles/NiagaraSystems/NS_SlashImpact_Fire.uasset": {
+"bytes": 703870,
+"sha256": "dfafbbb0a5fe1805273ac0b96780f4f41a4386a51c0454fefa284f3221c90bf9"
+},
+"StylizedSlashesV2/Particles/NiagaraSystems/NS_SlashImpact_Lightning.uasset": {
+"bytes": 750338,
+"sha256": "95d53bb27d74c280363fa23e3769d9c73a1e307bdb0131071ab16b09864ba51e"
+},
+"StylizedSlashesV2/Particles/NiagaraSystems/NS_SlashImpact_Neon.uasset": {
+"bytes": 919082,
+"sha256": "a45ab9f728c8ca3b7d21263d7a0bc417a8a23d13f1b85258e8c22ae2717f1fd3"
+},
+"StylizedSlashesV2/Particles/NiagaraSystems/NS_SlashImpact_Shadow.uasset": {
+"bytes": 947985,
+"sha256": "ed2177a055d2447ffe3eae49ecdb1ec3ff8c659e2251cce8a225bee7fa436035"
+},
+"StylizedSlashesV2/Particles/NiagaraSystems/NS_SlashImpact_Wind.uasset": {
+"bytes": 943721,
+"sha256": "610a9c7d465fdc8c19169ecb479073588349d9bc2bf7d831241ce7b1c9d5f5b3"
+},
+"StylizedSlashesV2/Textures/Gradients/T_FullWhiteDebug.uasset": {
+"bytes": 34429,
+"sha256": "fe16a55acd54fe881d264eb743622cd1a2bb06a5a6450da4819920245dbae9cf"
+},
+"StylizedSlashesV2/Textures/Noises/T_Anisotropic_01.uasset": {
+"bytes": 878475,
+"sha256": "eb53f300c940e2387a7b382a6f1b3433f8484957d84773286112a7e3b523684d"
+},
+"StylizedSlashesV2/Textures/Noises/T_NoiseFlamy_03.uasset": {
+"bytes": 832735,
+"sha256": "858eccf0bb3afb868d07b4aed12452ac1d68c0f09a25f0f0a9f5cf8f9b5572eb"
+},
+"StylizedSlashesV2/Textures/Noises/T_RadialAnisotropic_01.uasset": {
+"bytes": 5189174,
+"sha256": "936ad206df96e81c612309ec41646d17884f54839293754f05aa543091ddd442"
+},
+"StylizedSlashesV2/Textures/Noises/T_Wind_01.uasset": {
+"bytes": 1754253,
+"sha256": "c192318f908add277a87db19f2da83929bdc2bea433c4f2615481383123bb2d1"
+},
+"StylizedSlashesV2/Textures/Sprites/T_AoE_Indicator_01.uasset": {
+"bytes": 1904937,
+"sha256": "bdae23061d5f641c08a2be1ccc710968cfc8cacdff876ee7f3261b200c4b7d03"
+},
+"StylizedSlashesV2/Textures/Sprites/T_Circle_02.uasset": {
+"bytes": 3365509,
+"sha256": "0e7256dd7a01385a2650991a4d70ce80172fedae225457b4d226e153b30ea6a9"
+},
+"StylizedSlashesV2/Textures/Sprites/T_Ghost_01.uasset": {
+"bytes": 447185,
+"sha256": "8d8825e8f48af4e53b536859de4458f975d26db91eee879b586899644636d2f4"
+},
+"StylizedSlashesV2/Textures/Sprites/T_Impact_01.uasset": {
+"bytes": 529797,
+"sha256": "13d440c81c2aeaf21a839911e5dbb7ce4c0558568b8e4f0f5adbacee47d9550e"
+},
+"StylizedSlashesV2/Textures/Sprites/T_Impact_03.uasset": {
+"bytes": 115544,
+"sha256": "ebabf73126045ce0dbefec4cd9f51280c986cd6880c2423875f2a4e67b624db0"
+},
+"StylizedSlashesV2/Textures/Sprites/T_LensFlareAlpha_01.uasset": {
+"bytes": 2677215,
+"sha256": "eca999707b45199a29d3bbbdd78ffac83da4548570bf08359ca2368fd8aec96d"
+},
+"StylizedSlashesV2/Textures/Sprites/T_Paraboloid_01.uasset": {
+"bytes": 1220800,
+"sha256": "1160198b066f2447d36f83194717d65ff65b6ae4412ca100a49c8deaf87db120"
+},
+"ToonExplosionVol1/Materials/Mi_CircleAdd_01.uasset": {
+"bytes": 13132,
+"sha256": "44a6cba7332e7df57280598ee3f3bc9247ae768a9abaea168ad2e66db560e1fd"
+},
+"ToonExplosionVol1/Materials/Mi_DebrisAB_01.uasset": {
+"bytes": 12858,
+"sha256": "e549d0e465dfd564cf904a229acc88484213b988ee5399fff665cff7e1f4842c"
+},
+"ToonExplosionVol1/Materials/Mi_DiscAB_01.uasset": {
+"bytes": 11950,
+"sha256": "acacddea6963dca0851a144cbeb936ddd925eb53a794825b1d70cfa50dccb230"
+},
+"ToonExplosionVol1/Materials/Mi_FlashAdd_01.uasset": {
+"bytes": 11784,
+"sha256": "3b99816a1d7db5192dda32eb4899877167616c4938ee98484a9ff80f77561556"
+},
+"ToonExplosionVol1/Materials/Mi_FlipbookAB_04.uasset": {
+"bytes": 15327,
+"sha256": "cc57e75970ddff0757190e0747b6175e2a4adf8c5d3efcdf1a0be302ef1448ab"
+},
+"ToonExplosionVol1/Materials/Mi_FlipbookAB_05.uasset": {
+"bytes": 12561,
+"sha256": "26abce6eed32678749470bab6c2d060e2eacc8d782c68a7d57cf5d55dbb0f3fa"
+},
+"ToonExplosionVol1/Materials/Mi_FlipbookAB_06.uasset": {
+"bytes": 12333,
+"sha256": "b06a0e2d065ec205094d7f5a614b94b3b47aa9969195464ad20b9f722a0eed90"
+},
+"ToonExplosionVol1/Materials/Mi_FlipbookAB_09.uasset": {
+"bytes": 16471,
+"sha256": "a1e7e01b39762e1c145f75b1b7d3f78a1584701b27d5269ed365183ff6f6ae1c"
+},
+"ToonExplosionVol1/Materials/Mi_FlipbookAdd_03.uasset": {
+"bytes": 12580,
+"sha256": "a523d1bc41ac8f47b0a2a9ed2d51d0e49c94a38446154fd5722b5ef02b4ca7f6"
+},
+"ToonExplosionVol1/Materials/Mi_FlipbookAdd_05.uasset": {
+"bytes": 13221,
+"sha256": "6459bbec8bad656217d0f253862d169d882c281c82a3a53bf8d662a1620475c6"
+},
+"ToonExplosionVol1/Materials/Mi_GlowAdd_01.uasset": {
+"bytes": 12024,
+"sha256": "9c410886ee1ab420734d648ebc5439b43e7f1bcbe2c8939439c9aa660904ee55"
+},
+"ToonExplosionVol1/Materials/Mi_GroundCrack_01.uasset": {
+"bytes": 10864,
+"sha256": "d42ae6b207d67e820b1eb3124eee3e599aa403a2d1778ec1ee5e628d800bd1a4"
+},
+"ToonExplosionVol1/Materials/Mi_GroundCrack_02.uasset": {
+"bytes": 12723,
+"sha256": "e0393eab376d636a6f77d8ee89eafcc86049dd6eb9d455c31d33f7ef3a823a32"
+},
+"ToonExplosionVol1/Materials/Mi_GroundCrack_03.uasset": {
+"bytes": 10950,
+"sha256": "a70001cd5d107280c5da56422f1ccb6af94a34236da01338c61d6a583c5118be"
+},
+"ToonExplosionVol1/Materials/Mi_GroundCrack_04.uasset": {
+"bytes": 11121,
+"sha256": "c33c4870a4cc5e0e494b1619f208734d8b46c97ec63ccc5a7e97db0f4eaf9622"
+},
+"ToonExplosionVol1/Materials/Mi_Impact_01.uasset": {
+"bytes": 12758,
+"sha256": "4cd121cceb1c44bac24784a5cff764147f0d293651d80bbe67da68da16c84e24"
+},
+"ToonExplosionVol1/Materials/Mi_SpikeAdd_01.uasset": {
+"bytes": 12999,
+"sha256": "3b076faac650efec66a41ab08d9d31e3ad8f76916e67b59c4b4774cf2e0f6ce1"
+},
+"ToonExplosionVol1/Materials/Mi_TriangleAdd_01.uasset": {
+"bytes": 13310,
+"sha256": "28e84e41974d33878fc12c931f428c1667d8d0b40ac190e1eceb53315d84793f"
+},
+"ToonExplosionVol1/Materials/Mi_TriangleAdd_02.uasset": {
+"bytes": 13606,
+"sha256": "0456b1c41320e7b0b2b6d5c04b775c7ff891a678df5dbf2d1ae3a0fee3dbc9f2"
+},
+"ToonExplosionVol1/Materials/Originals/MF_SubUVFade.uasset": {
+"bytes": 20874,
+"sha256": "d6dbb6dc9d73183c3f67922f2bc1e12dfabc7978be7f2172e8efceb4d2bcbc90"
+},
+"ToonExplosionVol1/Materials/Originals/M_Complex.uasset": {
+"bytes": 69419,
+"sha256": "7d3b4574601ca01cd46945a7b32a852c6637a4a5f7e4504833bedacb326ce61a"
+},
+"ToonExplosionVol1/Materials/Originals/M_ComplexSlash_01.uasset": {
+"bytes": 87994,
+"sha256": "50250e238225e1da116e33bf16e1ac7c92b21e014eb111aa06c4e0577e4793d7"
+},
+"ToonExplosionVol1/Materials/Originals/M_Simple.uasset": {
+"bytes": 30572,
+"sha256": "5c8bb7afaae2728ed727002a7187285cbc8df454452ee3ea3793dc70581e5b89"
+},
+"ToonExplosionVol1/Particles/NiagaraSystems/NS_ExplosionsCircle_03.uasset": {
+"bytes": 3955070,
+"sha256": "0d54067d89916c3ca59a7acbe6acdc95e27db498e814f3cb7ea35b7cfe2a8984"
+},
+"ToonExplosionVol1/Particles/NiagaraSystems/NS_GroundExplosion_01.uasset": {
+"bytes": 3406736,
+"sha256": "a27d9f5b5e13fd83929e327e531f0cdfe577b4f30269cd5ddfbb1916beef5273"
+},
+"ToonExplosionVol1/Particles/NiagaraSystems/NS_GroundExplosion_05.uasset": {
+"bytes": 2581852,
+"sha256": "3811f07c0bcf0064edfeac1589d6b6f133118a74d58c67730c7459fdffba5100"
+},
+"ToonExplosionVol1/Particles/NiagaraSystems/NS_GroundExplosion_05_2.uasset": {
+"bytes": 2586762,
+"sha256": "7d2acd81a07a2866f71ad0ca1dc47773c68584983e298c89efeeb27fa40da88a"
+},
+"ToonExplosionVol1/Particles/NiagaraSystems/NS_SmokePuff_01.uasset": {
+"bytes": 607528,
+"sha256": "45ff6b5b6ed83916072014cb98d1486936adf45a2252716189fd58971df9bac8"
+},
+"ToonExplosionVol1/Particles/NiagaraSystems/NS_UpwardFire_01.uasset": {
+"bytes": 1524883,
+"sha256": "e0a113d575dbd79d1fa361d1f346a4ef16dca8ee7359618a7efb5194ca11043e"
+},
+"ToonExplosionVol1/Textures/Gradients/T_Disc_03.uasset": {
+"bytes": 2899793,
+"sha256": "7952ecaf6a8611bc556fbd585a8663b03e0723d333570408aa7e5ca1c44ca07f"
+},
+"ToonExplosionVol1/Textures/Gradients/T_Dissolve_01.uasset": {
+"bytes": 282870,
+"sha256": "0e17b950eaa27b81fbe568af2663741d6c3f4656ed0b5c4076181bbbf0e19052"
+},
+"ToonExplosionVol1/Textures/Gradients/T_Glow_02.uasset": {
+"bytes": 2440496,
+"sha256": "4cd3916073028fe5613a6222ce7cd6036fda09a3d987f3f8bc457a69e21b9c0d"
+},
+"ToonExplosionVol1/Textures/Gradients/T_ParaboloidInverted_01.uasset": {
+"bytes": 3185417,
+"sha256": "bc530008923b31f10903f940f6c2aa4dbda40ad8ccb9871747711a907282c9df"
+},
+"ToonExplosionVol1/Textures/Noises/T_Anisotropic_01.uasset": {
+"bytes": 878935,
+"sha256": "3851ac325eea352b160b1d4f0134f12ebbedc16b1875fda125c2a416fa6e9284"
+},
+"ToonExplosionVol1/Textures/Noises/T_Perlin_01.uasset": {
+"bytes": 871605,
+"sha256": "7ba446bd358e26d8220f9ead5cb2cd3755f214b90ad01f4636f0637ae9dd4a60"
+},
+"ToonExplosionVol1/Textures/Noises/T_RadialAnisotropic_01.uasset": {
+"bytes": 5191222,
+"sha256": "c685ca6839e57b24d38e1bc02945b7d9bc2b0b6c373aca7428c809e683d205bc"
+},
+"ToonExplosionVol1/Textures/Sprites/T_AoE_Indicator_01.uasset": {
+"bytes": 1904937,
+"sha256": "89327912681b5aee0140ff4a0a264c22f09c58b3783d8f6266e3070d01afb5f1"
+},
+"ToonExplosionVol1/Textures/Sprites/T_CircleFixed_18.uasset": {
+"bytes": 214776,
+"sha256": "90ca50649cf6cde10eaabbd75c7d162e1213f7dbafb65320e5dc8de4d3f6dcc1"
+},
+"ToonExplosionVol1/Textures/Sprites/T_Circle_02.uasset": {
+"bytes": 3365509,
+"sha256": "7f3a99303e5d4345dd76b4f9690540a70340e452e2c5db174e8965cbf1059928"
+},
+"ToonExplosionVol1/Textures/Sprites/T_Debris_02.uasset": {
+"bytes": 205174,
+"sha256": "2971512f456fb8d4e9321c77fada11323e9081259848fd1b74fe8f1626a6a527"
+},
+"ToonExplosionVol1/Textures/Sprites/T_DecalBack_01.uasset": {
+"bytes": 1159322,
+"sha256": "82793cc5aadbbe2f730dc9734424b0deb1516d303617501fa7102da726a4a241"
+},
+"ToonExplosionVol1/Textures/Sprites/T_Ghost_01.uasset": {
+"bytes": 447376,
+"sha256": "a5d2f653371c01ef7e24e3b94bb52b20b00b58c6869d5b6061bb612b81369cb5"
+},
+"ToonExplosionVol1/Textures/Sprites/T_GroundCrack01Alpha.uasset": {
+"bytes": 186411,
+"sha256": "248ae0dd8ea1df320dfcd317d0af6f7adabfb523e7e807611cdd8c0a2b8bae99"
+},
+"ToonExplosionVol1/Textures/Sprites/T_GroundCrackBase01.uasset": {
+"bytes": 183713,
+"sha256": "59566ab7ee493a4db3d02c1e825e8add74d4f66053316ffa3b11e89f5848ce9d"
+},
+"ToonExplosionVol1/Textures/Sprites/T_Impact_02.uasset": {
+"bytes": 2002707,
+"sha256": "e0b06cbad250580a9f4ea4391ecadabcee18859c4ca6b9dafb7edd89684740b3"
+},
+"ToonExplosionVol1/Textures/Sprites/T_LightRay_01.uasset": {
+"bytes": 295287,
+"sha256": "aea55bce1080cf3e54d684324583659b32ecb35285fe4967ac3e0509721eec1a"
+},
+"ToonExplosionVol1/Textures/Sprites/T_LooseEnergySheet_01.uasset": {
+"bytes": 446770,
+"sha256": "f64f74ae90fae2720d7bb2c0501af76b4669f58b8dce280912e6bedd3907440c"
+},
+"ToonExplosionVol1/Textures/Sprites/T_Sheet_02.uasset": {
+"bytes": 302354,
+"sha256": "1d12ab5b1410167ed9eb69c0de0f081667a51663b4150f1f477b2744356c563b"
+},
+"ToonExplosionVol1/Textures/Sprites/T_Sheet_04.uasset": {
+"bytes": 395270,
+"sha256": "1c8ae58c58b08969cac3c6459ab9e081f9615f7f690de7d27dd5e4be0e5f9764"
+},
+"ToonExplosionVol1/Textures/Sprites/T_Sheet_05.uasset": {
+"bytes": 478642,
+"sha256": "ee70e9740661e736b107c5c0ce1449a53d263bcaebbbe20956bc024488dc17da"
+},
+"ToonExplosionVol1/Textures/Sprites/T_Sheet_06.uasset": {
+"bytes": 573670,
+"sha256": "23adafbcc38ddf836ec3601585eedd2941c32e37b8e556f0548c7f57c9919b5f"
+},
+"ToonExplosionVol1/Textures/Sprites/T_Sheet_08.uasset": {
+"bytes": 238676,
+"sha256": "c36f50b4b36e05d32263f2503f0476d783ce36454cda38d2a3fdcac313801c5e"
+},
+"ToonExplosionVol1/Textures/Sprites/T_Sheet_09.uasset": {
+"bytes": 613723,
+"sha256": "e851ec0f306be5a3948f238287a480a8c6daefe8fb6c8befc6346947d005b8d3"
+},
+"ToonExplosionVol1/Textures/Sprites/T_Sheet_10.uasset": {
+"bytes": 301003,
+"sha256": "fff56754ab327ffcabb55fb599828a36adcfa731f1dddd0301fd00266148c954"
+},
+"ToonExplosionVol1/Textures/Sprites/T_Sheet_11.uasset": {
+"bytes": 141958,
+"sha256": "4fca3ae15f51f82cfdef9b2ace2990f840c905a39983dfff3724bd6c23c664cd"
+},
+"ToonExplosionVol1/Textures/Sprites/T_Sheet_13.uasset": {
+"bytes": 242456,
+"sha256": "f104d0b7e2b516eaab98c74271a0ec74c874f8d05932b641b56e3f7ab690c255"
+},
+"ToonExplosionVol1/Textures/Sprites/T_Sheet_18.uasset": {
+"bytes": 387825,
+"sha256": "4da96899a3ee8b44730435c31f21939a580b72be3b3425ac9b37e858abe361fe"
+},
+"ToonExplosionVol1/Textures/Sprites/T_Spike_01_01.uasset": {
+"bytes": 106312,
+"sha256": "a94a4381e8e6069f990640972a8cf7c27ac62282e676eae72352fae36d2fd84d"
+},
+"ToonExplosionVol1/Textures/Sprites/T_Triangle01.uasset": {
+"bytes": 233569,
+"sha256": "0bab513821e9a6b6a247f17435e7fed32fd081ed41c59ac871454a1586369429"
+},
+"ToonExplosionVol1/Textures/Sprites/T_Triangle02.uasset": {
+"bytes": 122684,
+"sha256": "cc7b7c30b21522b3549d918a6f1ef8d1868a3b8e58c0a353b34f42c76e4439a2"
+},
+"ToonExplosionVol1/Textures/Sprites/T_WindShape_02.uasset": {
+"bytes": 1500323,
+"sha256": "27361ef442a61a18c8de609839f7ac4db2c4ecaea4f264d352ae0d420a881b2b"
+},
+"ToonExplosionsVol2/Materials/Mi_DecalAB_03.uasset": {
+"bytes": 12174,
+"sha256": "4e87d24795448896d7be6b9c5affdbb39166fc2b8f81c2c0b398f62fbf952ba8"
+},
+"ToonExplosionsVol2/Materials/Mi_DiscAB_01.uasset": {
+"bytes": 11935,
+"sha256": "63db9a3044266862a4d07d9cf31b4a89523fcd8c2325dfa06cb8680c6e96b92a"
+},
+"ToonExplosionsVol2/Materials/Mi_DiscDistortionAB_17.uasset": {
+"bytes": 27840,
+"sha256": "054c1a9324b3ce18b1311e482cddd2994bb044307dc78cfd3df0447efbf89263"
+},
+"ToonExplosionsVol2/Materials/Mi_DiscDistortionAB_18.uasset": {
+"bytes": 22340,
+"sha256": "eea3b282db7d00bcbec1e8c58de9d648e658b9431330563cd9386bf4d4f10acb"
+},
+"ToonExplosionsVol2/Materials/Mi_DiscDistortionAB_19.uasset": {
+"bytes": 24796,
+"sha256": "c7afc5dac381c28c0554e483834e9d150e19897a7964446246998427e6bef0fc"
+},
+"ToonExplosionsVol2/Materials/Mi_DiscDistortionAB_20.uasset": {
+"bytes": 23004,
+"sha256": "e61a1b3346ea254aaa7d551e0b3bac1e546ea663cde5f8eae3858b5fadce84f4"
+},
+"ToonExplosionsVol2/Materials/Mi_DiscDistortionAB_22.uasset": {
+"bytes": 24484,
+"sha256": "0f86ae4f0b93223d90cf66adbf89cc06417e05dbe693acdbf9f71d836da9e57c"
+},
+"ToonExplosionsVol2/Materials/Mi_ExplosionFlipbook_01.uasset": {
+"bytes": 13710,
+"sha256": "fdb8e08608f17d27f6b46bd51ee48c62643cf5f8da7265fcdd70036ee706275c"
+},
+"ToonExplosionsVol2/Materials/Mi_ExplosionFlipbook_03.uasset": {
+"bytes": 14704,
+"sha256": "f5844453c3af2c239170697a4fa46ab222ad88010aaf5d51a03a837246893d45"
+},
+"ToonExplosionsVol2/Materials/Mi_ExplosionFlipbook_04.uasset": {
+"bytes": 13542,
+"sha256": "d5b2db5e3bb0d67c0a9f4af46c8c61f75a2b689aa2b7c72e60614592db9b0578"
+},
+"ToonExplosionsVol2/Materials/Mi_FlashAdd_01.uasset": {
+"bytes": 11789,
+"sha256": "71653bf6cd15780ae451a5a16f4e26c2bb50915fe99fe46ca6dcbccddd0d183f"
+},
+"ToonExplosionsVol2/Materials/Mi_FlipbookAB_04.uasset": {
+"bytes": 14899,
+"sha256": "8dec4ba1397432135188006d41337042b72ddb7fba45f6a550d43121721f98d2"
+},
+"ToonExplosionsVol2/Materials/Mi_FullWhiteAB_01.uasset": {
+"bytes": 12134,
+"sha256": "0a224080d53aa15649c4abe935a422bd33e9ee9b9cf3b2f36ceb0baa34b5b5ac"
+},
+"ToonExplosionsVol2/Materials/Mi_GlowAdd_01.uasset": {
+"bytes": 12029,
+"sha256": "7056f59cc087029d3a050aba4b1608fcf4c17badef75a31f27ab9e35354df4c0"
+},
+"ToonExplosionsVol2/Materials/Mi_Impact_01.uasset": {
+"bytes": 13205,
+"sha256": "a1b5b9f7e130132a220290ab21fbf52b5fba8d3435284b6437ee778b705a3fa1"
+},
+"ToonExplosionsVol2/Materials/Mi_PillarBeam_01.uasset": {
+"bytes": 21882,
+"sha256": "9711fb1f98f61da44da36054eb3ae4400bbaf4981817c929272b97bb92a7b89e"
+},
+"ToonExplosionsVol2/Materials/Mi_ShockwaveAB_01.uasset": {
+"bytes": 14054,
+"sha256": "822b65e1108d3a7bd9d122c0e00c809b46f0ae987f25ba5db8711cd4213a7a5c"
+},
+"ToonExplosionsVol2/Materials/Mi_ShockwaveAB_04.uasset": {
+"bytes": 18938,
+"sha256": "d35113c4e25edeac864fbcbd876e20ba46aefcd762d06d08b37292554baa01fe"
+},
+"ToonExplosionsVol2/Materials/Mi_ShockwaveAdd_05.uasset": {
+"bytes": 12021,
+"sha256": "6b3f872ae405cb34aa2944061189c319e0711a6ad13fd756826861c5802fc1ce"
+},
+"ToonExplosionsVol2/Materials/Mi_SkullAdd_02.uasset": {
+"bytes": 15187,
+"sha256": "57b16635c35c08904884b846583d33c9e17397018e28ed4557db28e48f579ab6"
+},
+"ToonExplosionsVol2/Materials/Mi_SmokeCloud_01.uasset": {
+"bytes": 21952,
+"sha256": "f202642bddcd9ade2773922d5692ea49423df973f272397888945ac92ff72a0a"
+},
+"ToonExplosionsVol2/Materials/Mi_SmokeCloud_02.uasset": {
+"bytes": 26508,
+"sha256": "6ca9a03e27e4112f3498fa4475b98d73f43114388dd17aeddae886aef7f16b9c"
+},
+"ToonExplosionsVol2/Materials/Mi_SmokeCloud_03.uasset": {
+"bytes": 22156,
+"sha256": "4dcc957a4b0228146f7781c67dbecfc7ea0865fd41e47ad0f7f86f1759a0b295"
+},
+"ToonExplosionsVol2/Materials/Mi_SpikeAdd_01.uasset": {
+"bytes": 13127,
+"sha256": "6174bebb890683d24456f920c7cd427167059894483655c5e1bbb5a5583837dd"
+},
+"ToonExplosionsVol2/Materials/Mi_TrailAB_09.uasset": {
+"bytes": 23235,
+"sha256": "3668dfc8d49b21782649f1b68cd309651a9b5be3be035911e8da0cc8bd3b1d78"
+},
+"ToonExplosionsVol2/Materials/Originals/M_Complex.uasset": {
+"bytes": 69425,
+"sha256": "65281ce1888f9c744b92cbf50628095c1af184a70c946784a19b54da4d603a8d"
+},
+"ToonExplosionsVol2/Materials/Originals/M_ComplexSlash_01.uasset": {
+"bytes": 82655,
+"sha256": "8d0de0d9c24ddcc90b4f06dd061c0caf1c8813a8d1f9869ea6a64c95b89087f6"
+},
+"ToonExplosionsVol2/Materials/Originals/M_Simple.uasset": {
+"bytes": 30576,
+"sha256": "d7cded103be0af6abbe7c40c0ba24a2fba2323ce7abfba6fe7b6469b7e25828f"
+},
+"ToonExplosionsVol2/Models/SM_Donut_02.uasset": {
+"bytes": 27359,
+"sha256": "b97a898fbf4ebeff5c39b03d0a0bde87f603b0eef1e62f21c8ecc34e63336fcb"
+},
+"ToonExplosionsVol2/Models/SM_HalfSphere_01.uasset": {
+"bytes": 24930,
+"sha256": "9d6edfdbc9d7659b6f4be9ad6a0af32d49cfc7a66226c03a23aaccf55ba114a0"
+},
+"ToonExplosionsVol2/Models/SM_Ring_01.uasset": {
+"bytes": 19096,
+"sha256": "bb28e0c57e5810daf4cf8e45d9c49659113a188c75569249e970b15ce33d44f8"
+},
+"ToonExplosionsVol2/Particles/NiagaraSystems/NS_BigExplosion_01.uasset": {
+"bytes": 3412515,
+"sha256": "76f4f3daa613a7b99ef4b04a7ba26d78b95c330125b531b0002bfc760dcbbf6b"
+},
+"ToonExplosionsVol2/Particles/NiagaraSystems/NS_Explosion_02.uasset": {
+"bytes": 2626301,
+"sha256": "1262fffd0d292adb4b3421766ea1cef780dea80d6d85eb481dc3a3c6b0f4bf28"
+},
+"ToonExplosionsVol2/Particles/NiagaraSystems/NS_Explosion_05.uasset": {
+"bytes": 4158037,
+"sha256": "5ec8e6c865c2b258616a1b9c8e30d31a2ff9aa6a3de9adc64be31c32295f4ae2"
+},
+"ToonExplosionsVol2/Particles/NiagaraSystems/NS_Nuke_01.uasset": {
+"bytes": 4310671,
+"sha256": "af2a31b7c7cb69c9401647e6cd064cae704e6a34e3ff2617d21297523cbd1bea"
+},
+"ToonExplosionsVol2/Textures/Gradients/T_Disc_03.uasset": {
+"bytes": 2899794,
+"sha256": "173890e7a47fe34e3d0c24eb93ec85dbc9e6a01fda8e3ed0d6fcc1602701c692"
+},
+"ToonExplosionsVol2/Textures/Gradients/T_Dissolve_01.uasset": {
+"bytes": 282871,
+"sha256": "7d2676888b8dcf00822c864f1adcc3a6843e4324df716949ef119840b9abcb8f"
+},
+"ToonExplosionsVol2/Textures/Gradients/T_FullWhite.uasset": {
+"bytes": 34404,
+"sha256": "b0227c4e8a965ec40ad6ff409a10edec1b58a9c1925a6e740787725ea554dccd"
+},
+"ToonExplosionsVol2/Textures/Gradients/T_Glow_02.uasset": {
+"bytes": 2440497,
+"sha256": "56b98a26040a4bb1fb2f334a0754beee33734e4cdca53776c4f3ad93421824bc"
+},
+"ToonExplosionsVol2/Textures/Gradients/T_Gradient03_.uasset": {
+"bytes": 21751,
+"sha256": "e3c5481c7bb6015e9627de9c3de0182b32f448db74114451d6b7d6edc4b19b91"
+},
+"ToonExplosionsVol2/Textures/Gradients/T_GradientTopStrong_02.uasset": {
+"bytes": 84823,
+"sha256": "f81cf0e8366e8704e5f0fae50a7fe744624b585ef91d82161d5038e7a03e8f4d"
+},
+"ToonExplosionsVol2/Textures/Gradients/T_Gradient_05Clamp.uasset": {
+"bytes": 89992,
+"sha256": "072a098f24c5f040904c7a7904a8436e4efd327cd861a71a40cfe2f71873e529"
+},
+"ToonExplosionsVol2/Textures/Gradients/T_ParaboloidInverted_01.uasset": {
+"bytes": 3185418,
+"sha256": "734fb977ab0b8194fb9f9eec2c95378df8854fb97e307b3f408c1f180ebd7708"
+},
+"ToonExplosionsVol2/Textures/Gradients/T_UpwardBeamGradient.uasset": {
+"bytes": 108285,
+"sha256": "e643fdc6c383ee058df4c3e6ab38bfd47d78bad5a48ff0d0333777103197f016"
+},
+"ToonExplosionsVol2/Textures/Noises/T_Anisotropic_01.uasset": {
+"bytes": 878936,
+"sha256": "f4bfeb90fab16a7f025e5498afe97c0410889ea899d4d53a1744ccadba4659b9"
+},
+"ToonExplosionsVol2/Textures/Noises/T_LightningBlur_01.uasset": {
+"bytes": 3876049,
+"sha256": "a8405c01537d878549137e35ec949fc86c8af65adf63ef72605309498616e082"
+},
+"ToonExplosionsVol2/Textures/Noises/T_Lightning_02.uasset": {
+"bytes": 501499,
+"sha256": "09f4fd884f7c6224180309d0aa150f317ce5ba37f97cab760adbb9fccd8fd3fe"
+},
+"ToonExplosionsVol2/Textures/Noises/T_Noise08_.uasset": {
+"bytes": 1324850,
+"sha256": "f83317ea1d86e8678bb60798f4db33474170767b59cac8e14796a2190bf24a37"
+},
+"ToonExplosionsVol2/Textures/Noises/T_Noise10_b.uasset": {
+"bytes": 4073268,
+"sha256": "79a37146cac6bc2ff83bcb66b94c86e15bf7311d528794dcdef16b84819056ab"
+},
+"ToonExplosionsVol2/Textures/Noises/T_Perlin_01.uasset": {
+"bytes": 871606,
+"sha256": "8dd8281a0af29de6aeeae44b929cee63e6f41ad31dbf8393ac263b4dae13ac25"
+},
+"ToonExplosionsVol2/Textures/Noises/T_RadialAnisotropic_01.uasset": {
+"bytes": 5191223,
+"sha256": "2d1387ffe77eb8bdc11f03792e8d4ea1b39851cb28be46cdc86cad1dde8ae549"
+},
+"ToonExplosionsVol2/Textures/Noises/T_Voronoi01.uasset": {
+"bytes": 825239,
+"sha256": "1f0371849329b744e5aaa60e246f36c5961d4a02c4f7706f7da72573b05feda5"
+},
+"ToonExplosionsVol2/Textures/Sprites/T_AoE_Indicator_01.uasset": {
+"bytes": 1904938,
+"sha256": "0b3b7972785e043611fcfdcc6b8d2f27e55fc4f03faed71ddcd9c190b09c8792"
+},
+"ToonExplosionsVol2/Textures/Sprites/T_Circle_02.uasset": {
+"bytes": 3365510,
+"sha256": "f4397aa97b152d2fc2d87b870b01e9bcf5b77ca6a9e002a891dca6d5485a2170"
+},
+"ToonExplosionsVol2/Textures/Sprites/T_Circle_02_01.uasset": {
+"bytes": 3365994,
+"sha256": "404d2472765839722b9d345814601ce6b04ae84ca5d721839d8c5826112f4718"
+},
+"ToonExplosionsVol2/Textures/Sprites/T_DecalCrack_02.uasset": {
+"bytes": 2536005,
+"sha256": "f522856688e24e2e3c53511f5f328474e3e6873314db31eff7d1d580af15c930"
+},
+"ToonExplosionsVol2/Textures/Sprites/T_DissolveCircle_03.uasset": {
+"bytes": 276196,
+"sha256": "eb8c280ac3867e77ba8c6025ff8e95c619ba52dbdcf92177efa8dbe1088014d1"
+},
+"ToonExplosionsVol2/Textures/Sprites/T_DissolveCircle_04.uasset": {
+"bytes": 300109,
+"sha256": "ef40d86b6957f304619ebb2b38286147fe51a0d7980b3e6942133c57e642ba5c"
+},
+"ToonExplosionsVol2/Textures/Sprites/T_ExplosionFlipbook_02.uasset": {
+"bytes": 188595,
+"sha256": "584eb9219ab5996e376e3f7f9df11f911d691f2805708eee312d77e650ba42d5"
+},
+"ToonExplosionsVol2/Textures/Sprites/T_ExplosionFlipbook_03.uasset": {
+"bytes": 482256,
+"sha256": "61acdc054adac7272acab2018be47f9f0f38e806ef1e105230c53279e5b32554"
+},
+"ToonExplosionsVol2/Textures/Sprites/T_ExplosionToon_04.uasset": {
+"bytes": 60389,
+"sha256": "3ec0c943e2627dc4e71359266b84999a7122588651526c11efb5b5477bce130f"
+},
+"ToonExplosionsVol2/Textures/Sprites/T_Ghost_01.uasset": {
+"bytes": 447377,
+"sha256": "c3e0b3985d6317c91c67269ce16bf23dd3c8f49926aac98116aa0f4a7391155f"
+},
+"ToonExplosionsVol2/Textures/Sprites/T_ImpactAlpha_01.uasset": {
+"bytes": 1258051,
+"sha256": "029371fe60423ccc5072ee7b9e43d695b9855d0ca8f0cd3c35076518ff93c0ae"
+},
+"ToonExplosionsVol2/Textures/Sprites/T_LightRay_01.uasset": {
+"bytes": 295288,
+"sha256": "06d36b9c0dff53985808f6aacaefbbc2eb20978707060305be1a17f4edbc3be1"
+},
+"ToonExplosionsVol2/Textures/Sprites/T_LooseEnergySheet_01.uasset": {
+"bytes": 446771,
+"sha256": "78634c65300d1de13d3adc4aa434b5c37a29a8f728ad90b5de680b6c129199bd"
+},
+"ToonExplosionsVol2/Textures/Sprites/T_Sheet_02.uasset": {
+"bytes": 302355,
+"sha256": "d7bf7c9efb21e0409aa21c62bd19967dca0b30faf7c22eca17ce27be5d9ee402"
+},
+"ToonExplosionsVol2/Textures/Sprites/T_Shockwave_04.uasset": {
+"bytes": 3690418,
+"sha256": "3f558cf63efab78fc7f66d36f7a82cfdf27bc6575230caf32ec6924e19a7d35f"
+},
+"ToonExplosionsVol2/Textures/Sprites/T_Shockwave_05.uasset": {
+"bytes": 4431165,
+"sha256": "d9a0df561b5a1b8bffd1ead8794968292e804e56c35ac6f7f5c843dcf86dcf7d"
+},
+"ToonExplosionsVol2/Textures/Sprites/T_Skull_03.uasset": {
+"bytes": 271878,
+"sha256": "9cfbb72947a0a7a679d28481b6896dbbe5b2a8755d41aa5be358367e48ff8ca7"
+},
+"ToonExplosionsVol2/Textures/Sprites/T_SmokeTrail_01.uasset": {
+"bytes": 788675,
+"sha256": "1710bb061c737eb0956044a9700b49e9bc13cbff3de257c99bc39c6574215d6a"
+},
+"ToonExplosionsVol2/Textures/Sprites/T_Spike_01_01.uasset": {
+"bytes": 106313,
+"sha256": "c09391334096a9fe0b1488228f5fd1515cab1e962a1a32ae347ca67770800d39"
+},
 "Vehicles_Vol1/Assets/MM00844_Taxi_Sign/SM_MM00844_Taxi_Sign.uasset": {
 "bytes": 95282,
 "sha256": "116afa2519e8025bce511e743848e502ebecb93a40170512a81881e03a5b4d35"
@@ -21870,5 +24438,61 @@
 "Vikings/Textures/Viking_Cloth/Viking_Shoes/T_Viking_Shoes_Normals.uasset": {
 "bytes": 25564496,
 "sha256": "bcb5e007d380faae17bf9c65e44b37da31d1ad5f366b4fe5f02b90bca909f071"
+},
+"VortexNiagaraFX/FX/NE_Dart.uasset": {
+"bytes": 373096,
+"sha256": "56e8fe38a87aba6020ec7d50bf2bdd68d709548d6eaed574b0257feb39e5798c"
+},
+"VortexNiagaraFX/FX/NE_Gas.uasset": {
+"bytes": 248721,
+"sha256": "9938bb27418ae7eaf0e34765dd9ad9b7e1154b2843bbd8df6193c8b95e89f09d"
+},
+"VortexNiagaraFX/FX/NE_Lead.uasset": {
+"bytes": 155877,
+"sha256": "00037f1bc80d4ba79bfaaecee60dba53e22e329ffb7cd41015e39696f739dea7"
+},
+"VortexNiagaraFX/FX/NE_Ribbon.uasset": {
+"bytes": 82810,
+"sha256": "1d9c8a7293438c04a935aed30c73bf0e56b7be4c4219ad4a1cbbabbe44e80c53"
+},
+"VortexNiagaraFX/FX/NS_Vortex_Space.uasset": {
+"bytes": 290331,
+"sha256": "11bc214addda2c8f8fff6810446c6e43695f81f89b27fe41b6eb6620c89906e0"
+},
+"VortexNiagaraFX/FX/NS_Vortex_Void.uasset": {
+"bytes": 804116,
+"sha256": "dfa90ed34ea2ca5f99ed870482ef4ca88227a3f6075fa630181a63cf7319f789"
+},
+"VortexNiagaraFX/FX/Scripts/NMS_GlobalScale.uasset": {
+"bytes": 28028,
+"sha256": "9220e0010d8c9176697272b3400ab64db38cdf2b38bf90c613e641a15a277d2c"
+},
+"VortexNiagaraFX/FX/Scripts/NMS_GlobalVelocity.uasset": {
+"bytes": 21671,
+"sha256": "5e58a7eb695ff4128cbcee9d035bf2e12c2f187306280d520ae62249225e0aab"
+},
+"VortexNiagaraFX/Materials/M_Dart.uasset": {
+"bytes": 71311,
+"sha256": "64d772fe51837bd829ba3480e851d619db2ffe37a525a6029672a83a80e625dd"
+},
+"VortexNiagaraFX/Materials/M_Gas.uasset": {
+"bytes": 81378,
+"sha256": "1777acdcb8271d895a99d397ab1481fccfd261299fc41f0d74c26a9ec435d98e"
+},
+"VortexNiagaraFX/Materials/M_Ribbon.uasset": {
+"bytes": 70847,
+"sha256": "39826ba29f43d35004665b92cf18a1ef2a53244a7b2d662109bd5a638ab075bd"
+},
+"VortexNiagaraFX/Textures/T_BasicSprite_Circle.uasset": {
+"bytes": 145575,
+"sha256": "300094d37f32c2d943300b3460ede9c868af2e0fd4444875b81f684b54fc1159"
+},
+"VortexNiagaraFX/Textures/T_LinearGradient.uasset": {
+"bytes": 5906,
+"sha256": "8c9326cf9af9a6ac8cfaad4261378395a9aa0c0edc703246b0c2f97de395bb4f"
+},
+"VortexNiagaraFX/Textures/T_SmokeSprites.uasset": {
+"bytes": 3526417,
+"sha256": "45d053e6d4026f2aad7571a541ca4efe259708ed3a74f4c51fbe626733516bb0"
 }
 }

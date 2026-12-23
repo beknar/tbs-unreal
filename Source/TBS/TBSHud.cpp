@@ -13,6 +13,8 @@
 #include "TBSEnemy.h"
 #include "TBSGame.h"
 #include "TBSPlayer.h"
+#include "TBSPowers.h"
+#include "TBSSettings.h"
 
 namespace
 {
@@ -23,7 +25,47 @@ namespace
 
 	const FLinearColor Ink = Hex(TEXT("09111edb")), Cyan = Hex(TEXT("55cbff")), Life = Hex(TEXT("41c7ff")), Mint = Hex(TEXT("79f6bb")),
 		Amber = Hex(TEXT("ffb146")), Red = Hex(TEXT("ff5359")), Coral = Hex(TEXT("ff827d")), White(1, 1, 1), Grey = Hex(TEXT("9fb0c4")),
-		Road = Hex(TEXT("3c5260")), Grass = Hex(TEXT("245949")), Exit = Hex(TEXT("68ffdb")), Agent = Hex(TEXT("84deff"));
+		Road = Hex(TEXT("3c5260")), Grass = Hex(TEXT("245949")), Exit = Hex(TEXT("68ffdb")), Agent = Hex(TEXT("84deff")),
+		Magic = Hex(TEXT("a98bff")), Night = Hex(TEXT("06101c"));
+
+	struct FUse { const TCHAR* Name; const TCHAR* Colour; };
+	const FUse Uses[] = { { TEXT("Offices"), TEXT("8dcaff") }, { TEXT("Hotel"), TEXT("ffca80") }, { TEXT("Restaurant"), TEXT("ff947c") }, { TEXT("Police"), TEXT("8eafff") },
+		{ TEXT("Bank"), TEXT("76e6bb") }, { TEXT("Department store"), TEXT("e3a6ff") }, { TEXT("Shopping center"), TEXT("ff9fc9") }, { TEXT("Retail"), TEXT("ffc75e") },
+		{ TEXT("Apartments"), TEXT("b4dbc4") }, { TEXT("Condominiums"), TEXT("a6e2ef") }, { TEXT("Warehouse"), TEXT("ffb882") } };
+
+	/** Cut a plain outline into triangles, ear by ear. */
+	TArray<FVector2D> Triangles(TArray<FVector2D> Ring)
+	{
+		TArray<FVector2D> Out;
+		double Area = 0;
+		for (int32 Index = 0; Index < Ring.Num(); ++Index) Area += FVector2D::CrossProduct(Ring[Index], Ring[(Index + 1) % Ring.Num()]);
+		if (Area < 0) Algo::Reverse(Ring);
+		while (Ring.Num() > 3)
+		{
+			bool bCut = false;
+			for (int32 Index = 0; Index < Ring.Num() && !bCut; ++Index)
+			{
+				const int32 Last = (Index + Ring.Num() - 1) % Ring.Num(), Next = (Index + 1) % Ring.Num();
+				const FVector2D A = Ring[Last], B = Ring[Index], C = Ring[Next];
+				if (FVector2D::CrossProduct(B - A, C - B) < 1e-6) continue;
+				bool bFree = true;
+				for (int32 Other = 0; Other < Ring.Num() && bFree; ++Other)
+				{
+					if (Other == Last || Other == Index || Other == Next) continue;
+					const FVector2D P = Ring[Other];
+					bFree = !(FVector2D::CrossProduct(B - A, P - A) > 0 && FVector2D::CrossProduct(C - B, P - B) > 0 && FVector2D::CrossProduct(A - C, P - C) > 0);
+				}
+				if (!bFree) continue;
+				Out.Append({ A, B, C });
+				Ring.RemoveAt(Index);
+				bCut = true;
+			}
+			// What is left lies on one line or crosses itself.
+			if (!bCut) break;
+		}
+		if (Ring.Num() == 3) Out.Append(Ring);
+		return Out;
+	}
 }
 
 /** Draws in a space 1080 units tall, whatever the window's size. */
@@ -76,6 +118,23 @@ struct STBSHud::FPen
 		for (int32 Index = 2; Index < Points.Num(); ++Index) Order.Append({ SlateIndex(0), SlateIndex(Index - 1), SlateIndex(Index) });
 		const FSlateResourceHandle Handle = FSlateApplication::Get().GetRenderer()->GetResourceHandle(*Plain);
 		FSlateDrawElement::MakeCustomVerts(Out, Layer + 1, Handle, Corners, Order, nullptr, 0, 0);
+	}
+	/** Many triangles at once, three corners each, in the pen's units. Raise puts them above earlier ones. */
+	void Mesh(const TArray<FVector2f>& Points, const TArray<FColor>& Tints, int32 Raise)
+	{
+		const FSlateRenderTransform& Move = Space.GetAccumulatedRenderTransform();
+		const FSlateResourceHandle Handle = FSlateApplication::Get().GetRenderer()->GetResourceHandle(*Plain);
+		for (int32 From = 0; From < Points.Num(); From += 30000)
+		{
+			TArray<FSlateVertex> Corners;
+			TArray<SlateIndex> Order;
+			for (int32 Index = From; Index < FMath::Min(Points.Num(), From + 30000); ++Index)
+			{
+				Order.Add(SlateIndex(Corners.Num()));
+				Corners.Add(FSlateVertex::Make<ESlateVertexRounding::Disabled>(Move, Points[Index] * Scale, FVector2f::ZeroVector, Tints[Index / 3]));
+			}
+			FSlateDrawElement::MakeCustomVerts(Out, Layer + Raise, Handle, Corners, Order, nullptr, 0, 0);
+		}
 	}
 	FSlateFontInfo Font(int32 Points, bool bBold) const
 	{
@@ -144,14 +203,28 @@ int32 STBSHud::OnPaint(const FPaintArgs& Args, const FGeometry& Space, const FSl
 		}
 	}
 	++Pen.Layer;
-	Bars(Pen, *Game);
-	if (Game->IsPlaying()) Ring(Pen, *Hero);
-	Status(Pen, *Hero, *Game);
-	Radar(Pen, *Hero, *Game);
+	Mind->ButtonBox = FBox2D(ForceInit);
+	Mind->CardBoxes.Reset();
+	if (Mind->Page() == ETBSPage::Map)
+	{
+		Map(Pen, *Hero, *Game);
+		return Pen.Layer + 6;
+	}
+	const bool bChoosing = Game->State() == ETBSState::Choosing;
+	if (!bChoosing)
+	{
+		Bars(Pen, *Game);
+		if (Game->IsPlaying()) Ring(Pen, *Hero);
+		Status(Pen, *Hero, *Game);
+		Power(Pen, *Hero);
+		Radar(Pen, *Hero, *Game);
+	}
 	Pen.Layer += 5;
 	if (Mind->Panel()) Floors(Pen);
-	Mind->ButtonBox = FBox2D(ForceInit);
-	if (!Game->IsPlaying()) Briefing(Pen, *Game);
+	if (bChoosing) Classes(Pen, *Hero, *Game);
+	else if (!Game->IsPlaying()) Briefing(Pen, *Game);
+	Pen.Layer += 6;
+	if (Mind->Page() == ETBSPage::Options) Options(Pen);
 	return Pen.Layer + 6;
 }
 
@@ -193,7 +266,16 @@ void STBSHud::Status(FPen& Pen, const ATBSPlayer& Hero, const ATBSGameMode& Game
 	// Weapon and objective, bottom right.
 	Pen.Box(Right - 330, Low - 148, 330, 148, Ink, true);
 	const float X = Right - 236, Y = Low - 96;
-	if (Held == ETBSWeapon::Rifle)
+	if (Held == ETBSWeapon::Smg)
+	{
+		Pen.Box(X + 6, Y - 4, 34, 6, White);
+		Pen.Box(X + 38, Y - 13, 84, 22, White);
+		Pen.Fill({ { X + 52, Y + 8 }, { X + 68, Y + 8 }, { X + 62, Y + 40 }, { X + 46, Y + 38 } }, White);
+		Pen.Fill({ { X + 96, Y + 8 }, { X + 112, Y + 8 }, { X + 121, Y + 31 }, { X + 107, Y + 32 } }, White);
+		Pen.Box(X + 121, Y - 9, 40, 4, White);
+		Pen.Box(X + 157, Y - 9, 5, 22, White);
+	}
+	else if (Held == ETBSWeapon::Rifle)
 	{
 		Pen.Box(X - 60, Y - 2, 46, 4, White);
 		Pen.Box(X - 16, Y - 8, 74, 15, White);
@@ -208,7 +290,7 @@ void STBSHud::Status(FPen& Pen, const ATBSPlayer& Hero, const ATBSGameMode& Game
 		Pen.Box(X + 20, Y - 14, 92, 18, White);
 		Pen.Fill({ { X + 84, Y + 3 }, { X + 112, Y + 3 }, { X + 124, Y + 36 }, { X + 98, Y + 38 } }, White);
 	}
-	const FString Name = Held == ETBSWeapon::Pistol ? TEXT("PISTOL  /  SEMI") : Held == ETBSWeapon::Rifle ? TEXT("RAVEN-9  /  AUTO") : TEXT("HOLSTERED  \u00B7  H / B");
+	const FString Name = Held == ETBSWeapon::Pistol ? TEXT("PISTOL  /  SEMI") : Held == ETBSWeapon::Smg ? TEXT("SMG  /  AUTO") : Held == ETBSWeapon::Rifle ? TEXT("RAVEN-9  /  AUTO") : TEXT("HOLSTERED  \u00B7  H / B");
 	Pen.Text(Name, Right - 16, Low - 62, 12, White, false, 1);
 	Pen.Box(Right - 330, Low - 38, 330, 1, FLinearColor(Cyan.R, Cyan.G, Cyan.B, 0.5f));
 	Pen.Line({ { Right - 312, Low - 12 }, { Right - 303, Low - 28 }, { Right - 294, Low - 12 }, { Right - 312, Low - 12 } }, Cyan, 2);
@@ -324,6 +406,8 @@ void STBSHud::Bars(FPen& Pen, const ATBSGameMode& Game) const
 		Pen.Box(X - Wide / 2 - 2, Y - 2, Wide + 4, 13, Ink);
 		Pen.Box(X - Wide / 2, Y, Wide * Enemy->Health / ATBSEnemy::Describe(Enemy->Kind).Health, 5, Red);
 		Pen.Box(X - Wide / 2, Y + 7, Wide * Enemy->Stamina.Value / 100, 2, Enemy->Stamina.bExhausted ? Amber : Mint);
+		const TCHAR* State = Enemy->IsSedated() ? TEXT("SEDATED") : Enemy->IsFrail() ? TEXT("FRAIL") : Enemy->IsSlowed() ? TEXT("SLOWED") : nullptr;
+		if (State) Pen.Text(State, X, Y - 20, 9, Magic, true, 0.5f);
 	}
 }
 
@@ -343,10 +427,11 @@ void STBSHud::Briefing(FPen& Pen, const ATBSGameMode& Game) const
 	Pen.Box(X + 36, Y + 200, 220, 50, Cyan, true);
 	const bool bPad = Owner->UsesPad();
 	Pen.Text(FString::Printf(TEXT("%s   %s"), bPad ? TEXT("A") : TEXT("Enter"), Owner->IsLeaving() && bCities ? TEXT("TRAVEL") : *Game.Button()), X + 146, Y + 213, 14, Hex(TEXT("06101c")), true, 0.5f);
-	Pen.Text(FString::Printf(TEXT("%s   %s"), bPad ? TEXT("Back") : TEXT("F"), Game.IsRoaming() ? TEXT("Back to the contract") : TEXT("Free roam")),
-		X + 280, Y + 214, 13, White);
-	Pen.Text(bPad ? TEXT("Sticks move and look  \u00B7  LT aim  \u00B7  RT fire  \u00B7  X reload  \u00B7  Y switch  \u00B7  RB use")
-		: TEXT("WASD move  \u00B7  Mouse look  \u00B7  Right click aim  \u00B7  Click fire  \u00B7  R reload  \u00B7  Shift sprint  \u00B7  E use"),
+	Pen.Text(FString::Printf(TEXT("%s   %s"), bPad ? TEXT("Back") : TEXT("F"), Game.IsRoaming() ? TEXT("Contract") : TEXT("Free roam")), X + 276, Y + 214, 13, White);
+	Pen.Text(FString::Printf(TEXT("%s   Class"), bPad ? TEXT("Y") : TEXT("K")), X + 412, Y + 214, 13, White);
+	Pen.Text(FString::Printf(TEXT("%s   Options"), bPad ? TEXT("X") : TEXT("O")), X + 506, Y + 214, 13, White);
+	Pen.Text(bPad ? TEXT("Sticks move and look  \u00B7  LT aim  \u00B7  RT fire  \u00B7  X reload  \u00B7  Y switch  \u00B7  RB use  \u00B7  Back map")
+		: TEXT("WASD move  \u00B7  Mouse look  \u00B7  Right click aim  \u00B7  Click fire  \u00B7  R reload  \u00B7  Shift sprint  \u00B7  E use  \u00B7  Tab map"),
 		X + 36, Y + H - 48, 10, Grey);
 	if (bCities)
 	{
@@ -356,15 +441,272 @@ void STBSHud::Briefing(FPen& Pen, const ATBSGameMode& Game) const
 		Pen.Text(TEXT("CITY"), X + 52, Y + 282, 10, Cyan, true);
 		Pen.Text(bPad ? TEXT("D-pad  <") : TEXT("<"), X + 104, Y + 280, 12, Grey);
 		Pen.Text(Name, X + 178, Y + 278, 14, White, true);
-		if (City == 2) Pen.Text(bPad ? TEXT("X  another seed") : TEXT("T  type a seed   \u00B7   R  another"), X + W - 76, Y + 282, 10, Grey, false, 1);
+		if (City == 2) Pen.Text(bPad ? TEXT("RB  another seed") : TEXT("T  type a seed   \u00B7   R  another"), X + W - 76, Y + 282, 10, Grey, false, 1);
 		Pen.Text(TEXT(">"), X + W - 60, Y + 280, 12, Grey);
 	}
-	const FVector2f Low = FVector2f(X + 36, Y + 200) * Pen.Scale, High = FVector2f(X + 256, Y + 250) * Pen.Scale;
+	Owner->ButtonBox = Pixels(Pen, X + 36, Y + 200, 220, 50);
+}
+
+FBox2D STBSHud::Pixels(const FPen& Pen, float X, float Y, float W, float H) const
+{
 	int32 Wide = 0, Tall = 0;
 	Owner->GetViewportSize(Wide, Tall);
-	// The mouse is reported in pixels, and this widget may be drawn in scaled units.
-	const float ToPixels = Pen.Size.Y > 0 ? Tall / (Pen.Size.Y * Pen.Scale) : 1;
-	Owner->ButtonBox = FBox2D(FVector2D(Low * ToPixels), FVector2D(High * ToPixels));
+	const float ToPixels = Pen.Size.Y > 0 ? Tall / Pen.Size.Y : 1;
+	return FBox2D(FVector2D(X, Y) * ToPixels, FVector2D(X + W, Y + H) * ToPixels);
+}
+
+void STBSHud::Power(FPen& Pen, const ATBSPlayer& Hero) const
+{
+	const UTBSPowers& Powers = *Hero.Powers;
+	if (Powers.List().IsEmpty()) return;
+	// Below health and stamina: the chosen power, what it costs and what is left to spend.
+	const FTBSPower& Is = Powers.List()[Powers.Chosen()];
+	const float Y = 130, Wait = Powers.Wait(Powers.Chosen());
+	const bool bReady = Wait <= 0 && Powers.Mana() >= Is.Cost;
+	Pen.Box(28, Y, 384, 92, Ink, true);
+	Pen.Text(Is.Name, 46, Y + 11, 14, bReady ? White : Grey, true);
+	Pen.Text(FString::Printf(TEXT("%d / %d"), FMath::FloorToInt32(Powers.Mana()), FMath::RoundToInt32(Powers.MaxMana())), 396, Y + 14, 11, Grey, false, 1);
+	Pen.Box(46, Y + 40, 350, 7, FLinearColor(1, 1, 1, 0.12f));
+	Pen.Box(46, Y + 40, 350 * Powers.Mana() / FMath::Max(1.f, Powers.MaxMana()), 7, Magic);
+	const FString Notice = Powers.Notice();
+	FString Line = Is.Cost > 0 ? FString::Printf(TEXT("%d MP"), int32(Is.Cost)) : FString(TEXT("FREE"));
+	Line += Wait > 0 ? FString::Printf(TEXT("  \u00B7  %.1f s"), Wait) : FString(TEXT("  \u00B7  READY"));
+	if (!Notice.IsEmpty()) Line = Notice.ToUpper();
+	else if (Powers.IsActive(ETBSPower::Regen)) Line += FString::Printf(TEXT("  \u00B7  REGEN %d s"), FMath::CeilToInt32(Powers.Left(ETBSPower::Regen)));
+	Pen.Text(Line, 46, Y + 58, 10, Notice.IsEmpty() ? (bReady ? Mint : Amber) : Amber, true);
+	Pen.Text(Owner->UsesPad() ? TEXT("D-pad  \u2190 \u2192  choose   \u2193  use") : TEXT("Z / X  choose   G  use"), 396, Y + 59, 9, Grey, false, 1);
+}
+
+void STBSHud::Classes(FPen& Pen, const ATBSPlayer& Hero, const ATBSGameMode& Game) const
+{
+	const bool bPad = Owner->UsesPad();
+	const float Mid = Pen.Size.X / 2;
+	// Darker towards the bottom, where the cards are.
+	for (int32 Band = 0; Band < 8; ++Band) Pen.Box(0, Pen.Size.Y - 60 * (Band + 1), Pen.Size.X, 60 * (Band + 1), FLinearColor(0.005f, 0.01f, 0.02f, 0.09f));
+	Pen.Box(40, 36, 640, 134, Hex(TEXT("09111ee0")), true);
+	Pen.Layer += 2;
+	Pen.Text(TEXT("THE BEAUTIFUL SYNDICATE"), 64, 56, 12, Cyan, true);
+	Pen.Text(Game.CanLeaveClasses() ? TEXT("Choose to restart") : TEXT("Choose your class"), 64, 80, 30, White, true);
+	Pen.Text(Game.CanLeaveClasses() ? TEXT("Taking a class starts the first contract over.") : TEXT("You can change your mind at any time with K, or by clicking the right stick."), 64, 134, 13, White);
+	const float W = FMath::Min(400.f, (Pen.Size.X - 128 - 3 * 20) / 4), H = 196, Y = Pen.Size.Y - H - 96, First = Mid - (4 * W + 60) / 2;
+	for (int32 Index = 0; Index < UTBSPowers::Classes; ++Index)
+	{
+		const FTBSClass& Is = UTBSPowers::Describe(ETBSClass(Index));
+		const bool bHere = Hero.Class() == ETBSClass(Index);
+		const float X = First + Index * (W + 20);
+		if (bHere) Pen.Box(X - 2, Y - 2, W + 4, H + 4, Cyan, true);
+		Owner->CardBoxes.Add(Pixels(Pen, X, Y, W, H));
+		++Pen.Layer;
+		Pen.Box(X, Y, W, H, bHere ? Hex(TEXT("10233af6")) : Hex(TEXT("09111ee0")), true);
+		++Pen.Layer;
+		Pen.Text(FString::FromInt(Index + 1), X + W - 22, Y + 18, 13, bHere ? Cyan : Grey, true, 1);
+		Pen.Text(Is.Title, X + 22, Y + 18, 20, White, true);
+		Pen.Paragraph(Is.Features, X + 22, Y + 62, W - 44, 12, Grey);
+		const FString Count = Is.Powers.Num() ? FString::Printf(TEXT("%d powers  \u00B7  %d mana"), Is.Powers.Num(), int32(Is.Mana)) : FString(TEXT("No powers. More rounds."));
+		Pen.Text(Count, X + 22, Y + H - 40, 11, bHere ? Mint : Grey, true);
+		Pen.Layer -= 2;
+	}
+	Pen.Layer += 3;
+	Pen.Text(FString(bPad ? TEXT("D-pad  look     A  take     X  options") : TEXT("1-4  take     Arrows  look     Enter  take     O  options")) + (Game.CanLeaveClasses() ? (bPad ? TEXT("     B  back") : TEXT("     Esc  back")) : TEXT("")),
+		Mid, Pen.Size.Y - 62, 12, White, false, 0.5f);
+	if (Hero.Class() == ETBSClass::Mage || Hero.Class() == ETBSClass::Martial) Pen.Text(TEXT("Model by beknar  \u00B7  CC BY 4.0"), Pen.Size.X - 40, Pen.Size.Y - 30, 9, FLinearColor(1, 1, 1, 0.55f), false, 1);
+}
+
+void STBSHud::Options(FPen& Pen) const
+{
+	const FTBSSettings& Now = FTBSSettings::Get();
+	const bool bPad = Owner->UsesPad();
+	const float W = 560, H = 392, X = Pen.Size.X / 2 - W / 2, Y = Pen.Size.Y / 2 - H / 2;
+	Pen.Box(0, 0, Pen.Size.X, Pen.Size.Y, FLinearColor(0.005f, 0.01f, 0.02f, 0.45f));
+	Pen.Layer += 2;
+	Pen.Box(X - 1.5f, Y - 1.5f, W + 3, H + 3, FLinearColor(Cyan.R, Cyan.G, Cyan.B, 0.55f), true);
+	Pen.Layer += 2;
+	Pen.Box(X, Y, W, H, Hex(TEXT("09111ef8")), true);
+	Pen.Layer += 2;
+	Pen.Text(TEXT("OPTIONS"), X + 32, Y + 26, 12, Cyan, true);
+	const auto Row = [&](int32 Index, const TCHAR* Name, const FString& Value, float Share)
+	{
+		const float At = Y + 62 + Index * 62;
+		const bool bHere = Owner->Option() == Index;
+		if (bHere) Pen.Box(X + 18, At, W - 36, 54, FLinearColor(Cyan.R, Cyan.G, Cyan.B, 0.16f), true);
+		Pen.Text(Name, X + 34, At + 14, 14, bHere ? White : Grey, bHere);
+		Pen.Text(Value, X + W - 36, At + 14, 14, White, true, 1);
+		if (Share < 0) return;
+		Pen.Box(X + 236, At + 25, 200, 5, FLinearColor(1, 1, 1, 0.14f));
+		Pen.Box(X + 236, At + 25, 200 * Share, 5, Cyan);
+	};
+	Row(0, TEXT("Mouse speed"), FString::Printf(TEXT("%d%%"), Now.Mouse), (Now.Mouse - 10) / 290.f);
+	Row(1, TEXT("Vertical sync"), Now.bVSync ? TEXT("On") : TEXT("Off"), -1);
+	Row(2, TEXT("Sound"), Now.bSound ? TEXT("On") : TEXT("Muted"), -1);
+	Row(3, TEXT("Music"), FString::Printf(TEXT("%d%%"), Now.Music), Now.Music / 100.f);
+	Pen.Text(bPad ? TEXT("D-pad  choose and change     Y  VSync     A / B  close") : TEXT("Arrows  choose and change     M  mute anywhere     O  close"), X + W / 2, Y + H - 40, 11, Grey, false, 0.5f);
+}
+
+void STBSHud::Map(FPen& Pen, const ATBSPlayer& Hero, const ATBSGameMode& Game) const
+{
+	const ATBSCity* City = ATBSCity::Get(Owner.Get());
+	if (Drawn != City || Plots.Num() != City->Sites.Num())
+	{
+		Drawn = City;
+		Plots.Reset();
+		for (const FTBSSite& Site : City->Sites)
+		{
+			FPlot& Plot = Plots.AddDefaulted_GetRef();
+			// The walls run round the outline one after another. The longest way round is the outside.
+			TArray<FVector2D> Ring, Best;
+			double Most = 0;
+			for (int32 Index = 0; Index <= Site.Walls.Num(); ++Index)
+			{
+				if (Index == Site.Walls.Num() || (Ring.Num() && !Ring.Last().Equals(Site.Walls[Index].P, 0.05)))
+				{
+					double Area = 0;
+					for (int32 Corner = 0; Corner < Ring.Num(); ++Corner) Area += FVector2D::CrossProduct(Ring[Corner], Ring[(Corner + 1) % Ring.Num()]);
+					if (FMath::Abs(Area) > Most) { Most = FMath::Abs(Area); Best = Ring; }
+					Ring.Reset();
+				}
+				if (Index == Site.Walls.Num()) break;
+				if (Ring.IsEmpty()) Ring.Add(Site.Walls[Index].P);
+				Ring.Add(Site.Walls[Index].Q);
+			}
+			if (Best.Num() > 1 && Best[0].Equals(Best.Last(), 0.05)) Best.Pop();
+			for (FVector2D& Corner : Best) Corner *= 100;
+			Plot.Box = FBox2D(Best);
+			if (Best.Num() > 2) Plot.Corners = Triangles(Best);
+		}
+	}
+	const float Side = 372, Wide = Pen.Size.X - Side, High = Pen.Size.Y;
+	const FVector2D Middle = Owner->MapMiddle();
+	const float PerCm = High / (Owner->MapSpan() * 100);
+	const auto To = [&](const FVector2D& Place) { return FVector2f((Place - Middle) * PerCm) + FVector2f(Wide / 2, High / 2); };
+	const FVector2D Half(Wide / 2 / PerCm, High / 2 / PerCm);
+	const FBox2D View(Middle - Half, Middle + Half);
+	Pen.Box(0, 0, Pen.Size.X, Pen.Size.Y, Hex(TEXT("0a111b")));
+	Pen.Layer += 2;
+
+	TArray<FVector2f> Points;
+	TArray<FColor> Tints;
+	const FColor Lawn = Grass.ToFColor(true), Street = Road.ToFColor(true);
+	for (int32 Index = 0; Index + 2 < City->Parks.Num(); Index += 3)
+	{
+		const FBox2D Box({ City->Parks[Index], City->Parks[Index + 1], City->Parks[Index + 2] });
+		if (!View.Intersect(Box)) continue;
+		for (int32 Corner = 0; Corner < 3; ++Corner) Points.Add(To(City->Parks[Index + Corner]));
+		Tints.Add(Lawn);
+	}
+	Pen.Mesh(Points, Tints, 0);
+	Points.Reset();
+	Tints.Reset();
+	for (int32 Index = 0; Index < City->Roads.Num(); ++Index)
+	{
+		const FVector4& Line = City->Roads[Index];
+		const FVector2D A(Line.X, Line.Y), B(Line.Z, Line.W);
+		if (!View.Intersect(FBox2D({ A, B }).ExpandBy(City->RoadWidths[Index]))) continue;
+		const FVector2f P = To(A), Q = To(B), Across = FVector2f(-(Q - P).Y, (Q - P).X).GetSafeNormal() * FMath::Max(0.6f, City->RoadWidths[Index] * PerCm / 2), Along = (Q - P).GetSafeNormal() * City->RoadWidths[Index] * PerCm * 0.2f;
+		Points.Append({ P + Across - Along, Q + Across + Along, Q - Across + Along, P + Across - Along, Q - Across + Along, P - Across - Along });
+		Tints.Append({ Street, Street });
+	}
+	Pen.Mesh(Points, Tints, 1);
+	Points.Reset();
+	Tints.Reset();
+	struct FLabel { float Size; int32 Site; };
+	TArray<FLabel> Labels;
+	for (int32 Index = 0; Index < Plots.Num(); ++Index)
+	{
+		const FPlot& Plot = Plots[Index];
+		if (Plot.Corners.IsEmpty() || !View.Intersect(Plot.Box)) continue;
+		const FColor Tint = (Hex(Uses[FMath::Clamp(City->Sites[Index].Type, 0, 10)].Colour) * 0.8f).CopyWithNewOpacity(1).ToFColor(true);
+		for (const FVector2D& Corner : Plot.Corners) Points.Add(To(Corner));
+		for (int32 Corner = 0; Corner < Plot.Corners.Num(); Corner += 3) Tints.Add(Tint);
+		const float Across = Plot.Box.GetSize().X * PerCm;
+		if (Across > 62) Labels.Add({ Across, Index });
+	}
+	Pen.Mesh(Points, Tints, 2);
+	Pen.Layer += 3;
+	for (const FLabel& Label : Labels)
+	{
+		const FTBSSite& Site = City->Sites[Label.Site];
+		const FVector2f At = To(Plots[Label.Site].Box.GetCenter());
+		FString Name = Site.Title.IsEmpty() ? FString(Uses[FMath::Clamp(Site.Type, 0, 10)].Name) : Site.Title;
+		if (Pen.Width(Name, 9, true) > Label.Size - 6)
+		{
+			// Two rows if that is enough, or the first words of it.
+			TArray<FString> Words;
+			Name.ParseIntoArray(Words, TEXT(" "));
+			FString Row;
+			for (const FString& Word : Words)
+			{
+				const FString Longer = Row.IsEmpty() ? Word : Row + TEXT(" ") + Word;
+				if (Pen.Width(Longer, 9, true) > Label.Size - 6) break;
+				Row = Longer;
+			}
+			Name = Row;
+		}
+		if (!Name.IsEmpty()) Pen.Text(Name, At.X, At.Y - 13, 9, Night, true, 0.5f);
+		Pen.Text(FString::Printf(TEXT("%d FL"), Site.Floors.Num()), At.X, At.Y + 1, 8, Night, false, 0.5f);
+	}
+	for (const FTBSSite& Site : City->Sites)
+		for (const FTBSWay& Way : Site.Ways)
+		{
+			if (!View.IsInside(Way.At * 100)) continue;
+			const FVector2f At = To(Way.At * 100);
+			const float Size = FMath::Clamp(PerCm * 110, 1.6f, 6.f);
+			Pen.Box(At.X - Size, At.Y - Size, 2 * Size, 2 * Size, Exit);
+		}
+	Pen.Layer += 2;
+	for (const ATBSEnemy* Enemy : Game.Enemies())
+	{
+		if (!Enemy) continue;
+		const FVector2f At = To(FVector2D(Enemy->GetActorLocation()));
+		Pen.Fill({ At + FVector2f(0, -9), At + FVector2f(9, 0), At + FVector2f(0, 9), At + FVector2f(-9, 0) }, Red);
+	}
+	{
+		const FVector2f At = To(FVector2D(Hero.GetActorLocation()));
+		const float Yaw = FMath::DegreesToRadians(Hero.GetActorRotation().Yaw);
+		const FVector2f Front(FMath::Cos(Yaw), FMath::Sin(Yaw)), Out(-Front.Y, Front.X);
+		Pen.Circle(At.X, At.Y, 17, FLinearColor(1, 1, 1, 0.6f), 1.5f);
+		Pen.Fill({ At + Front * 13, At + Out * 8 - Front * 9, At - Front * 4 }, White);
+		Pen.Fill({ At + Front * 13, At - Front * 4, At - Out * 8 - Front * 9 }, White);
+	}
+
+	// A scale and the panel on the right.
+	const float Long = Owner->MapSpan() > 900 ? 200 : Owner->MapSpan() > 350 ? 100 : 25;
+	Pen.Box(36, High - 44, Long * 100 * PerCm, 4, White);
+	Pen.Text(FString::Printf(TEXT("%d m"), int32(Long)), 36, High - 72, 11, White, true);
+	Pen.Layer += 2;
+	Pen.Box(Wide, 0, Side, High, Hex(TEXT("09111e")));
+	Pen.Box(Wide, 0, 1.5f, High, FLinearColor(Cyan.R, Cyan.G, Cyan.B, 0.5f));
+	Pen.Layer += 2;
+	const float X = Wide + 34;
+	Pen.Text(TEXT("DISTRICT MAP"), X, 40, 12, Cyan, true);
+	Pen.Text(City->PlaceName, X, 62, 19, White, true);
+	float Y = 116;
+	for (const FUse& Use : Uses)
+	{
+		Pen.Box(X, Y + 3, 15, 15, Hex(Use.Colour), true);
+		Pen.Text(Use.Name, X + 28, Y, 12, White);
+		Y += 29;
+	}
+	Y += 12;
+	Pen.Fill({ { X + 7, Y }, { X + 14, Y + 17 }, { X + 7, Y + 12 }, { X, Y + 17 } }, White);
+	Pen.Text(TEXT("You"), X + 28, Y - 1, 12, White);
+	Pen.Box(X + 2, Y + 32, 11, 11, Exit);
+	Pen.Text(TEXT("Entrance"), X + 28, Y + 27, 12, White);
+	Pen.Fill({ { X + 7, Y + 57 }, { X + 15, Y + 65 }, { X + 7, Y + 73 }, { X, Y + 65 } }, Red);
+	Pen.Text(TEXT("Hostile"), X + 28, Y + 55, 12, White);
+	Y += 104;
+	const bool bPad = Owner->UsesPad();
+	Y = Pen.Paragraph(TEXT("Mint squares are front doors. Every building with one can be entered, and the lift reaches each floor on its list."), X, Y, Side - 68, 11, Grey) + 14;
+	for (const TCHAR* Help : { bPad ? TEXT("D-pad / left stick   pan") : TEXT("WASD   pan"), bPad ? TEXT("Right stick   zoom") : TEXT("Wheel   zoom"), bPad ? TEXT("Back / B   close") : TEXT("Tab   close") })
+	{
+		Pen.Text(Help, X, Y, 12, White);
+		Y += 25;
+	}
+	if (City->bMapped)
+	{
+		Pen.Text(TEXT("\u00A9 OpenStreetMap contributors"), X, High - 100, 10, White);
+		Pen.Paragraph(TEXT("Open Database License 1.0. The map data comes with the game, in data/seattle/map.json."), X, High - 80, Side - 68, 10, Grey);
+	}
+	else Pen.Text(TEXT("A made-up district"), X, High - 60, 10, Grey);
 }
 
 void STBSHud::Floors(FPen& Pen) const
