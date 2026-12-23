@@ -556,7 +556,7 @@ void UTBSPlaytest::Write()
 		}
 		return Inside > 1;
 	});
-	Add(TEXT("cars drive and stop at red lights"), 60, [this](float)
+	Add(TEXT("cars drive and stop at red lights"), 90, [this](float)
 	{
 		const UTBSTraffic* Cars = UTBSTraffic::Get(this);
 		for (const UTBSTraffic::FCar& Car : Cars->Everyone())

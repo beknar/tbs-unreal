@@ -13,9 +13,11 @@
 namespace
 {
 	constexpr double Fast = 850, Show = 14000, Drop = 15500, Cycle = 28;
+	constexpr int32 Fewest = 9;
 	constexpr float HalfCar = 235;
 	// These can be set while measuring: tbs.Cars, tbs.Signals and tbs.People.
 	TAutoConsoleVariable<int32> MostBodies(TEXT("tbs.Cars"), 22, TEXT("How many cars may drive near the player"));
+	TAutoConsoleVariable<int32> Report(TEXT("tbs.TrafficLog"), 0, TEXT("Log every so many seconds how the cars near the player are doing"));
 	TAutoConsoleVariable<int32> ShowLamps(TEXT("tbs.Signals"), 1, TEXT("Whether traffic lights are lit"));
 
 	FVector2D Right(const FVector2D& Heading) { return FVector2D(-Heading.Y, Heading.X); }
@@ -273,6 +275,33 @@ bool UTBSTraffic::Turn(FCar& Car)
 	return true;
 }
 
+void UTBSTraffic::Refill(const FVector2D& Here)
+{
+	TArray<int32> Near;
+	for (int32 Index = 0; Index < Routes.Num(); ++Index) if (Routes[Index].Track.Long > 3000 && Routes[Index].Box.ExpandBy(Show).IsInside(Here)) Near.Add(Index);
+	int32 Farthest = INDEX_NONE;
+	for (const FCar& Car : Cars) if (!Car.Body.IsValid() && Car.Away > 30000 && (Farthest == INDEX_NONE || Car.Away > Cars[Farthest].Away)) Farthest = Car.Id;
+	if (Near.IsEmpty() || Farthest == INDEX_NONE) return;
+	for (int32 Try = 0; Try < 24; ++Try)
+	{
+		FCar Trial = Cars[Farthest];
+		Trial.Route = Near[FMath::RandHelper(Near.Num())];
+		const FRoute& Route = Routes[Trial.Route];
+		Trial.bBack = !Route.bOneWay && FMath::RandBool();
+		Trial.Along = FMath::FRand() * (Route.Track.Long - 1000);
+		Trial.Side = Lane(Route, Trial.Id);
+		Trial.Owed = 0;
+		Place(Trial);
+		// At the edge of sight, and not on its way out of it.
+		const FVector2D Way = Here - Trial.At;
+		Trial.Away = Way.Size();
+		if (Trial.Away < 11500 || Trial.Away > Show - 200 || (Way.GetSafeNormal() | Trial.Heading) < -0.2) continue;
+		if (Cars.ContainsByPredicate([&Trial](const FCar& Other) { return Other.Id != Trial.Id && FVector2D::DistSquared(Other.At, Trial.At) < FMath::Square(2500.); })) continue;
+		Cars[Farthest] = Trial;
+		return;
+	}
+}
+
 float UTBSTraffic::Room(const FCar& Car, const TArray<FVector>& People, const TArray<int32>& Active, double Time)
 {
 	double Gap = 1e6;
@@ -332,6 +361,22 @@ void UTBSTraffic::Tick(float DeltaTime)
 
 	const float Frame = FMath::Min(DeltaTime, 0.1f);
 	++Turns;
+	if ((Empty += Frame) > 0.5f)
+	{
+		Empty = 0;
+		if (Active.Num() < FMath::Min(Fewest, MostBodies.GetValueOnGameThread())) Refill(Here);
+	}
+	if (const int32 Every = Report.GetValueOnGameThread(); Every > 0 && int32(Time) / Every != int32(Time - DeltaTime) / Every)
+	{
+		int32 Near = 0, Waiting = 0, Stuck = 0;
+		for (const FCar& Car : Cars)
+		{
+			Near += FVector2D::Distance(Car.At, Here) < 30000;
+			Waiting += Car.Body.IsValid() && Car.bAtLight;
+			Stuck += Car.Body.IsValid() && !Car.bAtLight && Car.Speed < 20;
+		}
+		UE_LOG(LogTemp, Display, TEXT("traffic at %.0f s: %d cars, %d within 300 m, %d to be seen, %d at a light, %d standing, %d offences"), Time, Cars.Num(), Near, Active.Num(), Waiting, Stuck, Ran);
+	}
 	for (FCar& Car : Cars)
 	{
 		const FRoute& Route = Routes[Car.Route];

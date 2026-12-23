@@ -85,6 +85,8 @@ private:
 	void Prepare(const ATBSCity& City);
 	void Lights(const ATBSCity& City);
 	void Place(FCar& Car) const;
+	/** Bring a car from far away to where the player will soon see it, when the streets here have run empty. */
+	void Refill(const FVector2D& Here);
 	/** Carry on into another street where this one ends. */
 	bool Turn(FCar& Car);
 	float Lane(const FRoute& Route, int32 Id) const;
@@ -95,7 +97,7 @@ private:
 	TArray<FVector2D> Axes;
 	UPROPERTY() TArray<TObjectPtr<ATBSVehicle>> Spare;
 	UPROPERTY() TArray<TObjectPtr<UInstancedStaticMeshComponent>> Lamps;
-	float StopAt = 1400;
+	float StopAt = 1400, Empty = 0;
 	int32 Shown[2] = { -1, -1 }, Ran = 0, Leapt = 0, Turns = 0;
 	bool bReady = false;
 };
