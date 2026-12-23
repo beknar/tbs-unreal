@@ -445,7 +445,8 @@ void ATBSShot::Tick(float DeltaTime)
 	const ATBSGameMode* Game = GetWorld()->GetAuthGameMode<ATBSGameMode>();
 	if (!Game || !Game->IsPlaying())
 	{
-		Destroy();
+		// The rest of the frame in which the game is paused still runs.
+		if (!Game || !Game->IsHeld()) Destroy();
 		return;
 	}
 	const FVector Was = GetActorLocation();

@@ -154,6 +154,19 @@ void ATBSPlayer::Heal(float Amount)
 	if (Health > 0) Health = FMath::Clamp(Health + Amount, 1.f, MaxHealth);
 }
 
+void ATBSPlayer::Pose(bool bStand)
+{
+	Posing = bStand ? 1 : 0;
+	SetTickableWhenPaused(bStand);
+	GetMesh()->SetTickableWhenPaused(bStand);
+	ShowGun();
+}
+
+void ATBSPlayer::Empty()
+{
+	for (FGun* Each : { &Rifle, &Pistol, &Smg }) Each->Loaded = Each->Reserve = 0;
+}
+
 void ATBSPlayer::Perform(const FString& Name, bool bAll)
 {
 	UTBSAnim* Playing = Anim();
@@ -234,6 +247,8 @@ void ATBSPlayer::Damage(float Amount, ATBSEnemy* From)
 	ATBSGameMode* Game = GetWorld()->GetAuthGameMode<ATBSGameMode>();
 	if (!Game || !Game->IsPlaying() || bCannotDie) return;
 	Amount = Powers->Incoming(Amount, From, Health);
+	// Undying Pact turns a last blow into health.
+	if (Amount < 0) Heal(-Amount);
 	if (Amount <= 0) return;
 	Health = FMath::Max(0.f, Health - Amount);
 	Hurt = 0.5f;
@@ -289,7 +304,12 @@ void ATBSPlayer::Tick(float DeltaTime)
 		Flash->SetIntensity(0);
 	}
 	const ATBSGameMode* Game = GetWorld()->GetAuthGameMode<ATBSGameMode>();
-	if (Health > 0)
+	if (Posing > 0)
+	{
+		Intent = FTBSIntent();
+		Animate(DeltaTime);
+	}
+	else if (Health > 0)
 	{
 		if (!Game || !Game->IsPlaying()) Intent = FTBSIntent();
 		Walk(DeltaTime);
@@ -299,9 +319,6 @@ void ATBSPlayer::Tick(float DeltaTime)
 			UseWeapon(DeltaTime);
 		}
 		if (Performing > 0 && (Performing -= DeltaTime) <= 0) ShowGun();
-		const bool bPosed = Game && Game->State() == ETBSState::Choosing;
-		Posing = bPosed ? 1 : 0;
-		ShowGun();
 		Animate(DeltaTime);
 	}
 	else
@@ -379,8 +396,8 @@ void ATBSPlayer::UseWeapon(float DeltaTime)
 	{
 		const ETBSWeapon Other = Held == ETBSWeapon::Pistol ? Primary() : ETBSWeapon::Pistol;
 		if (HasRounds(Other)) Equip(Other);
-		// Someone with powers can still fight.
-		else if (Powers->List().Num()) Equip(ETBSWeapon::None);
+		// The Mage and the Martial Artist fight on with their powers. The Medic's harm nobody.
+		else if (Primary() == ETBSWeapon::Pistol) Equip(ETBSWeapon::None);
 		else if (ATBSGameMode* Game = GetWorld()->GetAuthGameMode<ATBSGameMode>()) Game->RunOut();
 	}
 	else if (Now.Reserve && (!Now.Loaded || (Intent.bReload && Now.Loaded < Now.Capacity)))
@@ -473,13 +490,14 @@ void ATBSPlayer::Animate(float DeltaTime)
 	const ATBSCity* City = ATBSCity::Get(this);
 	if (!Playing || !City) return;
 	FTBSPose& Pose = Playing->Pose;
-	const bool bGround = GetCharacterMovement()->IsMovingOnGround();
-	const FVector Local = GetActorRotation().UnrotateVector(GetVelocity());
+	// Held still in the middle of a stride or a jump, she stands for the class page all the same.
+	const bool bGround = Posing > 0 || GetCharacterMovement()->IsMovingOnGround();
+	const FVector Local = Posing > 0 ? FVector::ZeroVector : GetActorRotation().UnrotateVector(GetVelocity());
 	const float Speed = Local.Size2D();
 	// The class page shows faces, so there she stands with the gun put away.
 	const bool bAway = Held == ETBSWeapon::None || Posing > 0;
 	const FString Set = bAway ? TEXT("unarmed") : Held == ETBSWeapon::Pistol ? TEXT("pistol") : TEXT("rifle");
-	const bool bActing = Performing > 0, bBusy = bActing && bWhole;
+	const bool bActing = Performing > 0 && Posing <= 0, bBusy = bActing && bWhole;
 
 	float LeanGoal = 0;
 	if (bBusy) LeanGoal = 0;

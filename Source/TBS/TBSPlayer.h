@@ -75,6 +75,10 @@ public:
 	void Damage(float Amount, ATBSEnemy* From = nullptr);
 	/** Give health back, or take some for a power that costs it. Never lethal. */
 	void Heal(float Amount);
+	/** Stand for the class page, which goes on while the game is held still. */
+	void Pose(bool bStand);
+	/** Use up every round. For the playtest. */
+	void Empty();
 	/** Play a power's clip and put the gun away until it ends. Whole moves the legs as well. */
 	void Perform(const FString& Clip, bool bWhole);
 	bool IsPerforming() const { return Performing > 0; }

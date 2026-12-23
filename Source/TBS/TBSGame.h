@@ -6,6 +6,7 @@
 #include "TBSGame.generated.h"
 
 class ATBSDoor;
+enum class ETBSWeapon : uint8;
 class ATBSEnemy;
 class ATBSLift;
 class ATBSPlayer;
@@ -31,6 +32,8 @@ public:
 	ETBSState State() const { return Now; }
 	bool IsPlaying() const { return Now == ETBSState::Playing; }
 	bool IsRoaming() const { return bRoam; }
+	/** A contract is under way behind the pause screen or the class page, and must be found as it was left. */
+	bool IsHeld() const { return Now == ETBSState::Paused || (Now == ETBSState::Choosing && (Before == ETBSState::Playing || Before == ETBSState::Paused)); }
 	/** After the last hostile falls there is a moment to breathe before the contract closes. */
 	bool IsClear() const { return ClearedIn > 0; }
 	const TArray<TObjectPtr<ATBSEnemy>>& Enemies() const { return Hostiles; }
@@ -78,6 +81,8 @@ private:
 	UPROPERTY() TObjectPtr<UAudioComponent> Music;
 	FTransform Start;
 	ETBSState Now = ETBSState::Ready, Before = ETBSState::Ready;
+	/** What she held when the class page opened. */
+	ETBSWeapon Carried{};
 	FName Tune;
 	int32 Job = 0;
 	float ClearedIn = 0;

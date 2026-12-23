@@ -124,7 +124,7 @@ void ATBSGameMode::Play(FName Track)
 
 void ATBSGameMode::Hold(bool bStill)
 {
-	UGameplayStatics::SetGamePaused(this, bStill || Now == ETBSState::Paused);
+	UGameplayStatics::SetGamePaused(this, bStill || IsHeld());
 	if (Music) Music->SetVolumeMultiplier(FMath::Max(0.001f, FTBSSettings::Get().MusicVolume()));
 }
 
@@ -142,7 +142,15 @@ bool ATBSGameMode::CanLeaveClasses() const
 void ATBSGameMode::OpenClasses()
 {
 	if (Now == ETBSState::Choosing) return;
+	ATBSPlayer* Hero = Player();
+	// Nobody can try on a class lying down: the contract starts over behind the page.
+	if (Hero && Hero->Health <= 0)
+	{
+		ResetWorld();
+		Now = ETBSState::Ready;
+	}
 	Before = Now;
+	Carried = Hero ? Hero->Weapon() : ETBSWeapon::None;
 	Enter(ETBSState::Choosing);
 }
 
@@ -167,13 +175,16 @@ void ATBSGameMode::CloseClasses()
 {
 	if (Now != ETBSState::Choosing || !bPicked) return;
 	if (ATBSPlayer* Hero = Player(); Hero && Hero->Class() != Picked) Hero->Become(Picked);
+	if (ATBSPlayer* Hero = Player(); Hero && Hero->Weapon() != Carried) Hero->Equip(Carried);
 	Enter(Before);
 }
 
 void ATBSGameMode::Enter(ETBSState Next)
 {
 	Now = Next;
-	UGameplayStatics::SetGamePaused(this, Next == ETBSState::Paused);
+	UGameplayStatics::SetGamePaused(this, IsHeld());
+	// The class page shows her even while everything else is held still.
+	if (ATBSPlayer* Hero = Player()) Hero->Pose(Next == ETBSState::Choosing);
 	const ATBSCity* City = ATBSCity::Get(this);
 	if (!City) return;
 	if (Next == ETBSState::Won) City->Play(TEXT("note_won"), 0.5f);

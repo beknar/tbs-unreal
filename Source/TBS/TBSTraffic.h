@@ -64,6 +64,8 @@ public:
 	const TArray<FCar>& Everyone() const { return Cars; }
 	/** Whether a car has run a red light. The playtest looks. */
 	int32 Offences() const { return Ran; }
+	/** How often a car in sight has jumped to another place. */
+	int32 Leaps() const { return Leapt; }
 
 private:
 	struct FStop { double At; int32 Group; };
@@ -80,7 +82,7 @@ private:
 	void Lights(const ATBSCity& City);
 	void Place(FCar& Car) const;
 	/** Carry on into another street where this one ends. */
-	void Turn(FCar& Car);
+	bool Turn(FCar& Car);
 	float Lane(const FRoute& Route, int32 Id) const;
 	float Room(const FCar& Car, const TArray<FVector>& People, const TArray<int32>& Active, double Time);
 
@@ -90,6 +92,6 @@ private:
 	UPROPERTY() TArray<TObjectPtr<ATBSVehicle>> Spare;
 	UPROPERTY() TArray<TObjectPtr<UInstancedStaticMeshComponent>> Lamps;
 	float StopAt = 1400;
-	int32 Shown[2] = { -1, -1 }, Ran = 0;
+	int32 Shown[2] = { -1, -1 }, Ran = 0, Leapt = 0;
 	bool bReady = false;
 };

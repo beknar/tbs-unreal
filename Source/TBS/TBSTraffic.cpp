@@ -233,7 +233,7 @@ void UTBSTraffic::Place(FCar& Car) const
 	Car.At = Route.Track.At(At) + Right(Car.Heading) * Car.Side;
 }
 
-void UTBSTraffic::Turn(FCar& Car)
+bool UTBSTraffic::Turn(FCar& Car)
 {
 	const FVector2D End = Car.At - Right(Car.Heading) * Car.Side;
 	struct FWay { int32 Route; bool bBack; double Along; };
@@ -255,7 +255,11 @@ void UTBSTraffic::Turn(FCar& Car)
 		const double At = Way.bBack ? Track.Long - Way.Along : Way.Along, Sign = Way.bBack ? -1 : 1;
 		return ((Track.At(At + Sign * 900) - Track.At(At)).GetSafeNormal() | Car.Heading) < -0.4;
 	});
-	if (Ways.IsEmpty()) Car.Along = 0;
+	if (Ways.IsEmpty())
+	{
+		Car.Along = 0;
+		return false;
+	}
 	else
 	{
 		const FWay& Way = Ways[FMath::RandHelper(Ways.Num())];
@@ -264,6 +268,7 @@ void UTBSTraffic::Turn(FCar& Car)
 		Car.Along = Way.Along;
 		Car.Side = Lane(Routes[Car.Route], Car.Id);
 	}
+	return true;
 }
 
 float UTBSTraffic::Room(const FCar& Car, const TArray<FVector>& People, const TArray<int32>& Active, double Time)
@@ -343,11 +348,12 @@ void UTBSTraffic::Tick(float DeltaTime)
 		}
 		else Car.Speed = Fast;
 		Car.Along += Moved;
-		if (Car.Along >= Route.Track.Long) Turn(Car);
+		// Where the streets give out the car leaves, and comes in again where there is room.
+		const bool bGone = Car.Along >= Route.Track.Long && !Turn(Car);
 		const FVector2D Was = Car.At;
 		Place(Car);
 		const double Far = FVector2D::Distance(Car.At, Here);
-		if (Body && (Far > Drop || Active.Num() > MostBodies.GetValueOnGameThread()))
+		if (Body && (bGone || Far > Drop || Active.Num() > MostBodies.GetValueOnGameThread()))
 		{
 			Body->SetActorHiddenInGame(true);
 			Body->SetActorEnableCollision(false);
@@ -356,6 +362,7 @@ void UTBSTraffic::Tick(float DeltaTime)
 			Car.Body.Reset();
 			continue;
 		}
+		if (Body && FVector2D::Distance(Was, Car.At) > 2000) ++Leapt;
 		if (!Body)
 		{
 			if (Far > Show || Active.Num() >= MostBodies.GetValueOnGameThread()) continue;

@@ -386,6 +386,34 @@ void UTBSPlaytest::Write()
 		if (Stage++ == 0) Press(Accept);
 		return Game->IsPlaying() && !UGameplayStatics::IsGamePaused(this);
 	});
+	const auto InTheAir = [this]
+	{
+		int32 Count = 0;
+		for (TActorIterator<ATBSShot> It(GetWorld()); It; ++It) Count += IsValid(*It);
+		return Count;
+	};
+	const FKey Page = bPad ? EKeys::Gamepad_RightThumbstick : EKeys::K, Leave = bPad ? EKeys::Gamepad_FaceButton_Right : EKeys::Escape;
+	Add(TEXT("the class page holds the fight still"), 40, [this, InTheAir, Page](float)
+	{
+		if (Stage == 0)
+		{
+			if (!InTheAir()) return false;
+			Flying = InTheAir();
+			Hero->Stamina.Value = 40;
+			Breath = Hero->Health;
+			Press(Page);
+			Inside = 0;
+			Stage = 1;
+			return false;
+		}
+		if (Inside > 1 && Stage++ == 1) Shot(TEXT("3_held"));
+		return Inside > 1.5f && Game->State() == ETBSState::Choosing && InTheAir() == Flying && FMath::Abs(Hero->Stamina.Value - 40) < 1.5f && Hero->Health == Breath;
+	});
+	Add(TEXT("and leaving it goes on where it was"), 5, [this, InTheAir, Leave](float)
+	{
+		if (Stage++ == 0) Press(Leave);
+		return Game->IsPlaying() && Hero->Class() == ETBSClass::Soldier && InTheAir() == Flying && !UGameplayStatics::IsGamePaused(this);
+	});
 	Add(TEXT("standing still loses the contract"), 150, [this](float) { return Game->State() == ETBSState::Lost && Hero->Health <= 0; });
 	Add(TEXT("the enemies found a path"), 1, [this](float)
 	{
@@ -404,6 +432,23 @@ void UTBSPlaytest::Write()
 		return Game->IsPlaying() && Hero->Health == ATBSPlayer::MaxHealth && Game->Enemies().Num() == 3 && Hero->Weapon() == ETBSWeapon::Rifle;
 	});
 	Add(TEXT("she stands up again"), 2, [this](float) { return HeadHeight(Hero) > 125 && HeadHeight(Hero) < 200; });
+	Add(TEXT("standing still loses it again"), 150, [this](float) { return Game->State() == ETBSState::Lost && Inside > 2; });
+	Add(TEXT("the class page stands her up"), 8, [this](float)
+	{
+		if (Stage++ == 0) Press(bPad ? EKeys::Gamepad_FaceButton_Top : EKeys::K);
+		if (Stage == 40) Shot(TEXT("3_page"));
+		return Stage > 60 && Game->State() == ETBSState::Choosing && HeadHeight(Hero) > 125 && HeadHeight(Hero) < 200;
+	});
+	Add(TEXT("closing it offers the contract afresh"), 5, [this, Leave](float)
+	{
+		if (Stage++ == 0) Press(Leave);
+		return Game->State() == ETBSState::Ready && Hero->Health == ATBSPlayer::MaxHealth && Game->Enemies().Num() == 3;
+	});
+	Add(TEXT("and it can be accepted"), 5, [this, Accept](float)
+	{
+		if (Stage++ == 0) Press(Accept);
+		return Game->IsPlaying();
+	});
 	Add(TEXT("shooting wins the contract"), 150, [this](float DeltaTime) { return Fight(DeltaTime, TEXT("4_fight")) && Game->State() == ETBSState::Next; });
 	Add(TEXT("the second contract is offered"), 5, [this](float)
 	{
@@ -456,6 +501,11 @@ void UTBSPlaytest::Write()
 	{
 		if (Stage == 25) Press(bPad ? EKeys::Gamepad_DPad_Down : EKeys::G);
 		return ++Stage > 27 && !Hero->Powers->Notice().IsEmpty();
+	});
+	Add(TEXT("without a round left the Medic can start over"), 5, [this](float)
+	{
+		if (Stage++ == 0) Hero->Empty();
+		return Game->State() == ETBSState::Empty;
 	});
 	Add(TEXT("becoming the Soldier again"), 15, [this](float) { return ToClass(ETBSClass::Soldier) && Hero->Weapon() == ETBSWeapon::Rifle; });
 	Add(TEXT("free roam starts without hostiles"), 6, [this, Roam](float)
@@ -547,6 +597,7 @@ void UTBSPlaytest::Write()
 		return Stage > 62 && Strolling(ATBSCitizen::EMood::Flee, ATBSCitizen::EMood::Hide) >= 1;
 	});
 	const FKey Plan = Pick(EKeys::Tab, EKeys::Gamepad_Special_Left), Setup = Pick(EKeys::O, EKeys::Gamepad_FaceButton_Left);
+	Add(TEXT("no car has jumped"), 1, [this](float) { return UTBSTraffic::Get(this)->Leaps() == 0; });
 	Add(TEXT("the district map opens and moves"), 8, [this, Plan](float)
 	{
 		if (Stage++ == 0) { Press(Plan); return false; }
@@ -925,7 +976,18 @@ void UTBSPlaytest::WritePowers()
 			case Skin: return FMath::IsNearlyEqual(Mine.Incoming(10, nullptr, 100), Class == ETBSClass::Mage ? 6.f : 9.f, 0.01f);
 			case Rune: return FMath::IsNearlyEqual(Mine.Incoming(10, nullptr, 100), 5.f, 0.01f);
 			case Ward: case Dispel: case Mirror: case Reflect: case Recharge: case Sanctum: return Mine.Incoming(10, nullptr, 100) == 0;
-			case Pact: return FMath::IsNearlyEqual(Mine.Incoming(10, nullptr, 5), -43.f, 0.01f) && Mine.Incoming(10, nullptr, 100) == 10;
+			case Pact:
+			{
+				// A last blow, for once with nothing to protect her but the power.
+				Hero->Heal(5 - Hero->Health);
+				Hero->bCannotDie = false;
+				Hero->Damage(10, nullptr);
+				const bool bSaved = FMath::IsNearlyEqual(Hero->Health, 48.f, 0.01f);
+				Hero->Damage(10, nullptr);
+				const bool bOnce = FMath::IsNearlyEqual(Hero->Health, 38.f, 0.01f);
+				Hero->bCannotDie = true;
+				return bSaved && bOnce;
+			}
 			case Veil: case Parry: return Mine.IsActive(Is.Kind);
 			case Corpse: return Game->Fallen().Num() < Sum;
 			case Water: return Hero->GetCapsuleComponent()->GetCollisionResponseToChannel(TBSWater) == ECR_Ignore;

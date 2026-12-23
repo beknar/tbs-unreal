@@ -88,6 +88,9 @@ private:
 	/** Where she stood before a step moved her, and the car it chose. */
 	FVector Stood = FVector::ZeroVector;
 	int32 Chosen = -1;
+	/** Shots in the air and stamina when the class page opened. */
+	int32 Flying = 0;
+	float Breath = 0;
 	int32 Index = 0, PathStep = 0, Stage = 0, Failed = 0;
 	float Inside = 0, PathAge = 99, Pulse = 0, Best = 0;
 	bool bPad = false, bDone = false;
