@@ -13,9 +13,38 @@ namespace
 		FTBSStorey& Out;
 		const TArray<FTBSWall>& Outline;
 		int32 Stock;
+		/** The outer walls by the 4 m strips they cross from north to south, so a palace with 1,500 walls is quick to ask. */
+		TArray<TArray<int32>> Strips;
+		double North = 1e12;
 
 		FMaker(const FTBSSite& InSite, int32 InFloor, FTBSStorey& InOut)
-			: Site(InSite), Floor(InFloor), High(InSite.Height(InFloor) - Slab), Out(InOut), Outline(InSite.Outline(InFloor)), Stock(int32(InSite.Seed % 997) + InFloor * 7) {}
+			: Site(InSite), Floor(InFloor), High(InSite.Height(InFloor) - Slab), Out(InOut), Outline(InSite.Outline(InFloor)), Stock(int32(InSite.Seed % 997) + InFloor * 7)
+		{
+			double South = -1e12;
+			for (const FTBSWall& Wall : Outline)
+			{
+				North = FMath::Min3(North, Wall.P.Y, Wall.Q.Y);
+				South = FMath::Max3(South, Wall.P.Y, Wall.Q.Y);
+			}
+			if (Outline.Num()) Strips.SetNum(int32((South - North) / 4) + 1);
+			for (int32 Index = 0; Index < Outline.Num(); ++Index)
+				for (int32 Strip = int32((FMath::Min(Outline[Index].P.Y, Outline[Index].Q.Y) - North) / 4); Strip <= int32((FMath::Max(Outline[Index].P.Y, Outline[Index].Q.Y) - North) / 4); ++Strip)
+					Strips[Strip].Add(Index);
+		}
+		/** The same answer as FTBSSite::Contains. */
+		bool Holds(const FVector2D& Place) const
+		{
+			bool bIn = false;
+			const int32 Strip = FMath::FloorToInt32((Place.Y - North) / 4);
+			if (!Strips.IsValidIndex(Strip)) return false;
+			for (const int32 Index : Strips[Strip])
+			{
+				const FTBSWall& Wall = Outline[Index];
+				if ((Wall.P.Y > Place.Y) == (Wall.Q.Y > Place.Y)) continue;
+				if (Place.X < Wall.P.X + (Wall.Q.X - Wall.P.X) * (Place.Y - Wall.P.Y) / (Wall.Q.Y - Wall.P.Y)) bIn = !bIn;
+			}
+			return bIn;
+		}
 
 		/** A box by its middle, standing on Z. */
 		void Box(FName Look, float X, float Y, float Z, float W, float D, float H, bool bSolid = true, float Yaw = 0)
@@ -34,7 +63,7 @@ namespace
 		bool Inside(float X, float Y, float Margin = 0) const
 		{
 			for (const FVector2D& Way : { FVector2D(0, 0), FVector2D(Margin, 0), FVector2D(-Margin, 0), FVector2D(0, Margin), FVector2D(0, -Margin) })
-				if (!Site.Contains(Site.ToWorld(FVector2D(X, Y) + Way), Floor)) return false;
+				if (!Holds(Site.ToWorld(FVector2D(X, Y) + Way))) return false;
 			return true;
 		}
 		int32 Pick(int32 Count) { return Count ? (Stock = (Stock * 31 + 17) % 9973) % Count : 0; }
@@ -503,6 +532,13 @@ int32 FTBSSite::FloorAt(const FVector2D& Place, float Feet) const
 	int32 Floor = 0;
 	while (Floors.IsValidIndex(Floor + 1) && Floors[Floor + 1] <= Feet + 0.7f) ++Floor;
 	return Contains(Place, Floor) ? Floor : INDEX_NONE;
+}
+
+FName FTBSSite::Finish() const
+{
+	static const FName Known[11] = { TEXT("carpet"), TEXT("carpet"), TEXT("floorwood"), TEXT("marble"), TEXT("marble"), TEXT("marble"), TEXT("marble"), TEXT("floorwood"),
+		TEXT("floorwood"), TEXT("floorwood"), TEXT("concrete") };
+	return Known[FMath::Clamp(Type, 0, 10)];
 }
 
 float FTBSSite::Distance(const FVector2D& Place) const

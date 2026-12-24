@@ -93,12 +93,13 @@ void ATBSGameMode::Spawn(int32 Which)
 		{ { ETBSEnemy::Thug, -200, -200 }, { ETBSEnemy::Alien, 300, -600 }, { ETBSEnemy::Monster, 100, -1300 } },
 		{ { ETBSEnemy::Construct, 100, -600 }, { ETBSEnemy::Drone, -400, 0 }, { ETBSEnemy::Drone, 400, -400 }, { ETBSEnemy::Construct, -300, -1400 } } };
 	const TArray<FPlace>& Places = Jobs[Which];
+	const FVector2D Shift = ATBSCity::Get(this)->Shift;
 	int32 Index = 0;
 	for (const auto& Place : Places)
 	{
 		FActorSpawnParameters Spawn;
 		Spawn.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
-		const FVector Spot(Place.X, Place.Y, Place.Kind == ETBSEnemy::Drone ? 200 : 15 + ATBSEnemy::Describe(Place.Kind).Half * 100 + 3);
+		const FVector Spot(Place.X + Shift.X, Place.Y + Shift.Y, Place.Kind == ETBSEnemy::Drone ? 200 : 15 + ATBSEnemy::Describe(Place.Kind).Half * 100 + 3);
 		const FRotator Facing(0, (Start.GetLocation() - Spot).Rotation().Yaw, 0);
 		ATBSEnemy* Enemy = GetWorld()->SpawnActor<ATBSEnemy>(Spot, Facing, Spawn);
 		if (!Enemy) continue;
@@ -278,19 +279,21 @@ FString ATBSGameMode::Title() const
 
 FString ATBSGameMode::Brief() const
 {
+	const ATBSCity* City = ATBSCity::Get(this);
+	const FTBSPlace* Place = City ? City->Place() : nullptr;
 	switch (Now)
 	{
 	case ETBSState::Lost: return TEXT("They were faster this time. The client is still paying, so take the contract again.");
 	case ETBSState::Won: 
 		return FString::Printf(TEXT("The machines are scrap and the %s is quiet. Both contracts are paid. Clean work, agent."),
-			!ATBSCity::Get(this) || ATBSCity::Get(this)->bMapped ? TEXT("park") : TEXT("avenue"));
+			Place ? Place->Quiet : TEXT("avenue"));
 	case ETBSState::Paused: return TEXT("Take your time. Nothing moves until you do.");
 	case ETBSState::Empty: return TEXT("Both weapons are dry. Pull out, rearm and try again.");
 	case ETBSState::Next: return TEXT("First contract paid. Someone has answered with hardware: two armed constructs, and two drones over them. You are patched up and rearmed. Take them apart.");
 	default:
 		if (Job) return TEXT("Two armed constructs hold the ground, with two drones over them. Take all four apart.");
 		return FString::Printf(TEXT("A thug, an alien and something worse have taken %s. Put all three down and stay on your feet."),
-			!ATBSCity::Get(this) || ATBSCity::Get(this)->bMapped ? TEXT("Westlake Park") : TEXT("the main avenue"));
+			Place ? Place->Ground : TEXT("the main avenue"));
 	}
 }
 
@@ -347,8 +350,9 @@ void ATBSController::BeginPlay()
 	if (const ATBSCity* City = ATBSCity::Get(this); City && City->bSeeded)
 	{
 		SeedText = TBSSeedCity::Wanted();
-		Wanted = SeedText.Equals(TEXT("classic"), ESearchCase::CaseSensitive) ? 1 : 2;
+		Wanted = SeedText.Equals(TEXT("classic"), ESearchCase::CaseSensitive) ? Classic() : Seeded();
 	}
+	else if (const FTBSPlace* Place = City ? City->Place() : nullptr) Wanted = int32(Place - ATBSCity::Places().GetData());
 	bCursor = true;
 	ShowCursor(false);
 	if (FSlateApplication::IsInitialized())
@@ -555,11 +559,17 @@ void ATBSController::Menu()
 	}
 }
 
+int32 ATBSController::Classic()
+{
+	return ATBSCity::Places().Num();
+}
+
 bool ATBSController::IsLeaving() const
 {
 	const ATBSCity* City = ATBSCity::Get(this);
-	if (!City || (City->bMapped && !Wanted)) return false;
-	return City->bSeeded == !Wanted || !SeedText.Equals(TBSSeedCity::Wanted(), ESearchCase::CaseSensitive);
+	if (!City) return false;
+	if (Wanted < Classic()) return City->Place() != &ATBSCity::Places()[Wanted];
+	return !City->bSeeded || !SeedText.Equals(TBSSeedCity::Wanted(), ESearchCase::CaseSensitive);
 }
 
 void ATBSController::ChooseCity()
@@ -573,18 +583,19 @@ void ATBSController::ChooseCity()
 	const int32 Step = int32(Hit(EKeys::Right) || Hit(EKeys::Gamepad_DPad_Right)) - int32(Hit(EKeys::Left) || Hit(EKeys::Gamepad_DPad_Left));
 	if (Step)
 	{
-		Wanted = (Wanted + Step + 3) % 3;
-		SeedText = Wanted == 1 ? FString(TEXT("classic")) : Wanted == 2 ? Roll() : FString();
+		Wanted = (Wanted + Step + Seeded() + 1) % (Seeded() + 1);
+		SeedText = Wanted == Classic() ? FString(TEXT("classic")) : Wanted == Seeded() ? Roll() : FString();
 	}
-	if (Wanted != 2) return;
+	if (Wanted != Seeded()) return;
 	if (Hit(EKeys::R) || Hit(EKeys::Gamepad_RightShoulder)) SeedText = Roll();
 	if (Hit(EKeys::T)) TypeSeed();
 }
 
 void ATBSController::Travel()
 {
-	if (Wanted) TBSSeedCity::Want(SeedText);
-	UGameplayStatics::OpenLevel(this, Wanted ? TEXT("/Game/TBS/Maps/L_Seeds") : TEXT("/Game/TBS/Maps/L_Seattle"));
+	const bool bReal = Wanted < Classic();
+	if (!bReal) TBSSeedCity::Want(SeedText);
+	UGameplayStatics::OpenLevel(this, FName(FString(TEXT("/Game/TBS/Maps/")) + (bReal ? ATBSCity::Places()[Wanted].Map : TEXT("L_Seeds"))));
 }
 
 void ATBSController::TypeSeed()

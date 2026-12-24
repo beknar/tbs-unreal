@@ -35,6 +35,8 @@
 namespace
 {
 	// What outlives a change of map.
+	// The cities still to visit, by their number in the briefing's list.
+	TArray<int32> Tour;
 	int32 Travelled = 0, StepsBefore = 0;
 	TArray<TSharedPtr<FJsonValue>> Carried;
 	const TCHAR* const Typed = TEXT("Delta-23");
@@ -524,7 +526,37 @@ void UTBSPlaytest::Write()
 		if (Inside > 5 && Stage++ == 0) Shot(TEXT("5_people"));
 		return Inside > 6 && Strolling(ATBSCitizen::EMood::Walk, ATBSCitizen::EMood::Wait) >= 6;
 	});
-	Add(TEXT("cars drive and stop at red lights"), 60, [this](float)
+	Add(TEXT("standing where traffic can be seen"), 4, [this](float)
+	{
+		// Some cities start in a square with no street near it.
+		if (Stage++ == 0)
+		{
+			Home = Hero->GetActorLocation();
+			FVector Lights = Home;
+			double Near = 1e12;
+			for (const FTBSPole& Pole : ATBSCity::Get(this)->Streets.Poles)
+				if (const double Far = FVector::Dist2D(Pole.At, Home); Far < Near) { Near = Far; Lights = Pole.At; }
+			if (Near > 11000)
+			{
+				// On the pavement beside the pole: in the road she would hold up the cars herself.
+				FVector Spot = Lights + FVector(0, 0, 100);
+				for (int32 Turn = 0; Turn < 16; ++Turn)
+				{
+					const FVector Try = Lights + FRotator(0, Turn * 22.5, 0).Vector() * 200;
+					FHitResult Ground;
+					if (GetWorld()->LineTraceSingleByChannel(Ground, Try + FVector(0, 0, 150), Try - FVector(0, 0, 100), ECC_Visibility) && Ground.ImpactPoint.Z > 10 && Ground.ImpactPoint.Z < 25)
+					{
+						Spot = Ground.ImpactPoint + FVector(0, 0, 100);
+						break;
+					}
+				}
+				Hero->SetActorLocation(Spot, false, nullptr, ETeleportType::TeleportPhysics);
+			}
+			else Home = FVector::ZeroVector;
+		}
+		return Inside > 1;
+	});
+	Add(TEXT("cars drive and stop at red lights"), 90, [this](float)
 	{
 		const UTBSTraffic* Cars = UTBSTraffic::Get(this);
 		for (const UTBSTraffic::FCar& Car : Cars->Everyone())
@@ -535,13 +567,19 @@ void UTBSPlaytest::Write()
 		}
 		return Stage == 3 && Inside > 8 && Cars->Offences() == 0;
 	});
-	Add(TEXT("a car stops for her"), 40, [this](float)
+	Add(TEXT("a car stops for her"), 60, [this](float)
 	{
-		// The only step that puts her somewhere: 16 m in front of a car on the move.
+		// A car that turned off or waits at a light proves nothing: go back and try another.
+		if (Stage && Inside > 10)
+		{
+			Hero->SetActorLocation(Stood, false, nullptr, ETeleportType::TeleportPhysics);
+			Stage = 0;
+		}
+		// She is put 16 m in front of a car on the move.
 		for (const UTBSTraffic::FCar& Car : UTBSTraffic::Get(this)->Everyone())
 		{
 			if (!Car.Body.IsValid()) continue;
-			if (Stage == 0 && Car.Speed > 600 && FVector2D::Distance(Car.At, FVector2D(Hero->GetActorLocation())) < 9000)
+			if (Stage == 0 && Car.Id != Chosen && Car.Speed > 600 && FVector2D::Distance(Car.At, FVector2D(Hero->GetActorLocation())) < 9000)
 			{
 				Stood = Hero->GetActorLocation();
 				Chosen = Car.Id;
@@ -560,7 +598,7 @@ void UTBSPlaytest::Write()
 	});
 	Add(TEXT("stepping out of its way"), 1, [this](float)
 	{
-		Hero->SetActorLocation(Stood, false, nullptr, ETeleportType::TeleportPhysics);
+		Hero->SetActorLocation(Home.IsZero() ? Stood : Home, false, nullptr, ETeleportType::TeleportPhysics);
 		return true;
 	});
 	Add(TEXT("the camera circles her"), 6, [this](float)
@@ -647,7 +685,8 @@ void UTBSPlaytest::Write()
 			++Near;
 			Missing += !UTBSInteriors::Get(this)->Building(Site);
 		}
-		return Near > 20 && Missing == 0;
+		// Only the Louvre and a few others stand that near the start in Paris.
+		return Near > 5 && Missing == 0;
 	});
 
 	struct FStop { const TCHAR* Name; const TCHAR* Title; };
@@ -755,7 +794,7 @@ void UTBSPlaytest::Write()
 
 	const ATBSCity* City = ATBSCity::Get(this);
 	const bool bSeeded = City && City->bSeeded;
-	if (!bSeeded)
+	if (!bSeeded && City && City->Id == TEXT("seattle"))
 	{
 		Visit(TEXT("Urban Outfitters"), TEXT("6_shop"));
 		Add(TEXT("walking back out"), 25, [this, Door](float DeltaTime)
@@ -774,9 +813,15 @@ void UTBSPlaytest::Write()
 	}
 	const auto Way = [this]() -> const FTBSWay& { return ATBSCity::Get(this)->Sites[House].Ways[0]; };
 	const auto Before = [this, Way](float Metres) { return FVector((Way().At + Way().Out * Metres) * 100, Hero->GetActorLocation().Z); };
-	Add(TEXT("walking to an ordinary building"), 120, [this, Before](float DeltaTime)
+	Add(TEXT("walking to an ordinary building"), 150, [this, Before](float DeltaTime)
 	{
-		if (Stage++ == 0) House = Ordinary();
+		if (Stage++ == 0 && (House = Ordinary()) != INDEX_NONE)
+		{
+			// The Louvre's wings stand round the start in Paris, and the way out is longer than the paths reach.
+			const UNavigationPath* Known = UNavigationSystemV1::FindPathToLocationSynchronously(this, Hero->GetActorLocation(), Before(1.9f), Hero);
+			if (!Known || !Known->IsValid() || Known->IsPartial())
+				Hero->SetActorLocation(Before(7) + FVector(0, 0, 30), false, nullptr, ETeleportType::TeleportPhysics);
+		}
 		return House != INDEX_NONE && WalkTo(Before(1.9f), DeltaTime);
 	});
 	Add(TEXT("its door opens"), 8, [this, Use](float)
@@ -824,6 +869,11 @@ void UTBSPlaytest::Write()
 		else if (Stage == 10) Press(Roam);
 		return ++Stage > 20 && Game->State() == ETBSState::Ready;
 	});
+	// From Seattle through the made-up districts and round to Seattle again. From any other city to the next.
+	Tour.Reset();
+	const int32 Now = int32(City->Place() - ATBSCity::Places().GetData());
+	if (Now) Tour = { Now + 1 };
+	else Tour = { ATBSController::Classic(), ATBSController::Seeded(), 0 };
 	WriteTravel(0);
 }
 
@@ -1006,23 +1056,25 @@ void UTBSPlaytest::WritePowers()
 void UTBSPlaytest::WriteTravel(int32 Leg)
 {
 	const auto Add = [this](const FString& Name, float Limit, TFunction<bool(float)> Run) { Steps.Add({ Name, Limit, MoveTemp(Run) }); };
-	static const TCHAR* const Names[] = { TEXT("Seattle"), TEXT("the classic district"), TEXT("a seeded city"), TEXT("Seattle") };
-	if (Leg > 0) Add(FString::Printf(TEXT("%s stands"), Names[Leg]), 60, [this, Leg](float)
+	const auto Name = [](int32 Which) { return Which < ATBSController::Classic() ? FString(ATBSCity::Places()[Which].Name) : FString(Which == ATBSController::Classic() ? TEXT("the classic district") : TEXT("a seeded city")); };
+	if (Leg > 0) Add(FString::Printf(TEXT("%s stands"), *Name(Tour[Leg - 1])), 60, [this, Leg](float)
 	{
 		if (Inside < 6) return false;
 		if (Stage++ == 0) Shot(*FString::Printf(TEXT("e_city%d"), Leg));
 		const ATBSCity* City = ATBSCity::Get(this);
 		const FVector Here = Hero->GetActorLocation();
 		if (!City || City->Sites.Num() < 100 || Here.Z < 50 || Here.Z > 200 || Game->Enemies().Num() != 3) return false;
-		if (Leg == 3) return City->bMapped && !City->bSeeded;
-		return City->bSeeded && (Leg == 1 ? Mind->Seed() == TEXT("classic") : bPad ? Mind->Seed().Len() > 3 && Mind->Seed() != TEXT("classic") : Mind->Seed() == TBSSeed::Normalize(Typed));
+		const int32 At = Tour[Leg - 1];
+		if (At < ATBSController::Classic()) return City->Place() == &ATBSCity::Places()[At];
+		return City->bSeeded && (At == ATBSController::Classic() ? Mind->Seed() == TEXT("classic") : bPad ? Mind->Seed().Len() > 3 && Mind->Seed() != TEXT("classic") : Mind->Seed() == TBSSeed::Normalize(Typed));
 	});
-	if (Leg == 3) return;
-	const int32 Want = (Leg + 1) % 3;
-	Add(FString::Printf(TEXT("choosing %s"), Names[Leg + 1]), 10, [this, Want](float)
+	if (Leg == Tour.Num()) return;
+	const int32 Want = Tour[Leg];
+	Add(FString::Printf(TEXT("choosing %s"), *Name(Want)), 12, [this, Want](float)
 	{
-		if (Stage == 0) Press(bPad ? EKeys::Gamepad_DPad_Right : EKeys::Right);
-		if (Want == 2 && !bPad)
+		// To the right until it is there.
+		if (Mind->City() != Want) { if (++Pulse >= 4) { Pulse = 0; Press(bPad ? EKeys::Gamepad_DPad_Right : EKeys::Right); } return false; }
+		if (Want == ATBSController::Seeded() && !bPad)
 		{
 			// Type over the suggested seed in the box, letter by letter.
 			FSlateApplication& Slate = FSlateApplication::Get();
@@ -1031,11 +1083,11 @@ void UTBSPlaytest::WriteTravel(int32 Leg)
 			else if (Letter >= 0 && Letter < Length) Slate.ProcessKeyCharEvent(FCharacterEvent(Typed[Letter], FModifierKeysState(), 0, false));
 			else if (Letter == Length + 2) Slate.ProcessKeyDownEvent(FKeyEvent(EKeys::Enter, FModifierKeysState(), 0, false, 0, 0));
 		}
-		else if (Want == 2 && Stage == 8) Press(EKeys::Gamepad_RightShoulder);
+		else if (Want == ATBSController::Seeded() && Stage == 8) Press(EKeys::Gamepad_RightShoulder);
 		if (Stage == 50) Shot(*FString::Printf(TEXT("e_choice%d"), Want));
 		return ++Stage > 60 && !Mind->IsTyping() && Mind->City() == Want && Mind->IsLeaving();
 	});
-	Add(FString::Printf(TEXT("travelling to %s"), Names[Leg + 1]), 90, [this, Leg](float)
+	Add(FString::Printf(TEXT("travelling to %s"), *Name(Want)), 90, [this, Leg](float)
 	{
 		if (Stage++ > 0) return false;
 		Carried = Results;

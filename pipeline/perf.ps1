@@ -16,11 +16,20 @@ if (Test-Path $report) { Remove-Item $report }
 $w, $h = $Res -split "x"
 function Read-Gpu { nvidia-smi --query-gpu=timestamp,memory.used,power.draw,utilization.gpu,clocks.sm --format=csv,noheader,nounits }
 $idle = [int]((Read-Gpu) -split ", ")[1]
+# What the game itself holds. The total also counts every other program that is open.
+function Read-Own($id) {
+    $all = (Get-CimInstance Win32_PerfFormattedData_GPUPerformanceCounters_GPUProcessMemory -Filter "Name like 'pid_${id}_%'" -ErrorAction SilentlyContinue | Measure-Object DedicatedUsage -Sum).Sum
+    [int]($all / 1MB)
+}
+$own = 0
 $samples = @("time,memory_mb,power_w,gpu_percent,clock_mhz")
 $game = Start-Process $exe.FullName -PassThru -ArgumentList "-TBSMap=$Map -windowed -ForceRes -ResX=$w -ResY=$h -unattended -nosound -TBSPerf=`"$report`" -TBSSettle=$Settle -TBSMeasure=$Measure -TBSPercent=$Percent -TBSShots$($Seed ? " -TBSSeed=$Seed" : '')$($Only ? " -TBSOnly=$Only" : '')$($Fixed ? ' -TBSFixed' : '')"
 $clock = [Diagnostics.Stopwatch]::StartNew()
 try {
-    while (-not ($done = $game.WaitForExit(1000)) -and $clock.Elapsed.TotalSeconds -lt $Timeout) { $samples += Read-Gpu }
+    while (-not ($done = $game.WaitForExit(1000)) -and $clock.Elapsed.TotalSeconds -lt $Timeout) {
+        $samples += Read-Gpu
+        if ($samples.Count % 3 -eq 0) { $own = [math]::Max($own, (Read-Own $game.Id)) }
+    }
 }
 finally {
     if (-not $game.HasExited) { $game.Kill() }
@@ -31,6 +40,7 @@ if (-not (Test-Path $report)) { "the game exited ($($game.ExitCode)) without a r
 $r = Get-Content $report -Raw | ConvertFrom-Json
 if ($r.map -ne $Map) { "measured $($r.map), not $Map"; exit 1 }
 $peak = ($samples | Select-Object -Skip 1 | ForEach-Object { [int]($_ -split ", ")[1] } | Measure-Object -Maximum).Maximum
+"video memory: the game itself held $own MB at most"
 "video memory: $peak MB at peak, $idle MB of it already in use before the game started"
 "$($r.engine) | $($r.configuration) | $($r.gpu) | $($r.rhi) | $($r.width)x$($r.height)"
 $r.settings | Format-List | Out-String

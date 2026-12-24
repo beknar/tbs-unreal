@@ -9,8 +9,19 @@ class ULightComponent;
 class UMaterialInterface;
 class UStaticMesh;
 
+/** Whose instances a component holds, in order: a site, how many are its, the next site, how many, and so on. */
+USTRUCT()
+struct FTBSShares
+{
+	GENERATED_BODY()
+
+	UPROPERTY() TObjectPtr<UInstancedStaticMeshComponent> Pieces;
+	UPROPERTY() TArray<int32> Counts;
+};
+
 /**
- * A building, room or street assembled from pieces, one instanced component per mesh and material.
+ * One or many buildings, a room or a street assembled from pieces, one instanced component per mesh and material.
+ * A mapped city's buildings come in blocks, all the buildings of one streaming square together.
  * The pipeline works the layout out in the editor and saves it with the map. Seeded cities and rooms do it as you play.
  */
 UCLASS()
@@ -22,8 +33,10 @@ public:
 	ATBSBuilding();
 
 	/** Which of the city's sites this is the outside of. */
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") int32 Site = INDEX_NONE;
-	/** The box that decides which part of the map this streams in with. Its distant twin has the same one. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TArray<int32> Sites;
+	/** The block these buildings make up. Its distant twin has the same name. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") FName Block;
+	/** The box that decides which part of the map this streams in with. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") FBox StreamBox = FBox(ForceInit);
 
 	virtual void BeginPlay() override;
@@ -42,10 +55,14 @@ public:
 
 	/**
 	 * The same from plain numbers, which scripts can hand over quickly: x, y, z in metres, yaw, and the scale along x, y and z.
-	 * Kind is Facade for the outer wall of a storey, Slab for a floor, or nothing.
+	 * Kind is Facade for the outer wall of a storey, or nothing.
 	 */
 	UFUNCTION(BlueprintCallable, Category = "TBS")
 	UInstancedStaticMeshComponent* AddPacked(UStaticMesh* Mesh, const TArray<float>& Numbers, FName Kind, UMaterialInterface* Material = nullptr, bool bCollide = false);
+
+	/** Say whose pieces these are, when the actor holds more than one building: site, count, site, count. */
+	UFUNCTION(BlueprintCallable, Category = "TBS")
+	void SetShares(UInstancedStaticMeshComponent* Pieces, const TArray<int32>& Counts);
 
 	/** A ceiling panel of so many lumens that shines down. Size is in centimetres along the building's X and Y. */
 	UFUNCTION(BlueprintCallable, Category = "TBS")
@@ -65,20 +82,19 @@ public:
 	/** Show the building and let it block, or neither. */
 	void SetPresent(bool bPresent);
 
-	/** Take away the outer wall between two heights in centimetres, or put it back. */
-	void HideStorey(float From, float To);
+	/** Take away a building's outer wall between two heights in centimetres, or put it back. */
+	void HideStorey(int32 Site, float From, float To);
 	void ShowStorey();
-	/** Whether the floors are there. A lift on its way passes through them. */
-	void SetSlabs(bool bThere);
 
 private:
 	struct FHidden { TWeakObjectPtr<UInstancedStaticMeshComponent> Pieces; TArray<int32> Which; TArray<FTransform> Places; };
 	TArray<FHidden> Hidden;
+	int32 HiddenSite = INDEX_NONE;
 	float HiddenFrom = -1, HiddenTo = -1;
-	bool bSlabs = true;
+	UPROPERTY() TArray<FTBSShares> Shares;
 };
 
-/** A building seen from far away: one plain block, always there, that gives way while the real one is streamed in. */
+/** A block of buildings seen from far away: one plain mesh, always there, that gives way while the real ones are streamed in. */
 UCLASS()
 class ATBSFar : public AActor
 {
@@ -87,7 +103,8 @@ class ATBSFar : public AActor
 public:
 	ATBSFar();
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") int32 Site = INDEX_NONE;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") TArray<int32> Sites;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "TBS") FName Block;
 
 	virtual void BeginPlay() override;
 	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
@@ -98,5 +115,5 @@ public:
 	bool IsShown() const;
 
 private:
-	UPROPERTY(VisibleAnywhere, Category = "TBS") TObjectPtr<class UStaticMeshComponent> Block;
+	UPROPERTY(VisibleAnywhere, Category = "TBS") TObjectPtr<class UStaticMeshComponent> Plain;
 };
